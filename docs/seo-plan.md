@@ -29,6 +29,23 @@ Status: udkast, 2. december 2026. Intet er ændret på live sitet.
 | `/privatlivspolitik-english/` | Gammel standardtekst med palmdeco.dk | Skriv om eller 301 til `/kunde-privatlivspolitik/` |
 | `/blocks/*`, `/stoerrelse/*` | Interne Flatsome-blokke og attributter | Fjern fra sitemap (noindex i Rank Math) |
 
+### Lamper fjernes (Marias beslutning 2. december 2026)
+
+Alle lampeprodukter tages ud af sortimentet. Hver URL får et 301-redirect, så eventuel SEO-værdi og gamle links ikke ender på en fejlside.
+
+| URL der fjernes | 301 til |
+|---|---|
+| `/p/murano-pendel/` | `/shop/` |
+| `/p/murano-mushroom-pendel/` | `/shop/` |
+| `/p/murano-pendel-fra-1960-haandlavet-i-venedig/` | `/shop/` |
+| `/p/italiensk-lysekrone-fra-1960/` | `/shop/` |
+| `/product-category/vintage-lamper/` | `/shop/` |
+| `/product-category/bordlampe/` | `/shop/` |
+| `/product-category/loftlampe/` | `/shop/` |
+| `/product-category/vintage-murano-pendel-travertin-borde/` | `/product-category/spisebord/` |
+
+Bemærk: "Travertin spisebord" (`/p/togo-2/`) og "Togo Metallic" (`/p/togo/`) ligger i dag også i lampekategorierne. De flyttes kun ud af kategorierne, produkterne bliver.
+
 ### Nye sider (nye URL'er, ingen redirect nødvendig)
 
 | Ny URL | Hovedsøgeord |
