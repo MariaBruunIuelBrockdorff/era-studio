@@ -1,0 +1,76 @@
+<form class="form" id="projektform" novalidate>
+  <div class="full">
+    <label>Hvem er du?</label>
+    <div class="chips">
+      <label><input type="radio" name="kundetype" value="Privat" {{PRIVAT}} required><span>Privat</span></label>
+      <label><input type="radio" name="kundetype" value="Hotel" {{HOTEL}}><span>Hotel</span></label>
+      <label><input type="radio" name="kundetype" value="Restaurant"><span>Restaurant</span></label>
+      <label><input type="radio" name="kundetype" value="Arkitekt"><span>Arkitekt</span></label>
+      <label><input type="radio" name="kundetype" value="Indretningsdesigner"><span>Indretningsdesigner</span></label>
+      <label><input type="radio" name="kundetype" value="Andet"><span>Andet</span></label>
+    </div>
+  </div>
+  <div class="full">
+    <label>Hvad drømmer du om?</label>
+    <div class="chips">
+      <label><input type="checkbox" name="produkt" value="Spisebord"><span>Spisebord</span></label>
+      <label><input type="checkbox" name="produkt" value="Sofabord"><span>Sofabord</span></label>
+      <label><input type="checkbox" name="produkt" value="Sidebord"><span>Sidebord</span></label>
+      <label><input type="checkbox" name="produkt" value="Håndvask"><span>Håndvask</span></label>
+      <label><input type="checkbox" name="produkt" value="Bordplade"><span>Bordplade</span></label>
+      <label><input type="checkbox" name="produkt" value="Gulv eller væg"><span>Gulv eller væg</span></label>
+      <label><input type="checkbox" name="produkt" value="Inventar"><span>Inventar</span></label>
+    </div>
+  </div>
+  <div>
+    <label for="f-sten">Sten</label>
+    <select id="f-sten" name="sten"><option>Ved ikke endnu</option><option>Travertin</option><option>Carrara</option><option>Calacatta</option><option>Calacatta Viola</option><option>Andet</option></select>
+  </div>
+  <div>
+    <label for="f-maal">Mål (L × B × H i cm)</label>
+    <input id="f-maal" name="maal" placeholder="fx 240 × 100 × 75">
+  </div>
+  <div>
+    <label for="f-antal">Antal</label>
+    <input id="f-antal" name="antal" type="number" min="1" value="1" inputmode="numeric">
+  </div>
+  <div>
+    <label for="f-tid">Hvornår skal det bruges?</label>
+    <select id="f-tid" name="tidshorisont"><option>Ingen fast dato</option><option>Inden for 1 måned</option><option>1 til 3 måneder</option><option>3 til 6 måneder</option><option>Senere end 6 måneder</option></select>
+  </div>
+  <div>
+    <label for="f-budget">Budgetramme (valgfrit)</label>
+    <input id="f-budget" name="budget" placeholder="Skriv gerne en ramme">
+  </div>
+  <div>
+    <label for="f-by">By eller projektadresse</label>
+    <input id="f-by" name="by" autocomplete="address-level2">
+  </div>
+  <div class="full">
+    <label for="f-fil">Skitser, tegninger eller inspiration (valgfrit)</label>
+    <input id="f-fil" name="filer" type="file" multiple accept="image/*,.pdf,.dwg">
+    <div class="hint">Billeder, PDF eller tegninger.</div>
+  </div>
+  <div class="full">
+    <label for="f-besked">Fortæl om projektet</label>
+    <textarea id="f-besked" name="besked" placeholder="Rummet, brugen, stilen og alt andet vi bør vide"></textarea>
+  </div>
+  <div>
+    <label for="f-navn">Navn *</label>
+    <input id="f-navn" name="navn" required autocomplete="name">
+  </div>
+  <div>
+    <label for="f-firma">Virksomhed</label>
+    <input id="f-firma" name="firma" autocomplete="organization">
+  </div>
+  <div>
+    <label for="f-mail">E-mail *</label>
+    <input id="f-mail" name="email" type="email" required autocomplete="email">
+  </div>
+  <div>
+    <label for="f-tlf">Telefon</label>
+    <input id="f-tlf" name="telefon" type="tel" autocomplete="tel">
+  </div>
+  <label class="consent full"><input type="checkbox" required> Jeg accepterer, at ERA STUDIO gemmer mine oplysninger for at kunne besvare min forespørgsel.</label>
+  <div class="full"><button class="btn" type="submit">Send forespørgsel</button></div>
+</form>
