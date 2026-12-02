@@ -1,28 +1,74 @@
-"""Builds the two subpages of the preview from shared parts. Run: python3 build.py"""
-import pathlib
-p = pathlib.Path(__file__).parent / 'parts'
-header, footer, form = (p / 'header.html').read_text(), (p / 'footer.html').read_text(), (p / 'form.html').read_text()
-pages = {
-  'b2b': ('Erhverv og B2B', 'Natursten til hoteller, restauranter, arkitekter og indretningsdesignere. Borde, bordplader og håndvaske i marmor og travertin efter mål.', 'https://erastudio.dk/b2b/', 'Erhverv', False),
-  'specialfremstillet': ('Specialfremstillet', 'Spisebord på specialmål i travertin og marmor. Bestil marmorbord, sofabord, bordplade eller håndvask efter mål hos ERA STUDIO i København.', 'https://erastudio.dk/specialfremstillede-moebler/', 'Specialfremstillet', True),
+"""Builds the preview pages from shared parts. Run: python3 build.py
+Product names, URLs and prices are copied from the current webshop (2 Dec 2026) and must be confirmed by Maria."""
+import pathlib, html
+P = pathlib.Path(__file__).parent
+parts = P / 'parts'
+rd = lambda n: (parts / n).read_text()
+header, footer, form = rd('header.html'), rd('footer.html'), rd('form.html')
+SHOP = 'https://erastudio.dk'
+
+SECTIONS = [
+  ('spiseborde', 'Spiseborde', 'Rektangulære, runde og ovale spiseborde i travertin og marmor.', '/product-category/spisebord/', [
+    ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'dining-rect.jpg'),
+    ('Travertin rundt spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'dining-round-loft.jpg'),
+    ('Ovalt travertin spisebord', '/p/ovalt-travertin-spisebord/', '24.000 kr.', 'p-oval.jpg'),
+    ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'dining-light.jpg'),
+    ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'carrara-round.jpg'),
+    ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'coffee-top.jpg'),
+  ]),
+  ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
+    ('Rundt travertin sofabord', '/p/melanza/', '17.995 kr.', 'coffee-round.jpg'),
+    ('Travertin sofabord', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'coffee-square.jpg'),
+    ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'coffee-trio.jpg'),
+    ('Calacatta Viola sofabord', '/p/side-coffee-table-travertin/', '6.995 kr.', 'viola-square.jpg'),
+  ]),
+  ('sideborde', 'Sideborde og piedestaler', 'Små borde i marmor til sofa, seng og entré. Købes enkeltvis eller samlet.', '/product-category/stuebord/', [
+    ('Carrara coffee tables', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
+    ('Lys Calacatta coffee tables', '/p/calacatta-coffee-table-2/', '7.500 kr.', 'calacatta-coffee.jpg'),
+    ('Calacatta Viola Porro', '/p/coffee-table/', '7.995 kr.', 'viola-porro.jpg'),
+    ('Calacatta Viola Fungo', '/p/calacatta-viola-cube/', 'Pris på forespørgsel', 'viola-fungo.jpg'),
+  ]),
+]
+
+def card(name, url, price, img):
+    e = html.escape
+    return (f'<a class="prod" href="{SHOP}{url}"><div class="im"><img src="img/{img}" alt="{e(name)}" loading="lazy"></div>'
+            f'<h3>{e(name)}</h3><span class="price">{e(price)}</span> <span class="tag">Kan laves efter mål</span></a>')
+
+def shop(limit=None, h='h2', link_to_page=False):
+    out = []
+    for sid, title, desc, cat, items in SECTIONS:
+        its = items[:limit] if limit else items
+        more = f'<a href="borde.html#{sid}">Se alle {title.lower()}</a>' if link_to_page else f'<a href="{SHOP}{cat}">Se kategorien i shoppen</a>'
+        cls = 'prods three' if limit == 3 else 'prods'
+        out.append(f'<div class="shopsec" id="{sid}"><div class="sh"><div><{h}>{title}</{h}><p>{desc}</p></div>{more}</div>'
+                   f'<div class="{cls}">' + ''.join(card(*i) for i in its) + '</div></div>')
+    return '\n'.join(out)
+
+NOTE = '<div class="note">Udkast. Intet er publiceret. Priser er kopieret fra den nuværende webshop og skal bekræftes. Felter med stiplet ramme udfyldes af Maria.</div>'
+FONTS = '''<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css">'''
+SCHEMA = '''<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"FurnitureStore","@id":"https://erastudio.dk/#org","name":"ERA STUDIO","url":"https://erastudio.dk/","slogan":"Natural stone. Made for you.","telephone":"+45 40 82 82 60","email":"info@erastudio.dk","vatID":"DK43234439","address":{"@type":"PostalAddress","addressLocality":"København","addressCountry":"DK"},"areaServed":"DK","openingHours":"Mo-Fr 09:00-17:00","sameAs":["https://www.instagram.com/erastudio.cph/","https://www.facebook.com/Erastudiocph/","https://www.pinterest.dk/ERA_STUDIOCPH/"]},
+{"@type":"WebSite","@id":"https://erastudio.dk/#website","url":"https://erastudio.dk/","name":"ERA STUDIO","inLanguage":"da-DK","publisher":{"@id":"https://erastudio.dk/#org"}}
+]}
+</script>'''
+
+PAGES = {
+  'index': ('ERA STUDIO Forside', 'Borde og custom made møbler i marmor og travertin fra København. Spiseborde, sofaborde, bordplader og håndvaske på mål til private, hoteller, restauranter og arkitekter.', 'https://erastudio.dk/', None),
+  'borde': ('ERA STUDIO Borde', 'Spiseborde, sofaborde og sideborde i travertin og marmor. Travertin spisebord, travertin sofabord og marmorbord, som også kan laves efter mål.', 'https://erastudio.dk/shop/', 'Borde'),
+  'custom-made': ('ERA STUDIO Custom made', 'Custom made møbler i marmor og travertin til hoteller, restauranter, arkitekter og private. Spisebord på specialmål, bordplader og marmor håndvaske.', 'https://erastudio.dk/specialfremstillede-moebler/', 'Custom made'),
 }
-for slug, (title, desc, canon, nav, privat) in pages.items():
-    body = (p / f'{slug}.body.html').read_text().replace('{{FORM}}', form.replace('{{PRIVAT}}', 'checked' if privat else '').replace('{{HOTEL}}', '' if privat else 'checked'))
-    h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1)
-    html = f'''<!doctype html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ERA STUDIO {title}</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{canon}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
-<div class="note">Udkast. Intet er publiceret. Felter mærket med stiplet ramme skal udfyldes af Maria.</div>
-{h}
-{body}
-{footer}
-<script src="form.js"></script>
-</body></html>
-'''
-    (p.parent / f'{slug}.html').write_text(html)
-print('ok')
+for slug, (title, desc, canon, nav) in PAGES.items():
+    body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(3, 'h3', True)).replace('{{SHOP_FULL}}', shop())
+    h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1) if nav else header
+    meta = f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{canon}">\n{FONTS}'
+    inner = f'{NOTE}\n<div class="announce">Alle borde kan laves efter mål. Ring +45 40 82 82 60 eller skriv til info@erastudio.dk</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
+    if slug == 'index':  # artifact main page: published inside a generated skeleton
+        out = f'{meta}\n<meta name="claude:viewport-fit-sides" content="cover">\n{SCHEMA}\n{inner}'
+    else:
+        out = f'<!doctype html>\n<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n{meta}</head><body>\n{inner}</body></html>\n'
+    (P / f'{slug}.html').write_text(out)
+print('built', ', '.join(PAGES))
