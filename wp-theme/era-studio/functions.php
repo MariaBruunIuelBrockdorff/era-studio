@@ -97,6 +97,50 @@ add_filter('rank_math/json_ld', function ($data) {
 }, 99);
 
 /** Instagram videos on the front page. Add a reel by pasting its link into this list. */
+/* ---------- Stones a table can be made in ---------- */
+/** Name => [image ID, product slug]. Shown on every table's product page. */
+function era_stones() {
+    return [
+        'Travertin' => [2145, 'travertin'],
+        'Carrara' => [1774, 'carrara'],
+        'Calacatta' => [1775, 'calacatta-borghini'],
+        'Calacatta Viola' => [1754, 'calacatta-viola-marmor'],
+        'Rosso Levanto' => [2139, 'rosso-levanto'],
+    ];
+}
+function era_is_table($product) {
+    $name = $product->get_name();
+    if (preg_match('/pr\.? (kvm|m²)/iu', $name)) return false;
+    return has_term(['spisebord', 'stuebord'], 'product_cat', $product->get_id()) || stripos($name, 'bord') !== false;
+}
+add_action('woocommerce_after_single_product_summary', function () {
+    global $product;
+    if (!$product || !era_is_table($product)) return;
+    echo '<section class="stones"><div class="kicker">Vælg din sten</div><h2>Bordet fås i <em>disse sten</em></h2>';
+    echo '<p class="lead">Alle vores borde kan laves i den sten, du ønsker, og i dine mål. Skriv eller ring, så giver vi dig en pris.</p><div class="stones-row">';
+    foreach (era_stones() as $name => $s) {
+        $img = wp_get_attachment_image($s[0], 'medium_large', false, ['loading' => 'lazy', 'alt' => $name, 'sizes' => '(max-width:700px) 45vw, 18vw']);
+        $p = get_page_by_path($s[1], OBJECT, 'product');
+        $url = $p && $p->post_status === 'publish' ? get_permalink($p) : '';
+        echo $url ? '<a class="stone" href="' . esc_url($url) . '">' : '<div class="stone">';
+        echo '<div class="stone-img">' . $img . '</div><span>' . esc_html($name) . '</span>';
+        echo $url ? '</a>' : '</div>';
+    }
+    echo '</div><p class="stones-cta"><a class="btn" href="' . esc_url(home_url('/specialfremstillede-moebler/#forespoergsel')) . '">Få en pris i din sten</a> <span>eller ring på <a href="tel:+4540828260">+45 40 82 82 60</a></span></p></section>';
+}, 5);
+
+/** Related products: four, and tables for tables (not stone tiles). */
+add_filter('woocommerce_output_related_products_args', function ($a) { $a['posts_per_page'] = 4; $a['columns'] = 4; return $a; });
+add_filter('woocommerce_related_products', function ($ids, $product_id) {
+    $p = wc_get_product($product_id);
+    if (!$p || !function_exists('era_is_table') || !era_is_table($p)) return $ids;
+    $tables = [];
+    foreach (wc_get_products(['status' => 'publish', 'limit' => 60, 'exclude' => [$product_id], 'orderby' => 'rand']) as $q) {
+        if (era_is_table($q)) $tables[] = $q->get_id();
+    }
+    return array_slice($tables, 0, 4) ?: $ids;
+}, 10, 2);
+
 /* ---------- Journal (magazine style) ---------- */
 /** Front page stories: slug => [kicker, short title, teaser]. */
 function era_journal_picks() {

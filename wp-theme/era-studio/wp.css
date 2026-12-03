@@ -155,3 +155,20 @@ table.shop_table img{width:72px;height:auto}
 .mag-end{text-align:center;border-top:1px solid var(--rule);padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(24px,3vw,40px);max-width:900px}
 .mag-end .lead{margin:18px auto 26px;max-width:36em}
 .mag-end .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* Stones on table pages */
+.stones{grid-column:1/-1;border-top:1px solid var(--rule);margin-top:clamp(40px,5vw,72px);padding-top:clamp(36px,4vw,56px)}
+.stones h2{font-size:clamp(28px,3vw,42px);margin-bottom:12px}
+.stones .lead{max-width:38em;margin-bottom:28px}
+.stones-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
+.stone{display:block;text-decoration:none;color:inherit}
+.stone-img{overflow:hidden;background:var(--stone)}
+.stone-img img{width:100%;height:auto!important;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.stone:hover .stone-img img{transform:scale(1.05)}
+.stone span{display:block;margin-top:10px;font-size:15.5px}
+.stones-cta{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.stones-cta span{color:var(--muted)}
+@media(max-width:700px){.stones-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.woocommerce-Tabs-panel [style*="color"]{color:inherit!important}
+.code-block,ins.adsbygoogle{display:none!important}
+.woocommerce ul.products::before,.woocommerce ul.products::after,ul.products::before,ul.products::after{content:none!important;display:none!important}
