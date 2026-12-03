@@ -13,7 +13,7 @@ add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script']);
     add_theme_support('woocommerce');
-    add_theme_support('wc-product-gallery-zoom');
+    // No hover zoom: it crops the photo hard. The lightbox (click to enlarge) stays.
     add_theme_support('wc-product-gallery-lightbox');
     add_theme_support('wc-product-gallery-slider');
 });
