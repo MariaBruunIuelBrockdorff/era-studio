@@ -84,7 +84,7 @@ p{margin:0 0 1em}
 @media(max-width:860px){.split{grid-template-columns:1fr}.split.rev .media{order:0}}
 .dark{background:var(--deep);color:var(--deep-ink)}
 .dark .lead,.dark .muted{color:#b5aa9b}
-.dark .kicker{color:#d9a7b3}
+.dark .kicker{color:#cbbfa6}
 .dark .btn{background:var(--deep-ink);color:var(--deep);border-color:var(--deep-ink)}
 .dark .btn:hover{background:transparent;color:var(--deep-ink)}
 .dark .btn.ghost{background:transparent;color:var(--deep-ink)}
