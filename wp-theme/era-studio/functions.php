@@ -189,8 +189,8 @@ function era_dealer_rows() {
         $price = $p->is_type('variable') ? $p->get_variation_price('min') : $p->get_price();
         if (!$price) continue;
         $name = wp_strip_all_tags($p->get_name());
-        $is_m2 = stripos($name, 'kvm') !== false;
-        $name = trim(preg_replace('/\s*Pris pr\.? kvm.*$/i', '', $name));
+        $is_m2 = (bool) preg_match('/pr\.? (kvm|m²)/iu', $name);
+        $name = trim(preg_replace('/[\s,–-]*(Pris |natursten )?pr\.? (kvm|m²).*$/iu', '', $name));
         $g = $is_m2 ? 'Natursten pr. m²' : 'Borde';
         $groups[$g][] = [
             'name' => $name . ($is_m2 ? ', pr. m²' : ''),
