@@ -9,19 +9,19 @@ SHOP = 'https://erastudio.dk'
 
 SECTIONS = [
   ('spiseborde', 'Spiseborde', 'Rektangulære, runde og ovale spiseborde i travertin og marmor.', '/product-category/spisebord/', [
-    ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'dining-rect.jpg'),
-    ('Travertin rundt spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'dining-round-loft.jpg'),
+    ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'd-rect.jpg'),
+    ('Travertin rundt spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'd-round-fluted.jpg'),
     ('Ovalt travertin spisebord', '/p/ovalt-travertin-spisebord/', '24.000 kr.', 'p-oval.jpg'),
-    ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'dining-light.jpg'),
-    ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'carrara-round.jpg'),
-    ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'coffee-top.jpg'),
+    ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'd-round-chairs.jpg'),
+    ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'd-carrara-cone.jpg'),
+    ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'd-cone.jpg'),
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
     ('Fichi sofabord i travertin, 120 × 120 × 40 cm', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'fichi-3.jpg'),
     ('Ottekantet travertin sofabord i vintage stil', 'custom-made.html#forespoergsel', '12.000 kr.', 'octagon.jpg'),
-    ('Rundt travertin sofabord', '/p/melanza/', '17.995 kr.', 'coffee-round.jpg'),
-    ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'coffee-trio.jpg'),
-    ('Calacatta Viola sofabord', '/p/side-coffee-table-travertin/', '6.995 kr.', 'viola-square.jpg'),
+    ('Rundt travertin sofabord', '/p/melanza/', '17.995 kr.', 'c-round-fluted.jpg'),
+    ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
+    ('Calacatta Viola sofabord', '/p/side-coffee-table-travertin/', '6.995 kr.', 'c-viola-cubes.jpg'),
   ]),
   ('sideborde', 'Sideborde og piedestaler', 'Små borde i marmor til sofa, seng og entré. Købes enkeltvis eller samlet.', '/product-category/stuebord/', [
     ('Carrara coffee tables', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
