@@ -248,3 +248,23 @@ function era_b2b_page() { ?>
 <?php endif; ?>
 <?php get_footer();
 }
+
+/* ---------- Sitemap (Rank Math) ---------- */
+add_filter('rank_math/sitemap/enable_caching', '__return_false');
+add_filter('rank_math/sitemap/exclude_taxonomy', function ($exclude, $taxonomy) {
+    return in_array($taxonomy, ['pa_stoerrelse', 'category'], true) ? true : $exclude;
+}, 10, 2);
+add_filter('rank_math/sitemap/exclude_post_type', function ($exclude, $type) {
+    return in_array($type, ['mailpoet_page', 'era_request'], true) ? true : $exclude;
+}, 10, 2);
+/** Lamp categories (redirected) stay out of the sitemap. */
+add_filter('rank_math/sitemap/entry', function ($url, $type, $object) {
+    $gone = ['vintage-lamper', 'vintage-murano-pendel-travertin-borde'];
+    if ($type === 'term' && is_object($object) && in_array($object->slug, $gone, true)) return false;
+    return $url;
+}, 10, 3);
+/** Size attribute archives are not real pages. */
+add_filter('rank_math/frontend/robots', function ($robots) {
+    if (is_tax('pa_stoerrelse')) { $robots['index'] = 'noindex'; }
+    return $robots;
+});
