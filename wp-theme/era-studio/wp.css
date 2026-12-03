@@ -92,3 +92,5 @@ table.shop_table img{width:72px;height:auto}
 .woocommerce-MyAccount-navigation ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:16px;margin:0 0 24px}
 .woocommerce-pagination ul{list-style:none;padding:0;display:flex;gap:10px}
 .star-rating{display:none}
+.reels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+.reels .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:540px!important}

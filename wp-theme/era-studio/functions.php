@@ -95,3 +95,23 @@ add_filter('rank_math/json_ld', function ($data) {
     }
     return $data;
 }, 99);
+
+/** Instagram videos on the front page. Add a reel by pasting its link into this list. */
+function era_instagram_reels() {
+    return [
+        'https://www.instagram.com/reel/DNznDcJUJnq/',
+    ];
+}
+function era_instagram() {
+    $reels = era_instagram_reels();
+    if (!$reels) return;
+    echo '<section class="band" id="instagram"><div class="wrap">';
+    echo '<div class="head"><div><div class="kicker">Instagram</div><h2>Se os <em>i bevægelse</em></h2></div>';
+    echo '<p class="lead">Fra stenplade til færdigt bord. Følg med på <a href="https://www.instagram.com/era____studio/">@era____studio</a>.</p></div>';
+    echo '<div class="reels">';
+    foreach ($reels as $url) {
+        echo '<blockquote class="instagram-media" data-instgrm-permalink="' . esc_url($url) . '" data-instgrm-version="14"><a href="' . esc_url($url) . '">Se videoen på Instagram</a></blockquote>';
+    }
+    echo '</div><p style="margin-top:28px"><a class="btn" href="https://www.instagram.com/era____studio/">Følg os på Instagram</a></p></div></section>';
+    echo '<script async src="https://www.instagram.com/embed.js"></script>';
+}
