@@ -35,7 +35,11 @@ def card(name, url, price, img):
     e = html.escape
     href = url if url.endswith('.html') or '.html#' in url else SHOP + url
     return (f'<a class="prod" href="{href}"><div class="im"><img src="img/{img}" alt="{e(name)}" loading="lazy"></div>'
-            f'<h3>{e(name)}</h3><span class="price">{e(price)}</span> <span class="tag">Kan laves efter mål</span></a>')
+            f'<h3>{e(name)}</h3><span class="price">{e(price)}</span> <span class="tag">Kan fås i anden sten og andre mål</span></a>')
+
+ASK = ('<p class="ask">Ønsker du et af bordene i en anden sten eller et andet mål? Det kan vi altid lave. '
+       'Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, '
+       'så finder vi den rigtige løsning sammen med dig.</p>')
 
 def shop(limit=None, h='h2', link_to_page=False):
     out = []
@@ -44,8 +48,8 @@ def shop(limit=None, h='h2', link_to_page=False):
         more = f'<a href="borde.html#{sid}">Se alle {title.lower()}</a>' if link_to_page else f'<a href="{SHOP}{cat}">Se kategorien i shoppen</a>'
         cls = 'prods three' if limit == 3 else 'prods'
         out.append(f'<div class="shopsec" id="{sid}"><div class="sh"><div><{h}>{title}</{h}><p>{desc}</p></div>{more}</div>'
-                   f'<div class="{cls}">' + ''.join(card(*i) for i in its) + '</div></div>')
-    return '\n'.join(out)
+                   f'<div class="{cls}">' + ''.join(card(*i) for i in its) + '</div>' + ('' if link_to_page else ASK) + '</div>')
+    return '\n'.join(out) + (ASK if link_to_page else '')
 
 NOTE = '<div class="note">Udkast. Intet er publiceret. Priser er kopieret fra den nuværende webshop og skal bekræftes. Felter med stiplet ramme udfyldes af Maria.</div>'
 FONTS = '''<link rel="preconnect" href="https://fonts.googleapis.com">
