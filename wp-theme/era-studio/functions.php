@@ -75,3 +75,23 @@ add_action('template_redirect', function () {
         exit;
     }
 }, 1);
+
+/** Rank Math schema: the organisation still pointed at palmdeco.dk. Correct ERA STUDIO data here. */
+add_filter('rank_math/json_ld', function ($data) {
+    foreach ($data as $k => $entity) {
+        if (!is_array($entity) || empty($entity['@id']) || substr($entity['@id'], -13) !== '#organization') continue;
+        $data[$k]['url'] = home_url('/');
+        $data[$k]['email'] = 'info@erastudio.dk';
+        $data[$k]['telephone'] = '+45 40 82 82 60';
+        $data[$k]['legalName'] = 'W.W.W Investment Holding ApS';
+        $data[$k]['vatID'] = 'DK43233491';
+        $data[$k]['address'] = ['@type' => 'PostalAddress', 'addressLocality' => 'København', 'addressCountry' => 'DK'];
+        $data[$k]['openingHours'] = ['Mo,Tu,We,Th,Fr 09:00-17:00'];
+        $data[$k]['sameAs'] = [
+            'https://www.instagram.com/era____studio/',
+            'https://www.facebook.com/Erastudiocph/',
+            'https://www.pinterest.dk/ERA_STUDIOCPH/',
+        ];
+    }
+    return $data;
+}, 99);

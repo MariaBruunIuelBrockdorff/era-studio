@@ -62,7 +62,7 @@ FONTS = '''<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="style.css">'''
 SCHEMA = '''<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"FurnitureStore","@id":"https://erastudio.dk/#org","name":"ERA STUDIO","url":"https://erastudio.dk/","slogan":"Natural stone. Made for you.","telephone":"+45 40 82 82 60","email":"info@erastudio.dk","legalName":"W.W.W Investment Holding ApS","vatID":"DK43233491","address":{"@type":"PostalAddress","addressLocality":"København","addressCountry":"DK"},"areaServed":"DK","openingHours":"Mo-Fr 09:00-17:00","sameAs":["https://www.instagram.com/erastudio.cph/","https://www.facebook.com/Erastudiocph/","https://www.pinterest.dk/ERA_STUDIOCPH/"]},
+{"@type":"FurnitureStore","@id":"https://erastudio.dk/#org","name":"ERA STUDIO","url":"https://erastudio.dk/","slogan":"Natural stone. Made for you.","telephone":"+45 40 82 82 60","email":"info@erastudio.dk","legalName":"W.W.W Investment Holding ApS","vatID":"DK43233491","address":{"@type":"PostalAddress","addressLocality":"København","addressCountry":"DK"},"areaServed":"DK","openingHours":"Mo-Fr 09:00-17:00","sameAs":["https://www.instagram.com/era____studio/","https://www.facebook.com/Erastudiocph/","https://www.pinterest.dk/ERA_STUDIOCPH/"]},
 {"@type":"WebSite","@id":"https://erastudio.dk/#website","url":"https://erastudio.dk/","name":"ERA STUDIO","inLanguage":"da-DK","publisher":{"@id":"https://erastudio.dk/#org"}}
 ]}
 </script>'''
