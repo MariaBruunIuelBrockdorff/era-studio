@@ -35,6 +35,7 @@ def clean(s):
     s = re.sub(r'\s*<em class="ph">.*?</em>', '', s, flags=re.S)
     s = re.sub(r'img/([a-z0-9-]+\.(?:jpg|png|svg))', img, s)
     s = s.replace('<!--INSTAGRAM-->', '<?php era_instagram(); ?>')
+    s = s.replace('<!--HEROVIDEO-->', '<?php era_hero_video(); ?>')
     return links(s)
 
 FORM_OPEN = '''<?php if (!empty($_GET['sendt'])) : ?>

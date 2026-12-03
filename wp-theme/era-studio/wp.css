@@ -94,6 +94,8 @@ table.shop_table img{width:72px;height:auto}
 .star-rating{display:none}
 .reels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
 .reels .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:540px!important}
+.reels .era-video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#e9e4dc;display:block}
+@media(max-width:760px){.reels{grid-template-columns:repeat(3,min(58%,40vh));overflow-x:auto;scroll-snap-type:x mandatory}.reels .era-video{scroll-snap-align:start}}
 .era-dealer{border:1px solid var(--viola);padding:14px 18px;margin:14px 0;font-size:15.5px}
 .b2b-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px)}
 .b2b-login form p{display:flex;flex-direction:column;margin:0 0 14px}
@@ -103,3 +105,6 @@ table.shop_table img{width:72px;height:auto}
 .b2b-table-wrap{overflow-x:auto}
 .b2b-table td:not(:first-child),.b2b-table th:not(:first-child){white-space:nowrap;text-align:right}
 @media(max-width:760px){.b2b-grid{grid-template-columns:1fr}}
+
+.hero-c .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transition:opacity .8s}
+.hero-c .hero-video.on{opacity:1}

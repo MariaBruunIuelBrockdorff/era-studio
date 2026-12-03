@@ -20,7 +20,7 @@ add_action('after_setup_theme', function () {
 
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('era-fonts', 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap', [], null);
-    wp_enqueue_style('era-style', get_stylesheet_uri(), ['era-fonts'], ERA_VER);
+    wp_enqueue_style('era-style', get_stylesheet_uri(), ['era-fonts'], ERA_VER . '.' . filemtime(get_stylesheet_directory() . '/style.css'));
 });
 
 add_filter('wp_resource_hints', function ($urls, $rel) {
@@ -97,23 +97,30 @@ add_filter('rank_math/json_ld', function ($data) {
 }, 99);
 
 /** Instagram videos on the front page. Add a reel by pasting its link into this list. */
-function era_instagram_reels() {
-    return [
-        'https://www.instagram.com/reel/DNznDcJUJnq/',
-    ];
+/** Front page hero: our own film over the photo (the photo stays as poster and fallback). */
+function era_hero_video() {
+    $url = wp_get_attachment_url(2250);
+    if (!$url) return;
+    echo '<video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true"><source src="' . esc_url($url) . '" type="video/mp4"></video>';
+    echo "<script>(function(){var v=document.querySelector('.hero-video');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;v.addEventListener('playing',function(){v.classList.add('on')});v.play().catch(function(){})})();</script>";
+}
+
+/** Our own videos (Media library IDs), shown muted and looping on the front page. */
+function era_videos() {
+    return [2251, 2252];
 }
 function era_instagram() {
-    $reels = era_instagram_reels();
-    if (!$reels) return;
-    echo '<section class="band" id="instagram"><div class="wrap">';
-    echo '<div class="head"><div><div class="kicker">Instagram</div><h2>Se os <em>i bevægelse</em></h2></div>';
+    $vids = array_filter(array_map('wp_get_attachment_url', era_videos()));
+    if (!$vids) return;
+    echo '<section class="band" id="video"><div class="wrap">';
+    echo '<div class="head"><div><div class="kicker">Fra værkstedet</div><h2>Se os <em>i bevægelse</em></h2></div>';
     echo '<p class="lead">Fra stenplade til færdigt bord. Følg med på <a href="https://www.instagram.com/era____studio/">@era____studio</a>.</p></div>';
     echo '<div class="reels">';
-    foreach ($reels as $url) {
-        echo '<blockquote class="instagram-media" data-instgrm-permalink="' . esc_url($url) . '" data-instgrm-version="14"><a href="' . esc_url($url) . '">Se videoen på Instagram</a></blockquote>';
+    foreach ($vids as $url) {
+        echo '<video class="era-video" muted loop playsinline preload="metadata" aria-label="Video fra ERA STUDIO"><source src="' . esc_url($url) . '#t=0.1" type="video/mp4"></video>';
     }
     echo '</div><p style="margin-top:28px"><a class="btn" href="https://www.instagram.com/era____studio/">Følg os på Instagram</a></p></div></section>';
-    echo '<script async src="https://www.instagram.com/embed.js"></script>';
+    echo "<script>(function(){var v=document.querySelectorAll('.era-video');if(!('IntersectionObserver' in window)){v.forEach(function(x){x.play()});return}var o=new IntersectionObserver(function(e){e.forEach(function(i){i.isIntersecting?i.target.play().catch(function(){}):i.target.pause()})},{threshold:.25});v.forEach(function(x){o.observe(x)})})();</script>";
 }
 
 /* ---------- Forhandlere (B2B) ---------- */
