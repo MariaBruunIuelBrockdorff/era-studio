@@ -99,15 +99,16 @@ add_filter('rank_math/json_ld', function ($data) {
 /** Instagram videos on the front page. Add a reel by pasting its link into this list. */
 /** Front page hero: our own film over the photo (the photo stays as poster and fallback). */
 function era_hero_video() {
-    $url = wp_get_attachment_url(2250);
+    $url = wp_get_attachment_url(2251);
     if (!$url) return;
-    echo '<video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true"><source src="' . esc_url($url) . '" type="video/mp4"></video>';
-    echo "<script>(function(){var v=document.querySelector('.hero-video');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;v.addEventListener('playing',function(){v.classList.add('on')});v.play().catch(function(){})})();</script>";
+    // The clip ends before the zoom-in at 8 s; playback loops back at END.
+    echo '<video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true" data-end="7.8"><source src="' . esc_url($url) . '#t=0,7.8" type="video/mp4"></video>';
+    echo "<script>(function(){var v=document.querySelector('.hero-video');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var end=parseFloat(v.dataset.end)||0;function chk(){if(end&&v.currentTime>=end){v.currentTime=0;v.play().catch(function(){})}}if(v.requestVideoFrameCallback){var f=function(){chk();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}v.addEventListener('timeupdate',chk);v.addEventListener('pause',function(){if(end&&v.currentTime>=end-0.1){v.currentTime=0;v.play().catch(function(){})}});v.addEventListener('playing',function(){v.classList.add('on')});v.play().catch(function(){})})();</script>";
 }
 
 /** Our own videos (Media library IDs), shown muted and looping on the front page. */
 function era_videos() {
-    return [2251, 2252];
+    return [2250, 2252];
 }
 function era_instagram() {
     $vids = array_filter(array_map('wp_get_attachment_url', era_videos()));
