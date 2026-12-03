@@ -1,3 +1,4 @@
+<?php if (is_page('b2b') && function_exists('era_b2b_page')) { era_b2b_page(); return; } ?>
 <?php get_header(); ?>
 <section class="band pagehead"><div class="wrap">
   <div class="kicker">Journal</div>

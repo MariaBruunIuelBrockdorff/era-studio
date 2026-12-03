@@ -94,3 +94,12 @@ table.shop_table img{width:72px;height:auto}
 .star-rating{display:none}
 .reels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
 .reels .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:540px!important}
+.era-dealer{border:1px solid var(--viola);padding:14px 18px;margin:14px 0;font-size:15.5px}
+.b2b-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px)}
+.b2b-login form p{display:flex;flex-direction:column;margin:0 0 14px}
+.b2b-login form p.login-remember{flex-direction:row;gap:8px;align-items:center}
+.b2b-login label{font-size:14px;font-weight:500;margin-bottom:6px}
+.b2b-login input[type=submit]{background:var(--ink);color:var(--bg);border:0;padding:14px 22px;font:500 15px "Newsreader",serif;cursor:pointer}
+.b2b-table-wrap{overflow-x:auto}
+.b2b-table td:not(:first-child),.b2b-table th:not(:first-child){white-space:nowrap;text-align:right}
+@media(max-width:760px){.b2b-grid{grid-template-columns:1fr}}

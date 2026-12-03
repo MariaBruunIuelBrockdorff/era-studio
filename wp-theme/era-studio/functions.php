@@ -115,3 +115,136 @@ function era_instagram() {
     echo '</div><p style="margin-top:28px"><a class="btn" href="https://www.instagram.com/era____studio/">Følg os på Instagram</a></p></div></section>';
     echo '<script async src="https://www.instagram.com/embed.js"></script>';
 }
+
+/* ---------- Forhandlere (B2B) ---------- */
+if (!defined('ERA_DEALER_DISCOUNT')) define('ERA_DEALER_DISCOUNT', 35);
+
+add_action('init', function () {
+    if (!get_role('forhandler')) {
+        add_role('forhandler', 'Forhandler', ['read' => true]);
+    }
+});
+
+function era_is_dealer() {
+    if (!is_user_logged_in()) return false;
+    $u = wp_get_current_user();
+    return in_array('forhandler', (array) $u->roles, true) || current_user_can('manage_options');
+}
+
+function era_dealer_price($retail) {
+    return round((float) $retail * (100 - ERA_DEALER_DISCOUNT) / 100);
+}
+
+function era_kr($n) {
+    return number_format((float) $n, 0, ',', '.') . ' kr.';
+}
+
+/** Dealers never see the WordPress toolbar and land on /b2b/ after login. */
+add_filter('show_admin_bar', function ($show) {
+    if (is_user_logged_in() && !current_user_can('edit_posts')) return false;
+    return $show;
+});
+add_filter('login_redirect', function ($to, $req, $user) {
+    if ($user instanceof WP_User && in_array('forhandler', (array) $user->roles, true)) return home_url('/b2b/');
+    return $to;
+}, 10, 3);
+add_action('admin_init', function () {
+    if (wp_doing_ajax() || !is_user_logged_in()) return;
+    $u = wp_get_current_user();
+    if (in_array('forhandler', (array) $u->roles, true) && !current_user_can('edit_posts')) {
+        wp_safe_redirect(home_url('/b2b/'));
+        exit;
+    }
+});
+
+/** Product page: dealer price under the normal price. */
+add_action('woocommerce_single_product_summary', function () {
+    if (!era_is_dealer()) return;
+    global $product;
+    if (!$product) return;
+    $p = $product->is_type('variable') ? $product->get_variation_price('min') : $product->get_price();
+    if (!$p) return;
+    $from = $product->is_type('variable') ? 'Fra ' : '';
+    $d = era_dealer_price($p);
+    echo '<p class="era-dealer">Din forhandlerpris: <strong>' . esc_html($from . era_kr($d)) . '</strong> inkl. moms (' . esc_html(era_kr($d * 0.8)) . ' ekskl. moms). <a href="' . esc_url(home_url('/b2b/')) . '">Se hele prislisten</a></p>';
+}, 11);
+
+/** /b2b/: login for dealers, price list when logged in. */
+add_filter('template_include', function ($tpl) {
+    if (is_page('b2b')) {
+        return get_template_directory() . '/index.php';
+    }
+    return $tpl;
+});
+add_filter('post_password_required', function ($req, $post) {
+    return ($post && $post->post_name === 'b2b') ? false : $req;
+}, 10, 2);
+
+function era_dealer_rows() {
+    $skip = ['murano-pendel', 'murano-mushroom-pendel', 'murano-pendel-fra-1960-haandlavet-i-venedig', 'italiensk-lysekrone-fra-1960', 'togo'];
+    $q = wc_get_products(['status' => 'publish', 'limit' => 200, 'orderby' => 'title', 'order' => 'ASC']);
+    $groups = [];
+    foreach ($q as $p) {
+        if (in_array($p->get_slug(), $skip, true)) continue;
+        $price = $p->is_type('variable') ? $p->get_variation_price('min') : $p->get_price();
+        if (!$price) continue;
+        $name = wp_strip_all_tags($p->get_name());
+        $is_m2 = stripos($name, 'kvm') !== false;
+        $name = trim(preg_replace('/\s*Pris pr\.? kvm.*$/i', '', $name));
+        $g = $is_m2 ? 'Natursten pr. m²' : 'Borde';
+        $groups[$g][] = [
+            'name' => $name . ($is_m2 ? ', pr. m²' : ''),
+            'url' => get_permalink($p->get_id()),
+            'from' => $p->is_type('variable'),
+            'retail' => (float) $price,
+        ];
+    }
+    return $groups;
+}
+
+/** Template for /b2b/ (rendered from index.php). */
+function era_b2b_page() { ?>
+<?php get_header(); ?>
+<section class="band pagehead"><div class="wrap">
+  <div class="kicker">For forhandlere</div>
+  <h1>Forhandler<em>priser</em></h1>
+<?php if (!era_is_dealer()) : ?>
+  <p class="lead" style="margin-top:22px">Er du forhandler af ERA STUDIO? Log ind for at se dine priser på alle vores borde og natursten.</p>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap b2b-grid">
+  <div class="b2b-login">
+    <h3 style="margin-bottom:16px">Log ind</h3>
+    <?php wp_login_form(['redirect' => home_url('/b2b/'), 'label_username' => 'E-mail eller brugernavn', 'label_password' => 'Adgangskode', 'label_remember' => 'Husk mig', 'label_log_in' => 'Log ind']); ?>
+    <p class="muted" style="font-size:14px"><a href="<?php echo esc_url(wp_lostpassword_url(home_url('/b2b/'))); ?>">Glemt adgangskode?</a></p>
+  </div>
+  <div>
+    <h3 style="margin-bottom:16px">Bliv forhandler</h3>
+    <p>Vil du sælge vores borde i natursten i din butik eller til dine kunder? Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så fortæller vi om samarbejdet.</p>
+    <p class="muted">Arbejder du med et konkret projekt som arkitekt, hotel eller restaurant? Send en <a href="<?php echo esc_url(home_url('/specialfremstillede-moebler/#forespoergsel')); ?>">projektforespørgsel</a>.</p>
+  </div>
+</div></section>
+<?php else :
+  $u = wp_get_current_user(); ?>
+  <p class="lead" style="margin-top:22px">Velkommen<?php echo $u->first_name ? ', ' . esc_html($u->first_name) : ''; ?>. Her er dine priser med <?php echo (int) ERA_DEALER_DISCOUNT; ?> % forhandlerrabat. Bestil på <a href="mailto:info@erastudio.dk">info@erastudio.dk</a> eller <a href="tel:+4540828260">+45 40 82 82 60</a>.</p>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <?php foreach (era_dealer_rows() as $group => $rows) : ?>
+    <h2 style="font-size:clamp(28px,3vw,40px);margin:24px 0 16px"><?php echo esc_html($group); ?></h2>
+    <div class="b2b-table-wrap"><table class="shop_table b2b-table">
+      <thead><tr><th>Produkt</th><th>Udsalgspris</th><th>Din pris inkl. moms</th><th>Din pris ekskl. moms</th></tr></thead>
+      <tbody>
+      <?php foreach ($rows as $r) { $d = era_dealer_price($r['retail']); $f = $r['from'] ? 'Fra ' : ''; ?>
+        <tr><td><a href="<?php echo esc_url($r['url']); ?>"><?php echo esc_html($r['name']); ?></a></td>
+        <td><?php echo esc_html($f . era_kr($r['retail'])); ?></td>
+        <td><strong><?php echo esc_html($f . era_kr($d)); ?></strong></td>
+        <td><?php echo esc_html($f . era_kr($d * 0.8)); ?></td></tr>
+      <?php } ?>
+      </tbody>
+    </table></div>
+  <?php endforeach; ?>
+  <p class="muted" style="margin-top:24px">Bordpriser er inklusive levering og montering. Natursten pr. m² er uden levering. Alle borde kan laves i en anden sten eller andre mål; skriv for en pris.</p>
+  <p><a class="btn" href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">Log ud</a></p>
+</div></section>
+<?php endif; ?>
+<?php get_footer();
+}
