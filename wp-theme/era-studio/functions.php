@@ -97,6 +97,63 @@ add_filter('rank_math/json_ld', function ($data) {
 }, 99);
 
 /** Instagram videos on the front page. Add a reel by pasting its link into this list. */
+/* ---------- Journal (magazine style) ---------- */
+/** Front page stories: slug => [kicker, short title, teaser]. */
+function era_journal_picks() {
+    return [
+        'travertinborde-hos-olivia-salo' => ['Hjemme hos', 'Travertinborde hos Olivia Salo', 'Hos TV-værten Olivia Salo står vores indskudsborde MELA i et hjem fyldt med ro og rejseglæde.'],
+        'modangrebet-til-brug-og-smid-vaek-kulturen' => ['Holdning', 'Modangrebet til brug-og-smid-væk-kulturen', 'Køb lidt, men godt. Om materialer, håndværk og design, der holder i generationer.'],
+        'baeredygtig-moebel-virksomhed' => ['Natursten', 'Hvorfor bæredygtigt?', 'Derfor går vi ind for interiør i natursten med et langtidsholdbart design.'],
+    ];
+}
+function era_journal_kicker($post) {
+    $p = era_journal_picks();
+    return isset($p[$post->post_name]) ? $p[$post->post_name][0] : 'Journal';
+}
+function era_journal() {
+    $i = 0;
+    echo '<div class="mag">';
+    foreach (era_journal_picks() as $slug => $d) {
+        $post = get_page_by_path($slug, OBJECT, 'post');
+        if (!$post) continue;
+        $i++;
+        $size = $i === 1 ? 'large' : 'medium_large';
+        $img = get_the_post_thumbnail($post, $size, ['loading' => 'lazy', 'alt' => $d[1], 'sizes' => $i === 1 ? '(max-width:860px) 100vw, 58vw' : '(max-width:860px) 100vw, 40vw']);
+        echo '<a class="mag-card' . ($i === 1 ? ' mag-lead' : '') . '" href="' . esc_url(get_permalink($post)) . '">';
+        echo '<div class="mag-img">' . $img . '</div>';
+        echo '<div class="mag-txt"><div class="mag-no">N° ' . sprintf('%02d', $i) . ' <span>' . esc_html($d[0]) . '</span></div>';
+        echo '<h3>' . esc_html($d[1]) . '</h3><p>' . esc_html($d[2]) . '</p><span class="mag-more">Læs historien</span></div></a>';
+    }
+    echo '</div>';
+}
+/** Wider pictures in articles: images in post content break out of the text column. */
+add_filter('body_class', function ($c) { if (is_singular('post')) $c[] = 'mag-article'; return $c; });
+
+/** More homes we have delivered to (Media library ID => caption). Front page, under the project mosaic. */
+function era_homes() {
+    return [
+        1386 => 'Travertin sofaborde under skråvæggene',
+        1318 => 'Rundt travertin sofabord i stuen',
+        1271 => 'Travertin spisebord i spisestuen',
+        1121 => 'Rundt travertin spisebord',
+        1114 => 'Sofaborde i travertin i to højder',
+        1272 => 'Travertin spisebord i køkkenet',
+        1312 => 'Rundt spisebord i lys travertin',
+        363 => 'Rektangulært travertin spisebord',
+        1308 => 'Firkantet travertin sofabord',
+    ];
+}
+function era_more_homes() {
+    $out = '';
+    foreach (era_homes() as $id => $cap) {
+        $img = wp_get_attachment_image($id, 'large', false, ['loading' => 'lazy', 'alt' => $cap, 'sizes' => '(max-width:700px) 50vw, 33vw']);
+        if ($img) $out .= '<figure>' . $img . '<figcaption>' . esc_html($cap) . '</figcaption></figure>';
+    }
+    if (!$out) return;
+    echo '<h3 class="homes-h">Flere hjem med vores borde</h3><div class="homes">' . $out . '</div>';
+    echo '<div class="homes-cta"><p>Vil du se flere eksempler eller høre, hvad et bord som disse vil koste hos dig? Vi svarer altid personligt. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>.</p><a class="btn" href="' . esc_url(home_url('/specialfremstillede-moebler/#forespoergsel')) . '">Kontakt os</a></div>';
+}
+
 /** Front page hero: our own film over the photo (the photo stays as poster and fallback). */
 function era_hero_video() {
     $url = wp_get_attachment_url(2251);
