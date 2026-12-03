@@ -108,7 +108,7 @@ function era_journal_picks() {
 }
 function era_journal_kicker($post) {
     $p = era_journal_picks();
-    return isset($p[$post->post_name]) ? $p[$post->post_name][0] : 'Journal';
+    return isset($p[$post->post_name]) ? $p[$post->post_name][0] : '';
 }
 function era_journal() {
     $i = 0;
@@ -125,6 +125,15 @@ function era_journal() {
         echo '<h3>' . esc_html($d[1]) . '</h3><p>' . esc_html($d[2]) . '</p><span class="mag-more">Læs historien</span></div></a>';
     }
     echo '</div>';
+}
+/** Article cover: the post's own picture plus travertine tables from our homes, three side by side. */
+function era_cover_ids($post_id, $thumb) {
+    $pool = [1308, 1114, 1318, 1386, 1121, 1312, 1271, 1272];
+    $off = $post_id % count($pool);
+    $pool = array_merge(array_slice($pool, $off), array_slice($pool, 0, $off));
+    $ids = $thumb ? [$thumb] : [];
+    foreach ($pool as $id) { if (count($ids) >= 3) break; if ($id !== $thumb) $ids[] = $id; }
+    return $ids;
 }
 /** Wider pictures in articles: images in post content break out of the text column. */
 add_filter('body_class', function ($c) { if (is_singular('post')) $c[] = 'mag-article'; return $c; });

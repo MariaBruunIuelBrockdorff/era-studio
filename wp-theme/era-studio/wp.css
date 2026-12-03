@@ -142,8 +142,9 @@ table.shop_table img{width:72px;height:auto}
 .mag-head h1{font-size:clamp(40px,6.2vw,92px);font-weight:300;line-height:1.02;margin:10px auto 24px}
 .mag-dek{font-family:"Newsreader",serif;font-style:italic;font-size:clamp(19px,1.7vw,24px);max-width:36em;margin:0 auto 18px;color:var(--muted)}
 .mag-by{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.mag-cover{margin:0;height:min(86svh,980px);overflow:hidden}
-.mag-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.mag-cover{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
+.mag-cover img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;display:block}
+@media(max-width:700px){.mag-cover{grid-template-columns:1fr 1fr}.mag-cover img:first-child{grid-column:span 2;aspect-ratio:4/3}}
 .mag-body{margin:clamp(48px,6vw,96px) auto;padding:0 max(5vw,16px);max-width:760px;font-size:clamp(17px,1.25vw,19px);line-height:1.75}
 .mag-body>p:first-of-type::first-letter{float:left;font-family:"Newsreader",serif;font-size:5.2em;line-height:.82;padding:.06em .1em 0 0;font-weight:300}
 .mag-body img,.mag-body figure,.mag-body .ux-image,.mag-body .wp-block-image{display:block;width:min(1100px,92vw);max-width:none;height:auto;margin:clamp(32px,4vw,64px) 0 clamp(32px,4vw,64px) 50%;transform:translateX(-50%)}

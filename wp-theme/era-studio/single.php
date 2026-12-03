@@ -10,8 +10,8 @@
     <p class="mag-dek"><?php echo esc_html($dek); ?></p>
     <p class="mag-by">ERA STUDIO · <?php echo esc_html(get_the_date('j. F Y')); ?></p>
   </header>
-  <?php if (has_post_thumbnail()) : ?>
-    <figure class="mag-cover"><?php the_post_thumbnail('full', ['sizes' => '100vw', 'fetchpriority' => 'high']); ?></figure>
+  <?php $cover = era_cover_ids(get_the_ID(), (int) get_post_thumbnail_id()); if ($cover) : ?>
+    <div class="mag-cover wrap"><?php foreach ($cover as $k => $cid) echo wp_get_attachment_image($cid, 'large', false, ['sizes' => '(max-width:700px) 50vw, 33vw', 'loading' => $k ? 'lazy' : 'eager']); ?></div>
   <?php endif; ?>
   <div class="mag-body prose">
     <?php the_content(); ?>
