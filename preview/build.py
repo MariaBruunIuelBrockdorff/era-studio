@@ -15,6 +15,8 @@ SECTIONS = [
     ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'd-round-chairs.jpg'),
     ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'd-carrara-cone.jpg'),
     ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'd-cone.jpg'),
+    ('Rundt spisebord i hvid Calacatta, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'm-calacatta-round.jpg'),
+    ('Ovalt spisebord i Calacatta Viola, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'd-viola-oval.jpg'),
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
     ('Fichi sofabord i travertin, 120 × 120 × 40 cm', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'fichi-3.jpg'),
@@ -22,6 +24,9 @@ SECTIONS = [
     ('Rundt travertin sofabord', '/p/melanza/', '17.995 kr.', 'c-round-fluted.jpg'),
     ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
     ('Calacatta Viola sofabord', '/p/side-coffee-table-travertin/', '6.995 kr.', 'c-viola-cubes.jpg'),
+    ('Carrara sofaborde i sæt, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'c-carrara-four.jpg'),
+    ('Travertin sofaborde i flere højder, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'c-steps-grey.jpg'),
+    ('Calacatta sofabord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'calacatta-top.jpg'),
   ]),
   ('sideborde', 'Sideborde og piedestaler', 'Små borde i marmor til sofa, seng og entré. Købes enkeltvis eller samlet.', '/product-category/stuebord/', [
     ('Carrara coffee tables', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
