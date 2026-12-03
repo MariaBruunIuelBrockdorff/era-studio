@@ -18,6 +18,7 @@ SECTIONS = [
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
     ('Fichi sofabord i travertin, 120 × 120 × 40 cm', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'fichi-3.jpg'),
+    ('Ottekantet travertin sofabord i vintage stil', 'custom-made.html#forespoergsel', '12.000 kr.', 'octagon.jpg'),
     ('Rundt travertin sofabord', '/p/melanza/', '17.995 kr.', 'coffee-round.jpg'),
     ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'coffee-trio.jpg'),
     ('Calacatta Viola sofabord', '/p/side-coffee-table-travertin/', '6.995 kr.', 'viola-square.jpg'),
@@ -32,7 +33,8 @@ SECTIONS = [
 
 def card(name, url, price, img):
     e = html.escape
-    return (f'<a class="prod" href="{SHOP}{url}"><div class="im"><img src="img/{img}" alt="{e(name)}" loading="lazy"></div>'
+    href = url if url.endswith('.html') or '.html#' in url else SHOP + url
+    return (f'<a class="prod" href="{href}"><div class="im"><img src="img/{img}" alt="{e(name)}" loading="lazy"></div>'
             f'<h3>{e(name)}</h3><span class="price">{e(price)}</span> <span class="tag">Kan laves efter mål</span></a>')
 
 def shop(limit=None, h='h2', link_to_page=False):
@@ -65,7 +67,7 @@ for slug, (title, desc, canon, nav) in PAGES.items():
     body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(3, 'h3', True)).replace('{{SHOP_FULL}}', shop())
     h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1) if nav else header
     meta = f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{canon}">\n{FONTS}'
-    inner = f'{NOTE}\n<div class="announce">Alle borde kan laves efter mål. Ring +45 40 82 82 60 eller skriv til info@erastudio.dk</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
+    inner = f'{NOTE}\n<div class="announce">Alle priser er inklusive levering og montering. Alle borde kan laves efter mål.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
     if slug == 'index':  # artifact main page: published inside a generated skeleton
         out = f'{meta}\n<meta name="claude:viewport-fit-sides" content="cover">\n{SCHEMA}\n{inner}'
     else:
