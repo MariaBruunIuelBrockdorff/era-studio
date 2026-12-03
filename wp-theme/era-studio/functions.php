@@ -158,8 +158,8 @@ function era_more_homes() {
 function era_hero_video() {
     $url = wp_get_attachment_url(2251);
     if (!$url) return;
-    // The clip ends before the zoom-in at 8 s; playback loops back at END.
-    echo '<video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true" data-end="7.8"><source src="' . esc_url($url) . '#t=0,7.8" type="video/mp4"></video>';
+    // The clip ends before the zoom-in; loops after 5 s.
+    echo '<video class="hero-video" muted loop playsinline preload="auto" aria-hidden="true" data-end="5"><source src="' . esc_url($url) . '#t=0,5" type="video/mp4"></video>';
     echo "<script>(function(){var v=document.querySelector('.hero-video');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var end=parseFloat(v.dataset.end)||0;function chk(){if(end&&v.currentTime>=end){v.currentTime=0;v.play().catch(function(){})}}if(v.requestVideoFrameCallback){var f=function(){chk();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}v.addEventListener('timeupdate',chk);v.addEventListener('pause',function(){if(end&&v.currentTime>=end-0.1){v.currentTime=0;v.play().catch(function(){})}});v.addEventListener('playing',function(){v.classList.add('on')});v.play().catch(function(){})})();</script>";
 }
 
