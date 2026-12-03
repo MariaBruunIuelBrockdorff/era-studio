@@ -54,3 +54,24 @@ require get_template_directory() . '/inc/request-form.php';
 add_action('woocommerce_single_product_summary', function () {
     echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er altid inklusive levering og montering.</p>';
 }, 25);
+
+/** 301 redirects for removed pages (lamps removed 2 Dec 2026), so old links and Google rankings land on a real page. */
+add_action('template_redirect', function () {
+    $map = [
+        '/p/murano-pendel/' => '/shop/',
+        '/p/murano-mushroom-pendel/' => '/shop/',
+        '/p/murano-pendel-fra-1960-haandlavet-i-venedig/' => '/shop/',
+        '/p/italiensk-lysekrone-fra-1960/' => '/shop/',
+        '/product-category/vintage-lamper/' => '/shop/',
+        '/product-category/bordlampe/' => '/shop/',
+        '/product-category/loftlampe/' => '/shop/',
+        '/product-category/standerlampe/' => '/shop/',
+        '/product-category/vintage-murano-pendel-travertin-borde/' => '/product-category/spisebord/',
+        '/showroom/' => '/kontakt/',
+    ];
+    $path = trailingslashit(strtolower(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: ''));
+    if (isset($map[$path])) {
+        wp_redirect(home_url($map[$path]), 301);
+        exit;
+    }
+}, 1);
