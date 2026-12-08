@@ -418,3 +418,19 @@ table.cart .quantity input{width:70px;text-align:center}
 .logo img{height:17px;width:auto;display:block}.biglogo img{width:min(720px,80%);height:auto;margin:0 auto;display:block}
 :root[data-theme=light] .logo img,:root[data-theme=light] .biglogo img{filter:invert(.88)}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .logo img,:root:not([data-theme=dark]) .biglogo img{filter:invert(.88)}}
+/* mobile product gallery like Audo: one swipeable photo with arrows (Maria 2026-12-08) */
+.era-gnav{display:none}
+@media(max-width:860px){
+.single-product div.product .woocommerce-product-gallery.era-gal .woocommerce-product-gallery__wrapper{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+.era-gal .woocommerce-product-gallery__wrapper::-webkit-scrollbar{display:none}
+.era-gal .era-side{display:contents!important}
+.era-gal .woocommerce-product-gallery__wrapper .woocommerce-product-gallery__image{flex:0 0 100%;scroll-snap-align:start;border:0!important;position:static!important}
+.era-gal .woocommerce-product-gallery__wrapper .woocommerce-product-gallery__image img{aspect-ratio:4/5!important}
+.era-gnav{display:flex;position:absolute;right:12px;bottom:12px;gap:6px;z-index:3}
+.era-gnav button{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);border:0;width:40px;height:40px;font-size:20px;line-height:1;cursor:pointer}
+.single-product div.product .summary{padding-top:4px}
+.single-product .product_title{font-size:34px!important}
+.top .in{padding-block:10px!important}
+.logo img{height:14px}
+.menu summary{border:0!important}
+}

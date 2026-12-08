@@ -552,8 +552,13 @@ add_action('wp_footer', function () {
   var side=document.createElement('div');side.className='era-side';
   items.slice(1).forEach(function(it){side.appendChild(it);});
   w.appendChild(side);
+  var nav=document.createElement('div');nav.className='era-gnav';
+  nav.innerHTML='<button type="button" aria-label="Forrige billede">&larr;</button><button type="button" aria-label="Næste billede">&rarr;</button>';
+  g.appendChild(nav);
+  nav.children[0].onclick=function(){w.scrollBy({left:-w.clientWidth,behavior:'smooth'});};
+  nav.children[1].onclick=function(){w.scrollBy({left:w.clientWidth,behavior:'smooth'});};
   side.addEventListener('click',function(e){
-    var it=e.target.closest('.woocommerce-product-gallery__image');if(!it)return;
+    var it=e.target.closest('.woocommerce-product-gallery__image');if(!it||innerWidth<861)return;
     e.preventDefault();e.stopImmediatePropagation();
     var main=w.firstElementChild,ph=document.createElement('span');
     w.replaceChild(ph,main);side.replaceChild(main,it);w.replaceChild(it,ph);
