@@ -37,6 +37,7 @@ def clean(s):
     s = s.replace('<!--INSTAGRAM-->', '<?php era_instagram(); ?>')
     s = s.replace('<!--HEROVIDEO-->', '<?php era_hero_video(); ?>')
     s = s.replace('<!--MOREHOMES-->', '<?php era_more_homes(); ?>')
+    s = s.replace('<!--NEWSLETTER-->', '<?php era_newsletter(); ?>')
     s = re.sub(r'<!--JOURNAL-->.*?<!--/JOURNAL-->', '<?php era_journal(); ?>', s, flags=re.S)
     return links(s)
 

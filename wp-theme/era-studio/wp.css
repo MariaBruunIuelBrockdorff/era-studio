@@ -70,7 +70,7 @@ ul.products li.product .button{margin-top:10px;padding:9px 14px;font-size:13.5px
 .summary form.cart{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
 .summary .quantity input{width:74px}
 .product_meta{font-size:14px;color:var(--muted);display:grid;gap:4px}
-.era-ask{background:var(--stone);padding:16px 20px;margin:18px 0;font-size:15.5px}
+.era-ask{background:none;padding:0;margin:22px 0;font-size:15.5px}
 .era-ask a{white-space:nowrap;text-underline-offset:3px}
 .woocommerce-tabs ul.tabs{list-style:none;padding:0;margin:48px 0 20px;display:flex;gap:24px;border-bottom:1px solid var(--rule)}
 .woocommerce-tabs ul.tabs li{padding-bottom:10px}
@@ -312,3 +312,59 @@ table.cart .quantity input{width:70px;text-align:center}
 .woocommerce-order-details table.shop_table tfoot th{font-weight:400}
 .woocommerce-order-details table.shop_table tfoot tr:last-child th,.woocommerce-order-details table.shop_table tfoot tr:last-child td{font-size:20px}
 .woocommerce-customer-details address{font-style:normal;border:1px solid var(--rule)!important;padding:16px 18px;border-radius:0!important}
+/* footer in Audo style: four columns, newsletter, large wordmark */
+.foot .cols{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
+.foot h4{font-family:"Newsreader",serif;font-size:24px;font-weight:400;margin:0 0 18px}
+.foot a{padding:5px 0;font-size:15.5px}
+.foot .news p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--ink)}
+.foot .news .mailpoet_form{padding:0!important;margin:0}
+.foot .news .mailpoet_paragraph{margin:0 0 8px!important}
+.foot .news input.mailpoet_text{width:100%!important;padding:14px!important;background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule)!important;border-radius:0!important;font:16px "Newsreader",serif!important}
+.foot .news input.mailpoet_submit{width:100%!important;padding:14px!important;background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:0!important;font:500 15px "Newsreader",serif!important;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.foot .news .mailpoet_message p{font-size:14px!important;color:var(--muted)!important}
+.foot .news .ig{margin-top:14px}
+.foot .biglogo{display:block;text-align:center;font-family:"Newsreader",serif;font-size:clamp(34px,4.4vw,60px);letter-spacing:.2em;color:var(--ink);text-decoration:none;margin:clamp(48px,6vw,80px) 0 0;padding:0}
+.foot .base{justify-content:space-between;margin-top:28px}
+@media(max-width:860px){.foot .cols{grid-template-columns:1fr 1fr}.foot .news{grid-column:1/-1}}
+/* product page: prices and stock in the site's own ink colour; no payment buttons or logos */
+.woocommerce div.product p.price,.woocommerce div.product span.price,.summary .price,.woocommerce div.product .stock,.woocommerce div.product .stock.in-stock{color:var(--ink)!important}
+.woocommerce div.product .stock{font-size:15px;color:var(--muted)!important}
+.single-product #wc-stripe-express-checkout-element,.single-product #wc-stripe-express-checkout-button-separator,.woocommerce-cart #wc-stripe-express-checkout-element,.woocommerce-cart #wc-stripe-express-checkout-button-separator,.era-paylogos{display:none!important}
+/* product page in Audo style */
+.single-product .product_title{font-size:clamp(32px,3.2vw,48px)!important;line-height:1.08;margin:0}
+.single-product .summary{padding-top:8px}
+.single-product .summary .price{font-size:20px;margin:14px 0 0}
+.single-product .era-ask{color:var(--muted);font-size:15px;margin:26px 0 0}
+.single-product .product_meta{display:none}
+.single-product form.cart{margin:30px 0 0!important}
+.single-product form.cart table.variations,.single-product form.cart table.variations tbody,.single-product form.cart table.variations tr,.single-product form.cart table.variations th,.single-product form.cart table.variations td{display:block;padding:0;border:0;text-align:left;width:100%}
+.single-product form.cart table.variations{margin:0 0 26px}
+.single-product form.cart table.variations tr+tr{margin-top:22px}
+.single-product form.cart table.variations label{font-weight:400;font-size:17px;display:block;margin:0 0 10px}
+.single-product form.cart table.variations label em{font-style:italic}
+.era-sw{display:flex;flex-wrap:wrap;gap:8px}
+.era-sw button{background:none!important;color:var(--ink)!important;border:1px solid var(--rule)!important;padding:10px 18px!important;font:inherit;font-size:15px;cursor:pointer;border-radius:0;letter-spacing:0;text-transform:none}
+.era-sw button:hover{border-color:var(--muted)!important}
+.era-sw button.on{border-color:var(--ink)!important}
+.single-product .single_variation_wrap,.single-product .woocommerce-variation-add-to-cart{width:100%}
+.single-product .woocommerce-variation-price{display:none}
+.single-product .woocommerce-variation-add-to-cart,.single-product form.cart:not(.variations_form){display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.era-lead{flex-basis:100%;text-align:center;margin:0 0 6px;color:var(--muted);font-size:15px}
+.era-lead em{color:var(--ink)}
+.single-product form.cart .quantity input{height:56px;width:78px;text-align:center;background:none;border:1px solid var(--rule);color:var(--ink)}
+.single-product .single_add_to_cart_button{flex:1;height:56px;text-transform:uppercase;letter-spacing:.14em;font-size:14px!important;border:0;border-radius:0;cursor:pointer}
+.single-product .single_add_to_cart_button.disabled{opacity:.45}
+.single-product .woocommerce-tabs ul.tabs{gap:36px;margin-top:64px}
+.single-product .woocommerce-tabs ul.tabs a{font-size:18px;color:var(--muted)}
+.single-product .woocommerce-tabs ul.tabs li.active a{color:var(--ink)}
+.single-product .woocommerce-Tabs-panel>h2:first-child{display:none}
+.single-product form.cart table.variations th,.single-product form.cart table.variations label{font-weight:400!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs{padding:0!important;margin:64px 0 28px!important;overflow:visible}
+.woocommerce div.product .woocommerce-tabs ul.tabs::before,.woocommerce div.product .woocommerce-tabs ul.tabs li::before,.woocommerce div.product .woocommerce-tabs ul.tabs li::after{display:none!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li{background:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:0 0 12px!important;border-bottom:1px solid transparent!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active{border-bottom-color:var(--ink)!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li a{padding:0!important;font-weight:400!important;color:var(--muted)!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active a{color:var(--ink)!important}
+.single-product .woocommerce-Tabs-panel{font-size:17px;line-height:1.65}
+.single-product .woocommerce-Tabs-panel strong,.single-product .woocommerce-Tabs-panel b{font-weight:400}
+.single-product .woocommerce-Tabs-panel h1,.single-product .woocommerce-Tabs-panel h2,.single-product .woocommerce-Tabs-panel h3,.single-product .woocommerce-Tabs-panel h4{font-size:22px!important;font-weight:400;margin:32px 0 10px;line-height:1.3}

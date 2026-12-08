@@ -490,3 +490,49 @@ add_filter('woocommerce_email_styles', function ($css) {
 add_filter('woocommerce_get_terms_and_conditions_checkbox_text', function () {
     return 'Jeg har læst og accepterer ERA STUDIOs <a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '" target="_blank" rel="noopener">handelsbetingelser</a>, herunder leveringstid og levering';
 });
+
+/* Footer newsletter: the existing MailPoet form (id 1), styled by the theme. */
+function era_newsletter() {
+    if (shortcode_exists('mailpoet_form')) echo do_shortcode('[mailpoet_form id="1"]');
+}
+
+/* Product page in Audo style: "Bestil" button, delivery time above it, size buttons, delivery tab. */
+add_filter('woocommerce_product_single_add_to_cart_text', fn() => 'Bestil');
+add_action('woocommerce_before_add_to_cart_quantity', function () {
+    echo '<p class="era-lead">Leveringstid: <em>3-4 uger</em></p>';
+}, 5);
+add_filter('woocommerce_product_tabs', function ($tabs) {
+    if (isset($tabs['description'])) $tabs['description']['title'] = 'Beskrivelse';
+    if (isset($tabs['additional_information'])) $tabs['additional_information']['title'] = 'Mål';
+    $tabs['era_delivery'] = ['title' => 'Levering', 'priority' => 40, 'callback' => function () {
+        foreach (era_delivery_lines() as $l) echo '<p>' . esc_html($l) . '</p>';
+        echo '<p><a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '">Læs vores handelsbetingelser</a></p>';
+    }];
+    return $tabs;
+}, 20);
+add_action('wp_footer', function () {
+    if (!is_product()) return; ?>
+<script>
+jQuery(function($){
+  $('.variations_form .variations tr').each(function(){
+    var $row=$(this),$sel=$row.find('select'),$lab=$row.find('th label, td.label label').first();
+    if(!$sel.length)return;
+    var base=$lab.text().replace(/:.*$/,'').trim(),$box=$('<div class="era-sw"></div>');
+    $sel.find('option').each(function(){
+      if(!this.value)return;
+      var v=this.value;
+      $('<button type="button"></button>').text($(this).text()).attr('data-v',v).appendTo($box).on('click',function(){
+        $sel.val($sel.val()===v?'':v).trigger('change');
+      });
+    });
+    $sel.hide().after($box);
+    function sync(){var v=$sel.val();$box.children().each(function(){$(this).toggleClass('on',$(this).data('v')==v)});
+      $lab.html(base+(v?': <em>'+$sel.find('option:selected').text()+'</em>':''));}
+    $sel.on('change',sync);$(this).closest('form').on('woocommerce_update_variation_values',sync);sync();
+  });
+  var $p=$('.summary > .price').first(),orig=$p.html();
+  $('.variations_form').on('found_variation',function(e,v){if(v.price_html)$p.html(v.price_html);}).on('reset_data',function(){$p.html(orig);});
+  $('.variations_form .reset_variations').remove();
+});
+</script>
+<?php }, 30);
