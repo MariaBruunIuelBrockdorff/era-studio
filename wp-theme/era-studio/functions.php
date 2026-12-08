@@ -15,7 +15,7 @@ add_action('after_setup_theme', function () {
     add_theme_support('woocommerce');
     // No hover zoom: it crops the photo hard. The lightbox (click to enlarge) stays.
     add_theme_support('wc-product-gallery-lightbox');
-    add_theme_support('wc-product-gallery-slider');
+    // No slider: the gallery is laid out like Audo (large photo + column of photos), see era-gal below.
 });
 
 add_action('wp_enqueue_scripts', function () {
@@ -536,3 +536,28 @@ jQuery(function($){
 });
 </script>
 <?php }, 30);
+
+/* Product gallery in Audo style: large photo on the right, the other photos in a column on the left. Click a photo to show it large. */
+add_filter('woocommerce_gallery_image_size', fn() => 'woocommerce_single');
+add_action('wp_footer', function () {
+    if (!is_product()) return; ?>
+<script>
+(function(){
+  var g=document.querySelector('.woocommerce-product-gallery'),w=g&&g.querySelector('.woocommerce-product-gallery__wrapper');
+  if(!w)return;
+  var items=[].slice.call(w.querySelectorAll(':scope > .woocommerce-product-gallery__image'));
+  g.classList.add('era-gal');
+  if(items.length<2){g.classList.add('era-gal-1');return;}
+  var side=document.createElement('div');side.className='era-side';
+  items.slice(1).forEach(function(it){side.appendChild(it);});
+  w.appendChild(side);
+  side.addEventListener('click',function(e){
+    var it=e.target.closest('.woocommerce-product-gallery__image');if(!it)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    var main=w.firstElementChild,ph=document.createElement('span');
+    w.replaceChild(ph,main);side.replaceChild(main,it);w.replaceChild(it,ph);
+    if(innerWidth<861)g.scrollIntoView({behavior:'smooth'});
+  },true);
+})();
+</script>
+<?php }, 5);
