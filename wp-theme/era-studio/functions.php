@@ -277,7 +277,7 @@ add_action('admin_init', function () {
 
 /** Product page: dealer price under the normal price. */
 add_action('woocommerce_single_product_summary', function () {
-    if (!era_is_dealer()) return;
+    if (!is_user_logged_in() || !in_array('forhandler', (array) wp_get_current_user()->roles, true)) return; // only real dealers, never shop visitors or admins
     global $product;
     if (!$product) return;
     $p = $product->is_type('variable') ? $product->get_variation_price('min') : $product->get_price();
@@ -443,3 +443,50 @@ rules:{'.AccordionItem':{backgroundColor:c.bg,borderColor:c.rule,boxShadow:'none
 JS;
     return '<script>' . $js . '</script>' . "\n" . $tag;
 }, 10, 2);
+
+/* Delivery terms on the receipt: order e-mails to the customer and the thank-you page. */
+function era_delivery_lines() {
+    return [
+        'Leveringstiden er normalt 3-4 uger fra din bestilling.',
+        'Vi leverer gratis på hele Sjælland, inklusive indbæring og montering.',
+        'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
+        'Bordet er forsikret, hvis det bliver skadet under transporten.',
+    ];
+}
+add_action('woocommerce_email_before_order_table', function ($order, $sent_to_admin, $plain_text, $email) {
+    if ($sent_to_admin || !$email || !in_array($email->id, ['customer_processing_order', 'customer_on_hold_order'], true)) return;
+    $terms = get_permalink(wc_terms_and_conditions_page_id());
+    if ($plain_text) {
+        echo "LEVERING\n" . implode("\n", era_delivery_lines()) . "\nHandelsbetingelser: " . $terms . "\n\n";
+        return;
+    }
+    echo '<div style="border:1px solid #e3ddcf;background:#f5f3eb;padding:16px 18px;margin:0 0 24px">';
+    echo '<p style="margin:0 0 8px;font-weight:bold">Levering</p>';
+    foreach (era_delivery_lines() as $l) echo '<p style="margin:0 0 6px">' . esc_html($l) . '</p>';
+    echo '<p style="margin:10px 0 0">Læs vores <a href="' . esc_url($terms) . '" style="color:#2a2925">handelsbetingelser</a>. Spørgsmål: <a href="mailto:info@erastudio.dk" style="color:#2a2925">info@erastudio.dk</a> · +45 40 82 82 60</p>';
+    echo '</div>';
+}, 5, 4);
+add_action('woocommerce_thankyou', function ($order_id) {
+    echo '<div class="era-ty"><h2>Levering</h2><ul>';
+    foreach (era_delivery_lines() as $l) echo '<li>' . esc_html($l) . '</li>';
+    echo '</ul><p>Har du spørgsmål, så skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a> eller ring på <a href="tel:+4540828260">+45 40 82 82 60</a>. Læs også vores <a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '">handelsbetingelser</a>.</p></div>';
+}, 5);
+
+/* Order e-mails in ERA STUDIO colours (something else keeps resetting the colour settings). */
+foreach ([
+    'woocommerce_email_base_color' => '#2a2925',
+    'woocommerce_email_background_color' => '#f5f3eb',
+    'woocommerce_email_body_background_color' => '#ffffff',
+    'woocommerce_email_text_color' => '#2a2925',
+    'woocommerce_email_footer_text_color' => '#66625a',
+] as $era_opt => $era_val) {
+    add_filter('option_' . $era_opt, fn() => $era_val);
+}
+add_filter('woocommerce_email_styles', function ($css) {
+    return $css . "\n#header_wrapper h1,h2,h3{font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important}#header_wrapper h1{letter-spacing:.01em}";
+}, 20);
+
+/* Checkout: the customer must accept the terms, with a link to read them. */
+add_filter('woocommerce_get_terms_and_conditions_checkbox_text', function () {
+    return 'Jeg har læst og accepterer ERA STUDIOs <a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '" target="_blank" rel="noopener">handelsbetingelser</a>, herunder leveringstid og levering';
+});

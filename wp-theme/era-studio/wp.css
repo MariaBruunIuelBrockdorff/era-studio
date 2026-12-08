@@ -299,3 +299,16 @@ table.cart .quantity input{width:70px;text-align:center}
 .cart_totals tr.woocommerce-shipping-totals{display:block}.cart_totals tr.woocommerce-shipping-totals th,.cart_totals tr.woocommerce-shipping-totals td{width:auto}
 .cart_totals table.shop_table,.cart_totals table.shop_table tbody{display:block}.cart_totals table.shop_table tr{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--rule)}.cart_totals table.shop_table tr th,.cart_totals table.shop_table tr td{border:0!important}.cart_totals table.shop_table tr.woocommerce-shipping-totals{flex-direction:column;gap:0}
 .woocommerce-additional-fields>h3{display:none}#ship-to-different-address{margin-bottom:16px}
+/* order received (thank-you page) */
+.woocommerce-order-received .prose{max-width:960px}
+.woocommerce-order .woocommerce-thankyou-order-received{font-size:clamp(22px,2.4vw,30px);line-height:1.35;margin:0 0 28px}
+.woocommerce-order ul.order_details{list-style:none;padding:0;margin:0 0 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.woocommerce-order ul.order_details li{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;float:none}
+.woocommerce-order ul.order_details li strong{display:block;margin-top:6px;font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:400}
+.era-ty{background:var(--stone);padding:24px 28px;margin:0 0 40px}
+.era-ty h2{font-size:24px!important;margin:0 0 10px!important}
+.era-ty ul{margin:0 0 12px}
+.woocommerce-order-details h2,.woocommerce-customer-details h2{font-size:24px}
+.woocommerce-order-details table.shop_table tfoot th{font-weight:400}
+.woocommerce-order-details table.shop_table tfoot tr:last-child th,.woocommerce-order-details table.shop_table tfoot tr:last-child td{font-size:20px}
+.woocommerce-customer-details address{font-style:normal;border:1px solid var(--rule)!important;padding:16px 18px;border-radius:0!important}
