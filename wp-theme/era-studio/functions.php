@@ -529,6 +529,7 @@ jQuery(function($){
     function sync(){var v=$sel.val();$box.children().each(function(){$(this).toggleClass('on',$(this).data('v')==v)});
       $lab.html(base+(v?': <em>'+$sel.find('option:selected').text()+'</em>':''));}
     $sel.on('change',sync);$(this).closest('form').on('woocommerce_update_variation_values',sync);sync();
+    if(!$sel.val()){var $f=$box.children().first();setTimeout(function(){$f.trigger('click');},0);}
   });
   var $p=$('.summary > .price').first(),orig=$p.html();
   $('.variations_form').on('found_variation',function(e,v){if(v.price_html)$p.html(v.price_html);}).on('reset_data',function(){$p.html(orig);});
@@ -561,3 +562,49 @@ add_action('wp_footer', function () {
 })();
 </script>
 <?php }, 5);
+
+/* Info section under the photos, like Audo: name + sales text on the left, tabs (Mål, Detaljer, Levering, Pleje) on the right.
+   The sales text is stored per product in the meta field era_pitch as JSON: {"sub":"...","bullets":["..."],"text":"<p>..</p>"}. */
+function era_pitch($product) {
+    $j = json_decode((string) get_post_meta($product->get_id(), 'era_pitch', true), true);
+    return is_array($j) ? $j : null;
+}
+add_action('wp', function () {
+    if (is_product()) remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10);
+});
+add_action('woocommerce_after_single_product_summary', function () {
+    global $product;
+    if (!$product) return;
+    $p = era_pitch($product);
+    echo '<section class="era-info"><div class="era-info-l"><h2>' . esc_html($product->get_name()) . '</h2>';
+    if ($p) {
+        if (!empty($p['sub'])) echo '<p class="era-sub">' . esc_html($p['sub']) . '</p>';
+        if (!empty($p['bullets'])) {
+            echo '<ul class="era-bul">';
+            foreach ($p['bullets'] as $b) echo '<li>' . esc_html($b) . '</li>';
+            echo '</ul>';
+        }
+        if (!empty($p['text'])) echo '<div class="era-pitch">' . wp_kses_post($p['text']) . '</div>';
+    } else {
+        echo '<div class="era-pitch">' . apply_filters('the_content', get_post_field('post_content', $product->get_id())) . '</div>';
+    }
+    echo '</div><div class="era-info-r">';
+    woocommerce_output_product_data_tabs();
+    echo '</div></section>';
+}, 4);
+add_filter('woocommerce_product_tabs', function ($tabs) {
+    global $product;
+    if (!$product) return $tabs;
+    if (isset($tabs['description'])) {
+        if (era_pitch($product)) { $tabs['description']['title'] = 'Detaljer'; $tabs['description']['priority'] = 30; }
+        else unset($tabs['description']);
+    }
+    if (isset($tabs['additional_information'])) $tabs['additional_information']['priority'] = 10;
+    if (era_is_table($product)) {
+        $tabs['era_care'] = ['title' => 'Pleje', 'priority' => 50, 'callback' => function () {
+            echo '<p>Alle vores borde har en mat topcoat, der beskytter stenen.</p><p>Tør bordet af med en fugtig klud, og brug ikke syreholdige rengøringsmidler.</p>';
+            echo '<p><a href="' . esc_url(home_url('/indretningsopgaver/')) . '">Læs mere om pleje af natursten</a></p>';
+        }];
+    }
+    return $tabs;
+}, 30);

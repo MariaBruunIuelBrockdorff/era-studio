@@ -378,7 +378,8 @@ table.cart .quantity input{width:70px;text-align:center}
 .era-gal .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{grid-column:2;grid-row:1;position:sticky;top:70px}
 .era-gal .woocommerce-product-gallery__image{width:auto!important}
 .era-gal .woocommerce-product-gallery__image img{width:100%!important;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
-.era-gal .era-side{grid-column:1;grid-row:1;display:grid;gap:2px;background:#f5f3eb;border-right:2px solid #f5f3eb}
+.era-gal .era-side{grid-column:1;grid-row:1;display:grid;gap:0;border-right:2px solid #f5f3eb}
+.era-gal .era-side .woocommerce-product-gallery__image+.woocommerce-product-gallery__image{border-top:2px solid #f5f3eb}
 .era-gal .era-side .woocommerce-product-gallery__image{cursor:pointer}
 .era-gal .era-side .woocommerce-product-gallery__image img{aspect-ratio:1;transition:opacity .2s}
 .era-gal .era-side .woocommerce-product-gallery__image:hover img{opacity:.85}
@@ -393,3 +394,24 @@ table.cart .quantity input{width:70px;text-align:center}
 .single-product div.product{grid-template-columns:minmax(0,1fr)}
 .single-product div.product .summary,.single-product div.product .woocommerce-product-gallery{grid-column:1}
 }
+/* info section like Audo + all text white */
+.single-product .era-ask,.single-product .era-lead,.single-product .era-lead em{color:var(--ink)!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li a,.single-product .woocommerce-tabs ul.tabs a{color:var(--ink)!important}
+.single-product .woocommerce-tabs ul.tabs li:not(.active) a{opacity:.75}
+.single-product div.product .era-info{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,120px);padding:clamp(64px,8vw,140px) 0 clamp(40px,5vw,80px);border-bottom:1px solid var(--rule)}
+.era-info-l h2{font-size:clamp(36px,4vw,60px);font-weight:300;line-height:1.05;margin:0}
+.era-sub{font-size:18px;margin:10px 0 0}
+.era-bul{margin:34px 0 0;padding-left:22px;font-size:19px;line-height:1.6}
+.era-pitch{margin-top:34px;font-size:17px;line-height:1.7;max-width:62ch}
+.era-pitch p{margin:0 0 18px}
+.era-info-r .woocommerce-tabs{margin:0}
+.single-product .era-info-r .woocommerce-tabs ul.tabs{margin:0 0 28px!important;gap:clamp(18px,2.6vw,44px);flex-wrap:wrap}
+.era-info-r .woocommerce-Tabs-panel{font-size:16.5px;line-height:1.65}
+.era-info-r table.woocommerce-product-attributes{width:100%;border-collapse:collapse;border:0}
+.era-info-r table.woocommerce-product-attributes th,.era-info-r table.woocommerce-product-attributes td{border:0;border-top:1px solid var(--rule);padding:12px 0;text-align:left;font-weight:400;background:none!important}
+.era-info-r table.woocommerce-product-attributes td{text-align:right}
+.era-info-r table.woocommerce-product-attributes td p{margin:0}
+@media(max-width:860px){.single-product div.product .era-info{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:56px}}
+/* all text white in dark mode (Maria 2026-12-08) */
+:root{--muted:light-dark(#66625a,#efece4)}
+.era-info-r .woocommerce-product-attributes-item--attribute_pa_stoerrelse{display:none}.era-info-r table.woocommerce-product-attributes td{font-style:normal}
