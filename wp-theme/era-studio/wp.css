@@ -172,3 +172,10 @@ table.shop_table img{width:72px;height:auto}
 .woocommerce-Tabs-panel [style*="color"]{color:inherit!important}
 .code-block,ins.adsbygoogle{display:none!important}
 .woocommerce ul.products::before,.woocommerce ul.products::after,ul.products::before,ul.products::after{content:none!important;display:none!important}
+/* text pages: lead, image pair, contact box, company line */
+.prose .lead{font-size:clamp(20px,1.8vw,24px);line-height:1.5;margin:0 0 1.6em}
+.prose .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 2em}
+.prose .pair img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.prose .care-contact{border-top:1px solid var(--rule);margin-top:2.5em;padding-top:.5em}
+.prose .legal-company{border-top:1px solid var(--rule);margin-top:3em;padding-top:1.2em;font-size:15px;opacity:.75}
+@media(max-width:600px){.prose .pair{grid-template-columns:1fr}}

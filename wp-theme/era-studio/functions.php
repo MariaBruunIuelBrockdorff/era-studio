@@ -386,3 +386,8 @@ add_filter('rank_math/frontend/robots', function ($robots) {
     if (is_tax('pa_stoerrelse')) { $robots['index'] = 'noindex'; }
     return $robots;
 });
+
+/* Facebook publisher in og-tags: ERA STUDIO's own page, not the old Palm Deco page. */
+add_filter('rank_math/opengraph/facebook/article_publisher', function () {
+    return 'https://www.facebook.com/Erastudiocph/';
+});
