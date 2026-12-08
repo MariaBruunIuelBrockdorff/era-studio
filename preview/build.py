@@ -73,7 +73,7 @@ PAGES = {
   'custom-made': ('ERA STUDIO Custom made', 'Custom made møbler i marmor og travertin til hoteller, restauranter, arkitekter og private. Spisebord på specialmål, bordplader og marmor håndvaske.', 'https://erastudio.dk/specialfremstillede-moebler/', 'Custom made'),
 }
 for slug, (title, desc, canon, nav) in PAGES.items():
-    body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(3, 'h3', True)).replace('{{SHOP_FULL}}', shop())
+    body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(4, 'h3', True)).replace('{{SHOP_FULL}}', shop())
     h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1) if nav else header
     meta = f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{canon}">\n{FONTS}'
     inner = f'{NOTE}\n<div class="announce">Alle priser er inklusive levering og montering. Alle borde kan laves efter mål.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
