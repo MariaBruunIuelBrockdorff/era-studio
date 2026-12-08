@@ -373,12 +373,12 @@ table.cart .quantity input{width:70px;text-align:center}
 .single-product .wc-band>.wrap{max-width:none}
 .single-product div.product{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .single-product div.product .woocommerce-product-gallery.era-gal{margin-left:calc(-1 * max(5vw,16px))!important;opacity:1!important}
-.era-gal .woocommerce-product-gallery__wrapper{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px;align-items:start;margin:0;background:none;padding:0 2px 2px 0}
+.era-gal .woocommerce-product-gallery__wrapper{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0;align-items:start;margin:0;background:none;padding:0}
 .era-gal.era-gal-1 .woocommerce-product-gallery__wrapper{grid-template-columns:1fr;padding:0}
 .era-gal .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{grid-column:2;grid-row:1;position:sticky;top:70px}
-.era-gal .woocommerce-product-gallery__image{box-shadow:0 0 0 2px #f5f3eb;width:auto!important}
+.era-gal .woocommerce-product-gallery__image{width:auto!important}
 .era-gal .woocommerce-product-gallery__image img{width:100%!important;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
-.era-gal .era-side{grid-column:1;grid-row:1;display:grid;gap:4px}
+.era-gal .era-side{grid-column:1;grid-row:1;display:grid;gap:2px;background:#f5f3eb;border-right:2px solid #f5f3eb}
 .era-gal .era-side .woocommerce-product-gallery__image{cursor:pointer}
 .era-gal .era-side .woocommerce-product-gallery__image img{aspect-ratio:1;transition:opacity .2s}
 .era-gal .era-side .woocommerce-product-gallery__image:hover img{opacity:.85}
@@ -388,7 +388,7 @@ table.cart .quantity input{width:70px;text-align:center}
 .single-product div.product .woocommerce-product-gallery.era-gal{margin-right:calc(-1 * max(5vw,16px))!important}
 .era-gal .woocommerce-product-gallery__wrapper{grid-template-columns:1fr;padding:0}
 .era-gal .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{grid-column:1;grid-row:1;position:static}
-.era-gal .era-side{grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}
+.era-gal .era-side{grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));border-right:0;border-top:2px solid #f5f3eb;background:none}
 .single-product div.product .summary{padding-top:8px}
 .single-product div.product{grid-template-columns:minmax(0,1fr)}
 .single-product div.product .summary,.single-product div.product .woocommerce-product-gallery{grid-column:1}
