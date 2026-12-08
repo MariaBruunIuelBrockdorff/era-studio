@@ -391,3 +391,55 @@ add_filter('rank_math/frontend/robots', function ($robots) {
 add_filter('rank_math/opengraph/facebook/article_publisher', function () {
     return 'https://www.facebook.com/Erastudiocph/';
 });
+
+/* ---------- Checkout and cart: calm two-column layout in the spirit of Audo ---------- */
+/* Checkout: form fields and payment on the left, order summary on the right. */
+add_action('woocommerce_checkout_before_customer_details', function () {
+    echo '<div class="era-co-main">';
+}, -9999);
+add_action('woocommerce_checkout_after_customer_details', function () {
+    echo '</div>';
+}, 9999);
+remove_action('woocommerce_checkout_order_review', 'woocommerce_checkout_payment', 20);
+add_action('woocommerce_checkout_after_customer_details', function () {
+    echo '<h3 class="era-co-pay">Betaling</h3><p class="era-co-note">Alle betalinger er sikre og krypterede.</p>';
+}, 15);
+add_action('woocommerce_checkout_after_customer_details', 'woocommerce_checkout_payment', 20);
+add_action('woocommerce_checkout_order_review', function () {
+    echo '<h3 class="era-co-sum">Din ordre</h3>';
+}, 1);
+
+/* Order summary: product photo with a quantity badge, like a shop receipt. */
+add_filter('woocommerce_cart_item_name', function ($name, $item, $key) {
+    if (!function_exists('is_checkout') || !is_checkout() || is_wc_endpoint_url() || empty($item['data'])) return $name;
+    $img = $item['data']->get_image('woocommerce_thumbnail');
+    return '<span class="era-ri"><span class="era-ri-img">' . $img . '<b>' . (int) $item['quantity'] . '</b></span><span class="era-ri-name">' . $name . '</span></span>';
+}, 20, 3);
+add_filter('woocommerce_checkout_cart_item_quantity', fn() => '', 20);
+
+/* Payment logos under the cart button. */
+function era_pay_logos() {
+    $b = fn($t, $c = '') => '<span class="pl' . ($c ? ' ' . $c : '') . '">' . $t . '</span>';
+    return '<div class="era-paylogos" aria-label="Betalingsmetoder">'
+        . $b('VISA', 'pl-visa')
+        . $b('<i></i><i></i>', 'pl-mc')
+        . $b('Klarna', 'pl-klarna')
+        . $b('Apple&nbsp;Pay', 'pl-apple')
+        . $b('G&nbsp;Pay', 'pl-g')
+        . '</div>';
+}
+add_action('woocommerce_proceed_to_checkout', function () {
+    echo era_pay_logos();
+}, 30);
+
+/* Stripe payment form in the site's colours (light or dark, like the rest of the site). */
+add_filter('script_loader_tag', function ($tag, $handle) {
+    if ($handle !== 'wc-stripe-upe-classic') return $tag;
+    $js = <<<'JS'
+(function(){var p=window.wc_stripe_upe_params;if(!p)return;var t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+var c=d?{bg:'#171614',ink:'#efece4',mut:'#b3ad9f',rule:'#3a3731',stone:'#22201c'}:{bg:'#f5f3eb',ink:'#2a2925',mut:'#66625a',rule:'#d6d0c1',stone:'#e9e4d8'};
+p.appearance={theme:d?'night':'stripe',variables:{colorBackground:c.bg,colorText:c.ink,colorTextSecondary:c.mut,colorPrimary:c.ink,colorDanger:'#b3261e',borderRadius:'0px',fontFamily:'Newsreader, Georgia, serif',fontSizeBase:'16px',spacingUnit:'4px'},
+rules:{'.AccordionItem':{backgroundColor:c.bg,borderColor:c.rule,boxShadow:'none'},'.Input':{backgroundColor:c.bg,border:'1px solid '+c.rule,boxShadow:'none'},'.Input:focus':{borderColor:c.ink,boxShadow:'none'},'.Label':{color:c.mut},'.Tab':{backgroundColor:c.bg,borderColor:c.rule,boxShadow:'none'},'.Tab--selected':{borderColor:c.ink}}};})();
+JS;
+    return '<script>' . $js . '</script>' . "\n" . $tag;
+}, 10, 2);
