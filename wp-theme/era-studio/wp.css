@@ -415,3 +415,6 @@ table.cart .quantity input{width:70px;text-align:center}
 /* all text white in dark mode (Maria 2026-12-08) */
 :root{--muted:light-dark(#66625a,#efece4)}
 .era-info-r .woocommerce-product-attributes-item--attribute_pa_stoerrelse{display:none}.era-info-r table.woocommerce-product-attributes td{font-style:normal}
+.logo img{height:17px;width:auto;display:block}.biglogo img{width:min(720px,80%);height:auto;margin:0 auto;display:block}
+:root[data-theme=light] .logo img,:root[data-theme=light] .biglogo img{filter:invert(.88)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .logo img,:root:not([data-theme=dark]) .biglogo img{filter:invert(.88)}}

@@ -38,6 +38,8 @@ def clean(s):
     s = s.replace('<!--HEROVIDEO-->', '<?php era_hero_video(); ?>')
     s = s.replace('<!--MOREHOMES-->', '<?php era_more_homes(); ?>')
     s = s.replace('<!--NEWSLETTER-->', '<?php era_newsletter(); ?>')
+    s = s.replace('<a class="logo" href="index.html">ERA STUDIO</a>', '<a class="logo" href="/" aria-label="ERA STUDIO"><?php era_logo(); ?></a>')
+    s = s.replace('<a class="biglogo" href="index.html">ERA STUDIO</a>', '<a class="biglogo" href="/" aria-label="ERA STUDIO"><?php era_logo(); ?></a>')
     s = re.sub(r'<!--JOURNAL-->.*?<!--/JOURNAL-->', '<?php era_journal(); ?>', s, flags=re.S)
     return links(s)
 

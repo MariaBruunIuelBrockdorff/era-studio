@@ -608,3 +608,8 @@ add_filter('woocommerce_product_tabs', function ($tabs) {
     }
     return $tabs;
 }, 30);
+
+/* Official ERA STUDIO logo (Maria 2026-12-08). White PNG; CSS turns it dark in light mode. Media IDs 2267 (white), 2268 (black), 2269 (e-mail). */
+function era_logo() {
+    echo '<img src="https://erastudio.dk/wp-content/uploads/2026/12/era-studio-logo-hvid.png" alt="ERA STUDIO" width="1185" height="114">';
+}
