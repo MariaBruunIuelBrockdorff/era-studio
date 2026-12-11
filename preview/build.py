@@ -15,8 +15,12 @@ SECTIONS = [
     ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'd-round-chairs.jpg'),
     ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'd-carrara-cone.jpg'),
     ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'd-cone.jpg'),
+    ('Lyst rektangulært travertin spisebord', '/p/lyst-travertin-spisebord-i-vintage-stil/', 'Fra 22.995 kr.', 'regtangle.jpg'),
     ('Rundt spisebord i hvid Calacatta, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'm-calacatta-round.jpg'),
     ('Ovalt spisebord i Calacatta Viola, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'd-viola-oval.jpg'),
+    ('Rundt travertin spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'd-rim.jpg'),
+    ('Rektangulært Carrara spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'Screenshot-2023-12-31-at-09.39.56-1-1226x800.png'),
+    ('Rektangulært travertin spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'IMG-4806-1-600x800.jpg'),
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
     ('Fichi sofabord i travertin, 120 × 120 × 40 cm', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'fichi-3.jpg'),
