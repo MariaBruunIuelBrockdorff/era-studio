@@ -224,8 +224,8 @@ function era_instagram() {
     $vids = array_filter(array_map('wp_get_attachment_url', era_videos()));
     if (!$vids) return;
     echo '<section class="band" id="video"><div class="wrap">';
-    echo '<div class="head"><div><div class="kicker">Fra værkstedet</div><h2>Se os <em>i bevægelse</em></h2></div>';
-    echo '<p class="lead">Fra stenplade til færdigt bord. Følg med på <a href="https://www.instagram.com/era____studio/">@era____studio</a>.</p></div>';
+    echo '<div class="head"><div><div class="kicker">Inspiration</div><h2>Find dit <em>bord</em></h2></div>';
+    echo '<p class="lead">Se vores borde i rigtige hjem, og få idéer til dit eget. Følg med på <a href="https://www.instagram.com/era____studio/">@era____studio</a>.</p></div>';
     echo '<div class="reels">';
     foreach ($vids as $url) {
         echo '<video class="era-video" muted loop playsinline preload="metadata" aria-label="Video fra ERA STUDIO"><source src="' . esc_url($url) . '#t=0.1" type="video/mp4"></video>';
