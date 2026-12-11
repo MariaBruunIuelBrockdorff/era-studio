@@ -225,12 +225,12 @@ function era_instagram() {
     if (!$vids) return;
     echo '<section class="band" id="video"><div class="wrap">';
     echo '<div class="head"><div><div class="kicker">Inspiration</div><h2>Find dit <em>bord</em></h2></div>';
-    echo '<p class="lead">Se vores borde i rigtige hjem, og få idéer til dit eget. Følg med på <a href="https://www.instagram.com/era____studio/">@era____studio</a>.</p></div>';
+    echo '<p class="lead">Se vores borde i rigtige hjem, og få idéer til dit eget.</p></div>';
     echo '<div class="reels">';
     foreach ($vids as $url) {
         echo '<video class="era-video" muted loop playsinline preload="metadata" aria-label="Video fra ERA STUDIO"><source src="' . esc_url($url) . '#t=0.1" type="video/mp4"></video>';
     }
-    echo '</div><p style="margin-top:28px"><a class="btn" href="https://www.instagram.com/era____studio/">Følg os på Instagram</a></p></div></section>';
+    echo '</div></div></section>';
     echo "<script>(function(){var v=document.querySelectorAll('.era-video');if(!('IntersectionObserver' in window)){v.forEach(function(x){x.play()});return}var o=new IntersectionObserver(function(e){e.forEach(function(i){i.isIntersecting?i.target.play().catch(function(){}):i.target.pause()})},{threshold:.25});v.forEach(function(x){o.observe(x)})})();</script>";
 }
 

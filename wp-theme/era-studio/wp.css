@@ -488,3 +488,8 @@ html.era-ck-open{overflow:hidden}
 .era-pro-tile b{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:1200px){.era-pro-tile{flex-direction:column}.era-pro-tile .im{flex:none;width:100%;aspect-ratio:4/3}}
 @media(max-width:700px){.announce .era-aud{position:static;transform:none;justify-content:center;margin-top:4px}}
+
+/* footer social icon like Audo (Maria 2026-12-11) */
+.era-social{display:flex;gap:10px;margin-top:22px}
+.era-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg)!important;text-decoration:none!important;transition:opacity .2s}
+.era-social a:hover{opacity:.75}
