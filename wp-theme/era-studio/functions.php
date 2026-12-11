@@ -620,7 +620,7 @@ function era_logo() {
 }
 
 /* ---------- Cookie-samtykke i ERA-stil (Maria 2026-12-11). PREVIEW: vises kun for administratorer, indtil Maria godkender. ---------- */
-function era_cookie_live() { return false; } // sæt til true når Maria har godkendt
+function era_cookie_live() { return true; } // sæt til true når Maria har godkendt
 function era_cookie_show() { return era_cookie_live() || current_user_can('manage_options'); }
 
 add_action('wp_head', function () {
@@ -650,7 +650,7 @@ add_action('wp_footer', function () {
     </div>
     <div class="era-ck-pane" data-p="3" hidden>
       <p>Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via "Cookie-indstillinger" nederst på siden.</p>
-      <p>Læs mere i vores <a href="/privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · W.W.W Investment Holding ApS · CVR 43233491.</p>
+      <p>Læs mere i vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · W.W.W Investment Holding ApS · CVR 43233491.</p>
     </div>
     <div class="era-ck-btns">
       <button type="button" class="era-ck-b" data-a="no">Kun nødvendige</button>
@@ -670,6 +670,7 @@ add_action('wp_footer', function () {
     var v={s:s?1:0,m:m?1:0,t:Date.now()};
     document.cookie='era_consent='+encodeURIComponent(JSON.stringify(v))+';path=/;max-age=31536000;SameSite=Lax'+(location.protocol=='https:'?';Secure':'');
     if(window.gtag)gtag('consent','update',{analytics_storage:s?'granted':'denied',ad_storage:m?'granted':'denied',ad_user_data:m?'granted':'denied',ad_personalization:m?'granted':'denied'});
+    if(window.pmw&&pmw.consent&&pmw.consent.api)pmw.consent.api.updateSelectively({statistics:!!s,marketing:!!m,preferences:true,necessary:true});
     (window.dataLayer=window.dataLayer||[]).push({event:'era_consent_update',era_statistik:!!s,era_marketing:!!m});
     d.hidden=true;document.documentElement.classList.remove('era-ck-open');
   }
@@ -684,3 +685,9 @@ add_action('wp_footer', function () {
 </script>
 <?php
 }, 50);
+
+/* Pixel Manager: vent på samtykke fra ERA cookie-boksen */
+add_filter('option_wgact_plugin_options', function ($o) {
+    if (era_cookie_live() && is_array($o)) { $o['shop']['cookie_consent_mgmt']['explicit_consent'] = true; }
+    return $o;
+});
