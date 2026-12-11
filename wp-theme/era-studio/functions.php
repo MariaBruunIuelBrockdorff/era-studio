@@ -189,7 +189,7 @@ function era_homes() {
         1318 => 'Rundt travertin sofabord i stuen',
         1271 => 'Travertin spisebord i spisestuen',
         1121 => 'Rundt travertin spisebord',
-        1114 => 'Sofaborde i travertin i to højder',
+        1114 => 'Sofaborde i travertin i tre højder',
         1272 => 'Travertin spisebord i køkkenet',
         1312 => 'Rundt spisebord i lys travertin',
         363 => 'Rektangulært travertin spisebord',
