@@ -650,7 +650,7 @@ add_action('wp_footer', function () {
     </div>
     <div class="era-ck-pane" data-p="3" hidden>
       <p>Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via "Cookie-indstillinger" nederst på siden.</p>
-      <p>Læs mere i vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · W.W.W Investment Holding ApS · CVR 43233491.</p>
+      <p>Læs mere i vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · CVR 43233491.</p>
     </div>
     <div class="era-ck-btns">
       <button type="button" class="era-ck-b" data-a="no">Kun nødvendige</button>
