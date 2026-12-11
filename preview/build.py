@@ -9,7 +9,7 @@ SHOP = 'https://erastudio.dk'
 
 SECTIONS = [
   ('spiseborde', 'Spiseborde', 'Rektangulære, runde og ovale spiseborde i travertin og marmor.', '/product-category/spisebord/', [
-    ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'd-rect.jpg'),
+    ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'rect-chrome.jpg'),
     ('Travertin rundt spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'd-round-fluted.jpg'),
     ('Ovalt travertin spisebord', '/p/ovalt-travertin-spisebord/', '24.000 kr.', 'p-oval.jpg'),
     ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'd-round-chairs.jpg'),
