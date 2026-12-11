@@ -493,3 +493,4 @@ html.era-ck-open{overflow:hidden}
 .era-social{display:flex;gap:10px;margin-top:22px}
 .era-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg)!important;text-decoration:none!important;transition:opacity .2s}
 .era-social a:hover{opacity:.75}
+.era-social{align-items:center}.era-social a{margin:0!important;padding:0!important}.era-social svg{width:18px;height:18px}
