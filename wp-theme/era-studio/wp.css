@@ -375,7 +375,7 @@ table.cart .quantity input{width:70px;text-align:center}
 .single-product div.product .woocommerce-product-gallery.era-gal{margin-left:calc(-1 * max(5vw,16px))!important;opacity:1!important}
 .era-gal .woocommerce-product-gallery__wrapper{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0;align-items:start;margin:0;background:none;padding:0}
 .era-gal.era-gal-1 .woocommerce-product-gallery__wrapper{grid-template-columns:1fr;padding:0}
-.era-gal .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{grid-column:2;grid-row:1;position:sticky;top:70px}
+.era-gal .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{grid-column:2;grid-row:1;position:static}
 .era-gal .woocommerce-product-gallery__image{width:auto!important}
 .era-gal .woocommerce-product-gallery__image img{width:100%!important;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
 .era-gal .era-side{grid-column:1;grid-row:1;display:grid;gap:0;border-right:2px solid var(--bg)}
