@@ -80,7 +80,7 @@ for slug, (title, desc, canon, nav) in PAGES.items():
     body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(4, 'h3', True)).replace('{{SHOP_FULL}}', shop())
     h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1) if nav else header
     meta = f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{canon}">\n{FONTS}'
-    inner = f'{NOTE}\n<div class="announce">Alle priser er inklusive levering og montering. Alle borde kan laves efter mål.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
+    inner = f'{NOTE}\n<div class="announce">Alle priser er inklusive levering og montering i Storkøbenhavn. Alle borde kan laves efter mål.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
     if slug == 'index':  # artifact main page: published inside a generated skeleton
         out = f'{meta}\n<meta name="claude:viewport-fit-sides" content="cover">\n{SCHEMA}\n{inner}'
     else:

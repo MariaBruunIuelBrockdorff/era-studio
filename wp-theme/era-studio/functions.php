@@ -448,7 +448,8 @@ JS;
 function era_delivery_lines() {
     return [
         'Leveringstiden er normalt 3-4 uger fra din bestilling.',
-        'Vi leverer gratis på hele Sjælland, inklusive indbæring og montering.',
+        'Vi leverer gratis i Storkøbenhavn, inklusive indbæring og montering.',
+        'På resten af Sjælland leverer vi mod et tillæg, som afhænger af adressen. Vi kontakter dig efter din bestilling og aftaler levering og pris.',
         'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
         'Bordet er forsikret, hvis det bliver skadet under transporten.',
     ];
