@@ -691,3 +691,37 @@ add_filter('option_wgact_plugin_options', function ($o) {
     if (era_cookie_live() && is_array($o)) { $o['shop']['cookie_consent_mgmt']['explicit_consent'] = true; }
     return $o;
 });
+
+/* ---------- Professionelle (Audo-stil, Maria 2026-12-11). PREVIEW: kun administratorer, indtil Maria godkender. ---------- */
+function era_pro_live() { return false; } // sæt til true når Maria har godkendt
+function era_pro_tiles() {
+    return [
+        ['Forhandlerlogin', 'Log ind og se dine forhandlerpriser på hele kollektionen.', '/b2b/', 'fichi-2.jpg'],
+        ['Projektforespørgsel', 'Borde og møbler i natursten efter jeres mål, sten og finish.', '/specialfremstillede-moebler/#forespoergsel', 'd-viola-oval.jpg'],
+        ['Hoteller og restauranter', 'Natursten til lobby, restaurant og værelser. Fra ét bord til hele projekter.', '/specialfremstillede-moebler/#erhverv', 'b-carrara-room.jpg'],
+        ['Materialebibliotek', 'Travertin, Carrara, Calacatta Viola og flere sten, vi arbejder i.', '/#materialer', 'calacatta-top.jpg'],
+        ['Projekter', 'Se hjem og steder, hvor vores borde og sten er i brug.', '/#projekter', 'b-pool.jpg'],
+        ['Pleje af natursten', 'Sådan holder I bordene smukke. Alle borde har mat topcoat.', '/indretningsopgaver/', 'd-rim.jpg'],
+        ['Reparation af sten', 'Vi reparerer og istandsætter marmor og travertin.', '/erastudio/', 'w-workshop.jpg'],
+        ['Kontakt', 'Ring på +45 40 82 82 60 eller skriv til info@erastudio.dk.', '/#kontakt', 'c-viola-cubes.jpg'],
+    ];
+}
+add_action('template_redirect', function () {
+    if (!is_page('professionelle')) return;
+    if (!era_pro_live() && !current_user_can('manage_options')) { wp_safe_redirect(home_url('/'), 302); exit; }
+    get_header(); ?>
+<section class="era-pro">
+  <div class="era-pro-hero"><img src="<?php echo ERA_IMG; ?>w-workshop.jpg" alt="Natursten bearbejdes i værkstedet"><h1>Professionelle</h1><p>For arkitekter, indretningsdesignere, hoteller, restauranter og forhandlere.</p></div>
+  <div class="era-pro-grid">
+    <?php foreach (era_pro_tiles() as $t) : ?>
+    <a class="era-pro-tile" href="<?php echo esc_url($t[2]); ?>"><span class="im"><img src="<?php echo ERA_IMG . $t[3]; ?>" alt="" loading="lazy"></span><span class="tx"><b><?php echo esc_html($t[0]); ?></b><small><?php echo esc_html($t[1]); ?></small></span></a>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php get_footer(); exit;
+});
+function era_aud() {
+    if (!era_pro_live() && !current_user_can('manage_options')) return;
+    $pro = is_page('professionelle') || is_page('b2b');
+    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a></div>';
+}

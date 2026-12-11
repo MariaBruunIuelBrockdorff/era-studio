@@ -7,6 +7,6 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<div class="announce">Alle priser er inklusive levering og montering. Alle borde kan laves efter mål.</div>
+<div class="announce">Alle priser er inklusive levering og montering. Alle borde kan laves efter mål.<?php if (function_exists('era_aud')) era_aud(); ?></div>
 <?php era_partial('header'); ?>
 <main id="main">

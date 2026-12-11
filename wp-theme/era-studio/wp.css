@@ -463,3 +463,28 @@ html.era-ck-open{overflow:hidden}
 @media(max-width:600px){.era-ck{align-items:flex-end;padding:0}.era-ck-box{max-height:92vh}.era-ck-top,.era-ck-pane,.era-ck-btns{padding-left:20px;padding-right:20px}.era-ck-b{flex:1 1 100%}}
 [data-theme=light] .era-ck-top img{filter:invert(.88)}
 @media(prefers-color-scheme:light){html:not([data-theme=dark]) .era-ck-top img{filter:invert(.88)}}
+
+/* Professionelle hub like Audo (Maria 2026-12-11) */
+.era-aud{display:flex;justify-content:flex-end;gap:8px;padding:6px max(5vw,16px);font-size:14px;color:var(--ink)}
+.era-aud a{color:inherit;text-decoration:none;opacity:.75}
+.era-aud a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.era-aud span{opacity:.5}
+.era-pro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);min-height:calc(100vh - 120px)}
+.era-pro-hero{position:sticky;top:0;align-self:start;height:calc(100vh - 70px);overflow:hidden}
+.era-pro-hero img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.72)}
+.era-pro-hero h1{position:absolute;left:max(2vw,20px);top:40px;margin:0;font-size:clamp(40px,4.4vw,68px);font-weight:400;color:#f3f0e8}
+.era-pro-hero p{position:absolute;left:max(2vw,20px);top:calc(40px + clamp(56px,6vw,90px));max-width:360px;margin:0;color:#f3f0e8;font-size:17px}
+.era-pro-grid{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+.era-pro-tile{display:flex;gap:22px;padding:22px;border-left:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);text-decoration:none;min-height:254px}
+.era-pro-tile .im{flex:0 0 42%;aspect-ratio:5/6;overflow:hidden;align-self:flex-start}
+.era-pro-tile .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.era-pro-tile:hover .im img{transform:scale(1.04)}
+.era-pro-tile b{display:block;font-weight:400;font-size:clamp(22px,1.9vw,30px);line-height:1.15;margin-bottom:10px}
+.era-pro-tile small{display:block;font-size:15px;line-height:1.5;opacity:.85}
+@media(max-width:900px){.era-pro{grid-template-columns:1fr}.era-pro-hero{position:relative;height:56vh}.era-pro-grid{grid-template-columns:1fr}.era-pro-tile{border-left:0;min-height:0}.era-pro-tile .im{flex-basis:38%}}
+
+.announce{position:relative}
+.announce .era-aud{position:absolute;right:max(5vw,16px);top:50%;transform:translateY(-50%);padding:0;font-size:13px}
+.era-pro-tile b{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:1200px){.era-pro-tile{flex-direction:column}.era-pro-tile .im{flex:none;width:100%;aspect-ratio:4/3}}
+@media(max-width:700px){.announce .era-aud{position:static;transform:none;justify-content:center;margin-top:4px}}
