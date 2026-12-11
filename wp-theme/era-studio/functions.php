@@ -618,3 +618,69 @@ add_filter('woocommerce_product_tabs', function ($tabs) {
 function era_logo() {
     echo '<img src="https://erastudio.dk/wp-content/uploads/2026/12/era-studio-logo-hvid.png" alt="ERA STUDIO" width="1185" height="114">';
 }
+
+/* ---------- Cookie-samtykke i ERA-stil (Maria 2026-12-11). PREVIEW: vises kun for administratorer, indtil Maria godkender. ---------- */
+function era_cookie_live() { return false; } // sæt til true når Maria har godkendt
+function era_cookie_show() { return era_cookie_live() || current_user_can('manage_options'); }
+
+add_action('wp_head', function () {
+    if (!era_cookie_live()) return;
+    echo "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var c=null;try{c=JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )era_consent=([^;]+)/)||[])[1]||'null'));}catch(e){}gtag('consent','default',{analytics_storage:c&&c.s?'granted':'denied',ad_storage:c&&c.m?'granted':'denied',ad_user_data:c&&c.m?'granted':'denied',ad_personalization:c&&c.m?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>\n";
+}, 0);
+
+add_action('wp_footer', function () {
+    if (is_admin() || !era_cookie_show()) return;
+    ?>
+<div id="era-ck" class="era-ck" role="dialog" aria-modal="true" aria-labelledby="era-ck-h" hidden>
+  <div class="era-ck-box">
+    <div class="era-ck-top"><?php era_logo(); ?></div>
+    <div class="era-ck-tabs" role="tablist">
+      <button type="button" role="tab" data-t="1" aria-selected="true">Samtykke</button>
+      <button type="button" role="tab" data-t="2">Detaljer</button>
+      <button type="button" role="tab" data-t="3">Om</button>
+    </div>
+    <div class="era-ck-pane" data-p="1">
+      <h2 id="era-ck-h">Denne hjemmeside bruger cookies</h2>
+      <p>Vi bruger cookies til at få siden og webshoppen til at fungere, til at forstå hvordan siden bliver brugt, og til at vise relevante annoncer for vores borde. Du bestemmer selv, hvad du siger ja til, og du kan altid ændre dit valg.</p>
+    </div>
+    <div class="era-ck-pane" data-p="2" hidden>
+      <label class="era-ck-row"><span><b>Nødvendige</b><small>Kurv, kasse, betaling og sikkerhed. Siden virker ikke uden.</small></span><input type="checkbox" checked disabled></label>
+      <label class="era-ck-row"><span><b>Statistik</b><small>Anonym måling af besøg, så vi kan gøre siden bedre (Google Analytics).</small></span><input type="checkbox" id="era-ck-s"></label>
+      <label class="era-ck-row"><span><b>Marketing</b><small>Måling og annoncer på Google, Facebook og Instagram.</small></span><input type="checkbox" id="era-ck-m"></label>
+    </div>
+    <div class="era-ck-pane" data-p="3" hidden>
+      <p>Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via "Cookie-indstillinger" nederst på siden.</p>
+      <p>Læs mere i vores <a href="/privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · W.W.W Investment Holding ApS · CVR 43233491.</p>
+    </div>
+    <div class="era-ck-btns">
+      <button type="button" class="era-ck-b" data-a="no">Kun nødvendige</button>
+      <button type="button" class="era-ck-b" data-a="custom">Tilpas</button>
+      <button type="button" class="era-ck-b era-ck-yes" data-a="all">Tillad alle cookies</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var d=document.getElementById('era-ck');if(!d)return;
+  var tabs=d.querySelectorAll('[data-t]'),panes=d.querySelectorAll('[data-p]'),cb=d.querySelector('[data-a=custom]');
+  function tab(n){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.t==n)});panes.forEach(function(p){p.hidden=p.dataset.p!=n});cb.textContent=n==2?'Gem valg':'Tilpas';}
+  tabs.forEach(function(t){t.onclick=function(){tab(t.dataset.t)}});
+  function get(){try{return JSON.parse(decodeURIComponent((document.cookie.match(/(?:^|; )era_consent=([^;]+)/)||[])[1]||'null'))}catch(e){return null}}
+  function save(s,m){
+    var v={s:s?1:0,m:m?1:0,t:Date.now()};
+    document.cookie='era_consent='+encodeURIComponent(JSON.stringify(v))+';path=/;max-age=31536000;SameSite=Lax'+(location.protocol=='https:'?';Secure':'');
+    if(window.gtag)gtag('consent','update',{analytics_storage:s?'granted':'denied',ad_storage:m?'granted':'denied',ad_user_data:m?'granted':'denied',ad_personalization:m?'granted':'denied'});
+    (window.dataLayer=window.dataLayer||[]).push({event:'era_consent_update',era_statistik:!!s,era_marketing:!!m});
+    d.hidden=true;document.documentElement.classList.remove('era-ck-open');
+  }
+  function open(){var c=get();d.querySelector('#era-ck-s').checked=!!(c&&c.s);d.querySelector('#era-ck-m').checked=!!(c&&c.m);tab(1);d.hidden=false;document.documentElement.classList.add('era-ck-open');}
+  d.querySelector('[data-a=all]').onclick=function(){save(1,1)};
+  d.querySelector('[data-a=no]').onclick=function(){save(0,0)};
+  cb.onclick=function(){if(cb.textContent=='Tilpas'){tab(2)}else{save(d.querySelector('#era-ck-s').checked,d.querySelector('#era-ck-m').checked)}};
+  window.eraCookies=open;
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#cookies"]');if(a){e.preventDefault();open();}});
+  if(!get()||/[?&]cookies=1/.test(location.search))open();
+})();
+</script>
+<?php
+}, 50);
