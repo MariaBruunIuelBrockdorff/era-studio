@@ -693,7 +693,7 @@ add_filter('option_wgact_plugin_options', function ($o) {
 });
 
 /* ---------- Professionelle (Audo-stil, Maria 2026-12-11). PREVIEW: kun administratorer, indtil Maria godkender. ---------- */
-function era_pro_live() { return false; } // sæt til true når Maria har godkendt
+function era_pro_live() { return true; } // sæt til true når Maria har godkendt
 function era_pro_tiles() {
     return [
         ['Forhandlerlogin', 'Log ind og se dine forhandlerpriser på hele kollektionen.', '/b2b/', 'fichi-2.jpg'],
