@@ -649,7 +649,7 @@ add_action('wp_footer', function () {
       <label class="era-ck-row"><span><b>Marketing</b><small>Måling og annoncer på Google, Facebook og Instagram.</small></span><input type="checkbox" id="era-ck-m"></label>
     </div>
     <div class="era-ck-pane" data-p="3" hidden>
-      <p>Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via "Cookie-indstillinger" nederst på siden.</p>
+      <p>Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via linket i vores privatlivspolitik.</p>
       <p>Læs mere i vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>. ERA STUDIO · CVR 43233491.</p>
     </div>
     <div class="era-ck-btns">
