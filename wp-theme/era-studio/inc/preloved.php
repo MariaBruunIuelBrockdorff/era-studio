@@ -172,7 +172,7 @@ function era_pl_price($id) { return number_format((int) get_post_meta($id, '_era
 
 function era_pl_commission_text() {
     $c = era_pl_commission();
-    return $c ? 'ERA STUDIO tager ' . (int) $c . ' % i kommission af salgsprisen, og kun hvis bordet bliver solgt.' : 'ERA STUDIO tager en kommission af salgsprisen, som vi aftaler med dig, og kun hvis bordet bliver solgt.';
+    return $c ? 'Når bordet er solgt, betaler du ' . (int) $c . ' % af salgsprisen i kommission til ERA STUDIO. Bliver det ikke solgt, koster det intet.' : 'Når bordet er solgt, betaler du en kommission af salgsprisen til ERA STUDIO, som vi aftaler med dig. Bliver det ikke solgt, koster det intet.';
 }
 
 function era_pl_archive() {
@@ -182,7 +182,7 @@ function era_pl_archive() {
   <section class="era-pl-hero wrap">
     <div class="kicker">ERA Pre-loved</div>
     <h1>Brugte borde i <em>natursten</em></h1>
-    <p class="lead">Udvalgte brugte borde i marmor og travertin fra private hjem. Natursten holder i generationer, og et godt bord fortjener et nyt hjem.</p>
+    <p class="lead">Udvalgte brugte borde i marmor og travertin fra private hjem, formidlet af ERA STUDIO. Natursten holder i generationer, og et godt bord fortjener et nyt hjem.</p>
     <div class="cta"><a class="btn" href="#saelg">Sælg dit bord</a><a class="btn ghost" href="#borde">Se bordene</a></div>
   </section>
 
@@ -210,7 +210,7 @@ function era_pl_archive() {
       <ol class="era-pl-steps">
         <li><b>Send dit bord</b><span>Udfyld formularen med billeder, mål, sten, stand og din ønskede pris. Det tager fem minutter.</span></li>
         <li><b>Vi godkender og deler</b><span>Vi ser bordet igennem og lægger det på erastudio.dk. Vi deler det også på vores Instagram og Facebook.</span></li>
-        <li><b>Bordet bliver solgt</b><span>Vi tager os af køberne. <?php echo esc_html(era_pl_commission_text()); ?></span></li>
+        <li><b>Vi finder køberen</b><span>Interesserede købere kontakter os, og vi sætter dem i forbindelse med dig. Du og køber aftaler fremvisning, betaling og afhentning direkte. <?php echo esc_html(era_pl_commission_text()); ?></span></li>
       </ol>
     </div>
   </section>
@@ -243,7 +243,7 @@ function era_pl_archive() {
       <div><label for="pl-email">E-mail *</label><input id="pl-email" name="email" type="email" required autocomplete="email"></div>
       <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel"></div>
       <div><label for="pl-by">By / postnummer (hvor står bordet?)</label><input id="pl-by" name="by" autocomplete="address-level2"></div>
-      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at ERA STUDIO tager <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission, hvis bordet bliver solgt. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
+      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen, hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
       <div class="full"><button class="btn" type="submit">Send mit bord</button></div>
     </form>
     <script>document.querySelectorAll('.era-pl-t').forEach(function(i){i.value=Math.floor(Date.now()/1000)});</script>
@@ -276,7 +276,7 @@ function era_pl_single() {
       <?php if (!$sold) : ?>
       <div class="cta"><a class="btn" href="mailto:info@erastudio.dk?subject=<?php echo $subject; ?>">Jeg er interesseret</a><a class="btn ghost" href="tel:+4540828260">Ring +45 40 82 82 60</a></div>
       <?php endif; ?>
-      <p class="note">Brugt bord fra et privat hjem, solgt gennem ERA STUDIO. Kontakt os for at se bordet eller høre mere.</p>
+      <p class="note">Brugt bord fra et privat hjem, formidlet af ERA STUDIO. Skriv eller ring til os, så sætter vi dig i forbindelse med sælger. Fremvisning, betaling og afhentning aftales direkte med sælger. ERA STUDIOs levering, montering og fortrydelsesret gælder ikke for pre-loved borde.</p>
     </div>
   </div>
 </main>
