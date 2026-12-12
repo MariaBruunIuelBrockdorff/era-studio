@@ -299,7 +299,7 @@ function era_pl_archive_v2() {
 <main class="era-pl era-plv">
   <nav class="plv-nav" aria-label="ERA Pre-loved">
     <a class="plv-brand" href="/pre-loved/">ERA <em>Pre-loved</em></a>
-    <span class="plv-links"><a href="#koeb">Køb</a><a href="#saelg">Sælg</a><a href="#spoergsmaal">Spørgsmål</a><a href="<?php echo esc_url(era_pl_account_url()); ?>"><?php echo is_user_logged_in() ? 'Mine borde' : 'Log ind'; ?></a></span>
+    <span class="plv-links"><a href="#koeb">Køb</a><a href="#spoergsmaal">Spørgsmål</a><a href="<?php echo esc_url(era_pl_account_url()); ?>"><?php echo is_user_logged_in() ? 'Mine borde' : 'Log ind'; ?></a><a class="plv-cta" href="#saelg-form">Sælg dit bord</a></span>
   </nav>
 
   <section class="plv-hero">
@@ -403,6 +403,7 @@ function era_pl_archive_v2() {
     </div>
   </section>
 
+  <a class="plv-fab" href="#saelg-form">Sælg dit bord</a>
   <section class="plv-sec era-pl-faq" id="spoergsmaal">
     <div class="plv-head"><div><div class="kicker">Spørgsmål og svar</div><h2>Sådan sælger og køber du et brugt stenbord</h2></div></div>
     <div class="era-pl-faq-list"><?php foreach (era_pl_faq() as $f) echo '<details><summary>' . esc_html($f[0]) . '</summary><p>' . esc_html($f[1]) . '</p></details>'; ?></div>
@@ -411,6 +412,7 @@ function era_pl_archive_v2() {
 </main>
 <script>
 (function(){
+  var hd=document.querySelector('header.top'),nv=document.querySelector('.plv-nav');function st(){if(hd&&nv)nv.style.top=((parseFloat(getComputedStyle(hd).top)||0)+hd.offsetHeight)+'px';}st();addEventListener('resize',st);
   document.querySelectorAll('.era-pl-t').forEach(function(i){i.value=Math.floor(Date.now()/1000)});
   var kr=function(n){return Math.round(n).toLocaleString('da-DK')+' kr.'};
   var C=<?php echo $c; ?>/100, MIN=<?php echo $min; ?>;
