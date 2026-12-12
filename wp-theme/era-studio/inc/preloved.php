@@ -187,13 +187,21 @@ add_action('add_meta_boxes', function () {
         foreach ((array) $g('images') as $id) echo wp_get_attachment_image($id, 'thumbnail', false, ['style' => 'margin:6px 6px 0 0']);
         echo '</p>';
         wp_nonce_field('era_pl_save', 'era_pl_nonce');
-        echo '<p><label>Pris på siden (kr.) <input type="number" name="era_pl_pris" value="' . esc_attr($g('pris')) . '" style="width:140px"></label> ';
-        echo '<label style="margin-left:16px"><input type="checkbox" name="era_pl_solgt" value="1"' . checked($g('solgt'), '1', false) . '> Solgt</label></p>';
+        echo '<h4 style="margin:18px 0 6px">Ret oplysninger på siden</h4><table class="form-table" style="margin:0"><tbody>';
+        foreach (era_pl_edit_fields() as $k => $l) echo '<tr><th style="padding:6px 10px 6px 0;width:160px"><label>' . esc_html($l) . '</label></th><td style="padding:6px 0"><input type="text" class="regular-text" name="era_pl[' . esc_attr($k) . ']" value="' . esc_attr(is_array($g($k)) ? implode(',', $g($k)) : $g($k)) . '"></td></tr>';
+        echo '</tbody></table>';
+        echo '<p><label><input type="checkbox" name="era_pl_solgt" value="1"' . checked($g('solgt'), '1', false) . '> Solgt</label></p>';
     }, 'era_preloved', 'normal', 'high');
 });
 add_action('save_post_era_preloved', function ($id) {
     if (!isset($_POST['era_pl_nonce']) || !wp_verify_nonce($_POST['era_pl_nonce'], 'era_pl_save') || !current_user_can('edit_post', $id)) return;
-    if (isset($_POST['era_pl_pris'])) update_post_meta($id, '_era_pl_pris', (int) $_POST['era_pl_pris']);
+    foreach (era_pl_edit_fields() as $k => $l) {
+        if (!isset($_POST['era_pl'][$k])) continue;
+        $v = sanitize_text_field(wp_unslash($_POST['era_pl'][$k]));
+        if ($k === 'pris' || $k === 'nypris') $v = (int) preg_replace('/\D/', '', $v) ?: '';
+        if ($k === 'images') $v = array_values(array_filter(array_map('intval', explode(',', $v))));
+        update_post_meta($id, '_era_pl_' . $k, $v);
+    }
     update_post_meta($id, '_era_pl_solgt', empty($_POST['era_pl_solgt']) ? '' : '1');
 });
 add_filter('manage_era_preloved_posts_columns', function ($c) {
@@ -224,6 +232,10 @@ add_action('template_redirect', function () {
     exit;
 });
 
+function era_pl_edit_fields() {
+    return ['pris' => 'Pris (kr.)', 'nypris' => 'Nypris (kr.)', 'nypris_link' => 'Link til nyt bord', 'type' => 'Type', 'sten' => 'Sten', 'maal' => 'Mål', 'stand' => 'Stand', 'by' => 'Står i (by)', 'images' => 'Billed-ID\'er (komma)'];
+}
+function era_pl_new_price($id) { $n = (int) get_post_meta($id, '_era_pl_nypris', true); return $n ? 'Nypris ' . number_format($n, 0, ',', '.') . ' kr.' : ''; }
 function era_pl_price($id) { return number_format((int) get_post_meta($id, '_era_pl_pris', true), 0, ',', '.') . ' kr.'; }
 
 function era_pl_commission_text() {
@@ -250,7 +262,7 @@ function era_pl_archive() {
         <span class="im"><?php the_post_thumbnail('large', ['loading' => 'lazy', 'alt' => esc_attr(get_the_title())]); ?><?php if ($sold) echo '<i>Solgt</i>'; ?></span>
         <b><?php the_title(); ?></b>
         <small><?php echo esc_html(implode(' · ', array_filter([get_post_meta($id, '_era_pl_sten', true), get_post_meta($id, '_era_pl_maal', true)]))); ?></small>
-        <span class="pr"><?php echo esc_html(era_pl_price($id)); ?></span>
+        <span class="pr"><?php echo esc_html(era_pl_price($id)); ?><?php if (era_pl_new_price($id)) echo ' <s>' . esc_html(era_pl_new_price($id)) . '</s>'; ?></span>
       </a>
       <?php endwhile; wp_reset_postdata(); ?>
     </div>
@@ -383,6 +395,7 @@ function era_pl_single() {
       <div class="kicker">ERA Pre-loved</div>
       <h1><?php the_title(); ?></h1>
       <p class="pr"><?php echo $sold ? 'Solgt' : esc_html(era_pl_price($id)); ?></p>
+      <?php if (era_pl_new_price($id)) : ?><p class="era-pl-new"><?php echo esc_html(era_pl_new_price($id)); ?><?php if ($g('nypris_link')) echo ' · <a href="' . esc_url($g('nypris_link')) . '">Se bordet som nyt</a>'; ?></p><?php endif; ?>
       <dl>
         <?php foreach (['type' => 'Type', 'sten' => 'Sten', 'maal' => 'Mål', 'stand' => 'Stand', 'by' => 'Står i'] as $k => $l) if ($g($k)) echo '<dt>' . esc_html($l) . '</dt><dd>' . esc_html($g($k)) . '</dd>'; ?>
       </dl>
