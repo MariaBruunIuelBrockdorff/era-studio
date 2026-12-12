@@ -243,6 +243,34 @@ function era_pl_commission_text() {
     return $c ? 'Når bordet er solgt, betaler du ' . (int) $c . ' % af salgsprisen i kommission til ERA STUDIO, dog mindst ' . (int) era_pl_min() . ' kr. Bliver det ikke solgt, koster det intet.' : 'Når bordet er solgt, betaler du en kommission af salgsprisen til ERA STUDIO, som vi aftaler med dig. Bliver det ikke solgt, koster det intet.';
 }
 
+function era_pl_card($id) {
+    $sold = get_post_meta($id, '_era_pl_solgt', true);
+    $title = get_the_title($id);
+    echo '<a class="era-pl-card' . ($sold ? ' sold' : '') . '" href="' . esc_url(get_permalink($id)) . '">';
+    echo '<span class="im">' . get_the_post_thumbnail($id, 'large', ['loading' => 'lazy', 'alt' => esc_attr($title)]) . ($sold ? '<i>Solgt</i>' : '') . '</span>';
+    echo '<b>' . esc_html($title) . '</b>';
+    echo '<small>' . esc_html(implode(' · ', array_filter([get_post_meta($id, '_era_pl_sten', true), get_post_meta($id, '_era_pl_maal', true)]))) . '</small>';
+    echo '<span class="pr">' . esc_html(era_pl_price($id)) . (era_pl_new_price($id) ? ' <s>' . esc_html(era_pl_new_price($id)) . '</s>' : '') . '</span>';
+    echo '</a>';
+}
+
+/** Front page section: newest pre-loved tables + buy/sell CTAs. */
+function era_pl_home() {
+    if (!era_pl_live()) return;
+    $q = new WP_Query(['post_type' => 'era_preloved', 'post_status' => 'publish', 'posts_per_page' => 4, 'orderby' => 'date', 'order' => 'DESC', 'no_found_rows' => true]);
+    echo '<section class="band era-pl-home" id="pre-loved"><div class="wrap">';
+    echo '<div class="head"><div><div class="kicker">ERA Pre-loved</div><h2>Brugte borde i <em>natursten</em></h2></div>';
+    echo '<p class="lead">Køb et brugt bord i marmor eller travertin, eller sælg dit eget gennem os. Vi skriver annoncen, deler den på vores medier og finder køberen.</p></div>';
+    if ($q->have_posts()) {
+        echo '<div class="era-pl-grid">';
+        while ($q->have_posts()) { $q->the_post(); era_pl_card(get_the_ID()); }
+        wp_reset_postdata();
+        echo '</div>';
+    }
+    echo '<div class="cta era-pl-home-cta"><a class="btn" href="/pre-loved/">Se alle pre-loved borde</a><a class="btn ghost" href="/pre-loved/#saelg">Sælg dit bord</a></div>';
+    echo '</div></section>';
+}
+
 function era_pl_archive() {
     $q = new WP_Query(['post_type' => 'era_preloved', 'post_status' => 'publish', 'posts_per_page' => 48, 'orderby' => 'date', 'order' => 'DESC']);
     ?>
@@ -257,14 +285,7 @@ function era_pl_archive() {
   <section class="wrap" id="borde">
     <?php if ($q->have_posts()) : ?>
     <div class="era-pl-grid">
-      <?php while ($q->have_posts()) : $q->the_post(); $id = get_the_ID(); $sold = get_post_meta($id, '_era_pl_solgt', true); ?>
-      <a class="era-pl-card<?php echo $sold ? ' sold' : ''; ?>" href="<?php the_permalink(); ?>">
-        <span class="im"><?php the_post_thumbnail('large', ['loading' => 'lazy', 'alt' => esc_attr(get_the_title())]); ?><?php if ($sold) echo '<i>Solgt</i>'; ?></span>
-        <b><?php the_title(); ?></b>
-        <small><?php echo esc_html(implode(' · ', array_filter([get_post_meta($id, '_era_pl_sten', true), get_post_meta($id, '_era_pl_maal', true)]))); ?></small>
-        <span class="pr"><?php echo esc_html(era_pl_price($id)); ?><?php if (era_pl_new_price($id)) echo ' <s>' . esc_html(era_pl_new_price($id)) . '</s>'; ?></span>
-      </a>
-      <?php endwhile; wp_reset_postdata(); ?>
+      <?php while ($q->have_posts()) : $q->the_post(); era_pl_card(get_the_ID()); endwhile; wp_reset_postdata(); ?>
     </div>
     <?php else : ?>
     <p class="era-pl-empty">De første borde er på vej. Har du et bord i natursten, du vil sælge? <a href="#saelg">Sæt det til salg her</a>.</p>

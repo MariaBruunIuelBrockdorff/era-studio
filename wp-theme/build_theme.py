@@ -65,7 +65,7 @@ header = rd('header.html').replace(
 parts = {
     'header': header,
     'footer': rd('footer.html'),
-    'front': rd('index.body.html').replace('{{SHOP_TEASER}}', g['shop'](4, 'h3', True)),
+    'front': rd('index.body.html').replace('{{SHOP_TEASER}}', g['shop'](4, 'h3', True)).replace('<section class="story" id="custom-made">', "<?php if (function_exists('era_pl_home')) era_pl_home(); ?>\n<section class=\"story\" id=\"custom-made\">", 1),
     'borde': rd('borde.body.html').replace('{{SHOP_FULL}}', g['shop']()),
     'custom-made': rd('custom-made.body.html').replace('{{FORM}}', form),
 }
