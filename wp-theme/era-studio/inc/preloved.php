@@ -6,7 +6,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-function era_pl_live() { return false; } // sæt til true når Maria har godkendt
+function era_pl_live() { return true; } // sæt til true når Maria har godkendt
 function era_pl_can_see() { return era_pl_live() || current_user_can('manage_options'); }
 /** Commission in percent. null = not decided yet (text then says "en kommission, som vi aftaler med dig"). */
 function era_pl_commission() { return 20; }
