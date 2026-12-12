@@ -494,3 +494,41 @@ html.era-ck-open{overflow:hidden}
 .era-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg)!important;text-decoration:none!important;transition:opacity .2s}
 .era-social a:hover{opacity:.75}
 .era-social{align-items:center}.era-social a{margin:0!important;padding:0!important}.era-social svg{width:18px;height:18px}
+/* ERA Pre-loved (2026-12-12) */
+.era-pl .wrap,.era-pl.wrap{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.era-pl-hero{padding-top:clamp(48px,7vw,110px);padding-bottom:clamp(32px,4vw,56px)}
+.era-pl-hero h1{font-size:clamp(40px,6vw,84px);font-weight:400;line-height:1.02;margin:0 0 20px}
+.era-pl-hero .cta,.era-pl-info .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.era-pl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;padding-bottom:clamp(48px,6vw,96px)}
+.era-pl-card{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none}
+.era-pl-card .im{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--stone);margin-bottom:10px}
+.era-pl-card .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.era-pl-card:hover .im img{transform:scale(1.03)}
+.era-pl-card .im i{position:absolute;left:12px;top:12px;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px;padding:5px 10px}
+.era-pl-card.sold img{opacity:.6}
+.era-pl-card b{font-weight:400;font-size:19px;line-height:1.25}
+.era-pl-card small{font-size:14px;color:var(--muted)}
+.era-pl-card .pr{font-size:15px}
+.era-pl-empty{padding:24px 0 72px;font-size:18px}
+.era-pl-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.era-pl-steps li{counter-increment:s;border-top:1px solid var(--rule);padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.era-pl-steps li::before{content:"0" counter(s);font-size:14px;letter-spacing:.1em}
+.era-pl-steps b{font-weight:400;font-size:24px}
+.era-pl-steps span{color:var(--muted);line-height:1.55}
+.era-pl-form{padding-top:clamp(56px,8vw,120px);padding-bottom:clamp(56px,8vw,120px)}
+.era-pl-form .form{max-width:880px}
+.era-pl-terms label{font-weight:400;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.era-pl-terms input{width:auto!important;margin-top:4px}
+.era-pl-single{padding-top:32px;padding-bottom:clamp(56px,8vw,120px)}
+.era-pl-back a{color:var(--ink);font-size:15px}
+.era-pl-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,5vw,72px);margin-top:20px}
+.era-pl-pics{display:grid;gap:12px}
+.era-pl-pics img{width:100%;height:auto;display:block}
+.era-pl-info{position:sticky;top:90px;align-self:start}
+.era-pl-info h1{font-size:clamp(30px,3.4vw,48px);font-weight:400;line-height:1.1;margin:0 0 12px}
+.era-pl-info .pr{font-size:22px;margin:0 0 24px}
+.era-pl-info dl{display:grid;grid-template-columns:110px 1fr;gap:10px 16px;margin:0 0 24px;border-top:1px solid var(--rule);padding-top:18px}
+.era-pl-info dt{color:var(--muted)}.era-pl-info dd{margin:0}
+.era-pl-info .note{font-size:14px;color:var(--muted);margin-top:24px}
+@media (max-width:1100px){.era-pl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.era-pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}.era-pl-steps{grid-template-columns:1fr}.era-pl-detail{grid-template-columns:1fr}.era-pl-info{position:static}.era-pl-form .head{grid-template-columns:1fr}}
