@@ -9,7 +9,9 @@ if (!defined('ABSPATH')) exit;
 function era_pl_live() { return false; } // sæt til true når Maria har godkendt
 function era_pl_can_see() { return era_pl_live() || current_user_can('manage_options'); }
 /** Commission in percent. null = not decided yet (text then says "en kommission, som vi aftaler med dig"). */
-function era_pl_commission() { return null; }
+function era_pl_commission() { return 20; }
+/** Minimum commission in kr. */
+function era_pl_min() { return 500; }
 
 const ERA_PL_MAX_FILES = 8;
 const ERA_PL_MAX_MB = 12;
@@ -172,7 +174,7 @@ function era_pl_price($id) { return number_format((int) get_post_meta($id, '_era
 
 function era_pl_commission_text() {
     $c = era_pl_commission();
-    return $c ? 'Når bordet er solgt, betaler du ' . (int) $c . ' % af salgsprisen i kommission til ERA STUDIO. Bliver det ikke solgt, koster det intet.' : 'Når bordet er solgt, betaler du en kommission af salgsprisen til ERA STUDIO, som vi aftaler med dig. Bliver det ikke solgt, koster det intet.';
+    return $c ? 'Når bordet er solgt, betaler du ' . (int) $c . ' % af salgsprisen i kommission til ERA STUDIO, dog mindst ' . (int) era_pl_min() . ' kr. Bliver det ikke solgt, koster det intet.' : 'Når bordet er solgt, betaler du en kommission af salgsprisen til ERA STUDIO, som vi aftaler med dig. Bliver det ikke solgt, koster det intet.';
 }
 
 function era_pl_archive() {
@@ -243,7 +245,7 @@ function era_pl_archive() {
       <div><label for="pl-email">E-mail *</label><input id="pl-email" name="email" type="email" required autocomplete="email"></div>
       <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel"></div>
       <div><label for="pl-by">By / postnummer (hvor står bordet?)</label><input id="pl-by" name="by" autocomplete="address-level2"></div>
-      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen, hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
+      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen (mindst <?php echo (int) era_pl_min(); ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
       <div class="full"><button class="btn" type="submit">Send mit bord</button></div>
     </form>
     <script>document.querySelectorAll('.era-pl-t').forEach(function(i){i.value=Math.floor(Date.now()/1000)});</script>
