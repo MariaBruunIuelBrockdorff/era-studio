@@ -556,3 +556,4 @@ html.era-ck-open{overflow:hidden}
 .era-pl-info .pr{margin-bottom:4px}
 .era-pl-new{color:var(--muted);font-size:15px;margin:0 0 24px}
 .era-pl-new a{color:var(--ink)}
+/* pl-contain */.era-pl-card .im{background:transparent;display:flex;align-items:flex-end}.era-pl-card .im img{object-fit:contain;object-position:center bottom}
