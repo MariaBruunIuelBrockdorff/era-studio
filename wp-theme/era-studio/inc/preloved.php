@@ -452,8 +452,8 @@ function era_pl_single() {
 
 /* Page titles (Rank Math otherwise shows "Pre-loved Archive"). */
 function era_pl_title($t) {
-    if (is_post_type_archive('era_preloved')) return !empty($_GET['konto']) ? 'Mine borde | ERA Pre-loved' : 'ERA Pre-loved: brugte borde i marmor og travertin | ERA STUDIO';
-    if (is_singular('era_preloved')) return single_post_title('', false) . ' | ERA Pre-loved';
+    if (is_post_type_archive('era_preloved')) return !empty($_GET['konto']) ? 'Mine borde | ERA Pre-loved' : 'Sælg eller køb brugt marmorbord og travertinbord | ERA Pre-loved';
+    if (is_singular('era_preloved')) return single_post_title('', false) . ', brugt | ERA Pre-loved';
     return $t;
 }
 add_filter('rank_math/frontend/title', 'era_pl_title', 20);
