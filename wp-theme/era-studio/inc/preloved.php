@@ -305,7 +305,17 @@ function era_pl_archive_v2() {
   <section class="plv-hero">
     <div class="kicker">ERA Pre-loved</div>
     <h1>Køb og sælg brugte borde i <em>marmor og travertin</em></h1>
-    <p class="lead">Natursten holder i generationer. Her finder brugte borde i marmor og travertin et nyt hjem, formidlet af ERA STUDIO. Hvad vil du?</p>
+    <p class="lead">Natursten holder i generationer. Her finder brugte borde i marmor og travertin et nyt hjem, formidlet af ERA STUDIO.</p>
+    <div class="plv-how">
+      <h2>Sådan fungerer det</h2>
+      <ol>
+        <li><b>Sælger lægger bordet op</b><span>Billeder, mål og ønsket pris. Det er gratis.</span></li>
+        <li><b>Vi skriver annoncen og deler den</b><span>På erastudio.dk, Instagram og Facebook.</span></li>
+        <li><b>Køber kontakter ERA</b><span>Vi sætter køber og sælger i forbindelse.</span></li>
+        <li><b>I handler direkte</b><span>Betaling og afhentning aftales mellem køber og sælger. Sælger betaler <?php echo $c; ?> % i kommission (mindst <?php echo $min; ?> kr.), kun hvis bordet bliver solgt.</span></li>
+      </ol>
+    </div>
+    <p class="plv-ask">Hvad vil du?</p>
     <div class="plv-paths">
       <a class="plv-path" href="#koeb">
         <span class="im"><img src="<?php echo esc_url($buy_img); ?>" alt=""></span>
@@ -338,7 +348,7 @@ function era_pl_archive_v2() {
   <section class="plv-sec plv-sell" id="saelg">
     <div class="plv-head"><div><div class="kicker">Sælg</div><h2>Sælg dit brugte marmorbord eller travertinbord</h2></div>
       <p class="lead">Spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO.</p></div>
-    <ol class="era-pl-steps">
+    <ol class="era-pl-steps plv-dup">
       <li><b>Fortæl om dit bord</b><span>Billeder, mål, sten, stand og din ønskede pris. Det tager fem minutter, og din profil oprettes automatisk.</span></li>
       <li><b>Vi skriver annoncen</b><span>Vi skriver en salgsklar annonce, lægger den på erastudio.dk og deler den på Instagram og Facebook.</span></li>
       <li><b>Vi finder køberen</b><span>Købere kontakter os, og vi sætter dig i forbindelse med dem. I aftaler betaling og afhentning direkte.</span></li>
