@@ -243,6 +243,18 @@ function era_pl_commission_text() {
     return $c ? 'Når bordet er solgt, betaler du ' . (int) $c . ' % af salgsprisen i kommission til ERA STUDIO, dog mindst ' . (int) era_pl_min() . ' kr. Bliver det ikke solgt, koster det intet.' : 'Når bordet er solgt, betaler du en kommission af salgsprisen til ERA STUDIO, som vi aftaler med dig. Bliver det ikke solgt, koster det intet.';
 }
 
+function era_pl_faq() {
+    $c = (int) era_pl_commission(); $m = (int) era_pl_min();
+    return [
+        ['Hvordan sælger jeg mit brugte marmorbord?', 'Udfyld formularen på denne side med billeder, mål, sten, stand og din ønskede pris. Så skriver vi annoncen, lægger den på erastudio.dk og deler den på vores Instagram og Facebook. Interesserede købere kontakter os, og vi sætter dem i forbindelse med dig.'],
+        ['Hvad koster det at sælge et bord gennem ERA?', "Det er gratis at sætte bordet til salg. Når bordet er solgt, betaler du $c % af salgsprisen i kommission, dog mindst $m kr. Bliver bordet ikke solgt, koster det intet."],
+        ['Hvilke borde tager I imod?', 'Spiseborde, sofaborde, sideborde og piedestaler i marmor, travertin og anden natursten, i god stand. Bordet behøver ikke være fra ERA STUDIO.'],
+        ['Hvem står for betaling og afhentning?', 'Køber og sælger aftaler fremvisning, betaling og afhentning direkte. ERA STUDIO formidler kontakten, men ejer ikke bordet og leverer det ikke.'],
+        ['Hvor hurtigt kommer mit bord online?', 'Vi ser bordet igennem og lægger annoncen op, som regel inden for to arbejdsdage.'],
+        ['Kan jeg købe et brugt travertinbord eller marmorbord hos jer?', 'Ja. Alle brugte borde til salg står øverst på denne side. Skriv eller ring til ERA STUDIO på +45 40 82 82 60, så sætter vi dig i forbindelse med sælger.'],
+    ];
+}
+
 function era_pl_card($id) {
     $sold = get_post_meta($id, '_era_pl_solgt', true);
     $title = get_the_title($id);
@@ -277,7 +289,7 @@ function era_pl_archive() {
 <main class="era-pl">
   <section class="era-pl-hero wrap">
     <div class="kicker">ERA Pre-loved</div>
-    <h1>Brugte borde i <em>natursten</em></h1>
+    <h1>Køb og sælg brugte borde i <em>marmor og travertin</em></h1>
     <p class="lead">Udvalgte brugte borde i marmor og travertin fra private hjem, formidlet af ERA STUDIO. Natursten holder i generationer, og et godt bord fortjener et nyt hjem.</p>
     <div class="cta"><a class="btn" href="#saelg">Sælg dit bord</a><a class="btn ghost" href="#borde">Se bordene</a><a class="btn ghost" href="<?php echo esc_url(era_pl_account_url()); ?>"><?php echo is_user_logged_in() ? 'Mine borde' : 'Log ind'; ?></a></div>
   </section>
@@ -317,9 +329,16 @@ function era_pl_archive() {
     </div>
   </section>
 
+  <section class="wrap era-pl-faq">
+    <div class="head"><div><div class="kicker">Spørgsmål og svar</div><h2>Sådan sælger du et brugt stenbord</h2></div></div>
+    <div class="era-pl-faq-list">
+      <?php foreach (era_pl_faq() as $f) echo '<details><summary>' . esc_html($f[0]) . '</summary><p>' . esc_html($f[1]) . '</p></details>'; ?>
+    </div>
+  </section>
+
   <section class="wrap era-pl-form" id="saelg">
-    <div class="head"><div><div class="kicker">Sælg dit bord</div><h2>Sæt dit bord til salg</h2></div>
-    <p class="lead">Vi tager imod borde i marmor, travertin og anden natursten i god stand. Det koster intet at sætte bordet til salg.</p></div>
+    <div class="head"><div><div class="kicker">Sælg dit bord</div><h2>Sælg dit brugte marmorbord eller travertinbord</h2></div>
+    <p class="lead">Vi tager imod brugte spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO. Det koster intet at sætte bordet til salg.</p></div>
     <?php
       $errs = ['felter' => 'Udfyld venligst overskrift og pris, navn, e-mail og et kodeord på mindst 8 tegn, og sæt flueben ved vilkårene.', 'login' => 'Der findes allerede en profil med den e-mail, men kodeordet passer ikke. Log ind først, eller skriv til info@erastudio.dk.', 'billeder' => 'Tilføj mindst ét billede (JPG, PNG eller WEBP, højst ' . ERA_PL_MAX_MB . ' MB pr. billede).', 'mange' => 'Du har sendt flere borde på kort tid. Prøv igen om en time, eller skriv til info@erastudio.dk.', 'server' => 'Noget gik galt. Prøv igen, eller skriv til info@erastudio.dk.', 'luk' => 'Formularen er ikke åben endnu.'];
       $e = sanitize_key($_GET['fejl'] ?? '');
@@ -441,4 +460,40 @@ add_filter('rank_math/frontend/title', 'era_pl_title', 20);
 add_filter('pre_get_document_title', 'era_pl_title', 20);
 add_filter('rank_math/frontend/description', function ($d) {
     return is_post_type_archive('era_preloved') ? 'Køb og sælg brugte borde i marmor og travertin gennem ERA STUDIO. Vi skriver annoncen, deler den på vores medier og finder køberen.' : $d;
+}, 20);
+
+
+/* SEO: titles, descriptions, sitemap and structured data. */
+add_filter('rank_math/frontend/title', function ($t) {
+    if (is_post_type_archive('era_preloved') && empty($_GET['konto'])) return 'Sælg eller køb brugt marmorbord og travertinbord | ERA Pre-loved';
+    if (is_singular('era_preloved')) return single_post_title('', false) . ', brugt | ERA Pre-loved';
+    return $t;
+}, 30);
+add_filter('rank_math/frontend/description', function ($d) {
+    if (is_post_type_archive('era_preloved')) return 'Sælg dit brugte marmorbord eller travertinbord gennem ERA STUDIO. Vi skriver annoncen, deler den og finder køberen. Gratis at oprette, kommission kun ved salg.';
+    if (is_singular('era_preloved')) {
+        $id = get_queried_object_id();
+        return wp_trim_words(get_the_title($id) . '. ' . era_pl_price($id) . (era_pl_new_price($id) ? ' (' . era_pl_new_price($id) . ')' : '') . '. ' . wp_strip_all_tags(get_post_field('post_content', $id)), 28, '…');
+    }
+    return $d;
+}, 30);
+add_filter('rank_math/frontend/robots', function ($r) {
+    if (is_post_type_archive('era_preloved') && !empty($_GET['konto'])) { $r['index'] = 'noindex'; }
+    return $r;
+});
+add_filter('rank_math/sitemap/exclude_post_type', function ($ex, $type) { return $type === 'era_preloved' ? false : $ex; }, 10, 2);
+add_action('wp_footer', function () {
+    if (!era_pl_live()) return;
+    if (is_post_type_archive('era_preloved') && empty($_GET['konto'])) {
+        $faq = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], era_pl_faq())];
+        echo '<script type="application/ld+json">' . wp_json_encode($faq, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
+    }
+    if (is_singular('era_preloved')) {
+        $id = get_queried_object_id();
+        $g = fn($k) => get_post_meta($id, '_era_pl_' . $k, true);
+        $imgs = array_values(array_filter(array_map(fn($i) => wp_get_attachment_image_url($i, 'large'), (array) $g('images'))));
+        $p = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => get_the_title($id), 'description' => wp_strip_all_tags(get_post_field('post_content', $id)), 'image' => $imgs, 'material' => $g('sten'), 'category' => $g('type'),
+            'offers' => ['@type' => 'Offer', 'price' => (int) $g('pris'), 'priceCurrency' => 'DKK', 'itemCondition' => 'https://schema.org/UsedCondition', 'availability' => $g('solgt') ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', 'url' => get_permalink($id), 'seller' => ['@type' => 'Organization', 'name' => 'ERA STUDIO']]];
+        echo '<script type="application/ld+json">' . wp_json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
+    }
 }, 20);

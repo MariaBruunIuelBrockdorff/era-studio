@@ -559,3 +559,11 @@ html.era-ck-open{overflow:hidden}
 /* pl-contain */.era-pl-card .im{aspect-ratio:4/3;display:block}.era-pl-card .im img{object-fit:cover;object-position:center 65%}
 .era-pl-home .era-pl-grid{padding-bottom:0}
 .era-pl-home-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(32px,4vw,48px)}
+.era-pl-faq{padding-top:clamp(56px,8vw,120px)}
+.era-pl-faq-list{max-width:880px}
+.era-pl-faq details{border-top:1px solid var(--rule);padding:18px 0}
+.era-pl-faq details:last-child{border-bottom:1px solid var(--rule)}
+.era-pl-faq summary{cursor:pointer;font-size:20px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.era-pl-faq summary::after{content:"+";font-size:22px}
+.era-pl-faq details[open] summary::after{content:"–"}
+.era-pl-faq details p{color:var(--muted);line-height:1.6;margin:12px 0 0;max-width:46em}
