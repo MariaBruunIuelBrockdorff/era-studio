@@ -396,3 +396,15 @@ function era_pl_single() {
 </main>
     <?php
 }
+
+/* Page titles (Rank Math otherwise shows "Pre-loved Archive"). */
+function era_pl_title($t) {
+    if (is_post_type_archive('era_preloved')) return !empty($_GET['konto']) ? 'Mine borde | ERA Pre-loved' : 'ERA Pre-loved: brugte borde i marmor og travertin | ERA STUDIO';
+    if (is_singular('era_preloved')) return single_post_title('', false) . ' | ERA Pre-loved';
+    return $t;
+}
+add_filter('rank_math/frontend/title', 'era_pl_title', 20);
+add_filter('pre_get_document_title', 'era_pl_title', 20);
+add_filter('rank_math/frontend/description', function ($d) {
+    return is_post_type_archive('era_preloved') ? 'Køb og sælg brugte borde i marmor og travertin gennem ERA STUDIO. Vi skriver annoncen, deler den på vores medier og finder køberen.' : $d;
+}, 20);
