@@ -284,7 +284,7 @@ function era_pl_home() {
 }
 
 /** New "universe" layout. PREVIEW: admins only until Maria approves. */
-function era_pl_v2_live() { return false; }
+function era_pl_v2_live() { return true; }
 function era_pl_v2() { return era_pl_v2_live() || current_user_can('manage_options'); }
 
 function era_pl_archive_v2() {
