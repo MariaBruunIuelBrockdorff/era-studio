@@ -637,3 +637,4 @@ html.era-ck-open{overflow:hidden}
 .plv-dup{display:none}
 @media (max-width:900px){.plv-how ol{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.plv-how ol{grid-template-columns:1fr}}
+.plv-whyhead h3{font-weight:400;font-size:clamp(24px,2.4vw,32px);margin:0 0 20px}

@@ -359,10 +359,14 @@ function era_pl_archive_v2() {
       <div class="plv-calc-io"><label>Salgspris<input type="text" inputmode="numeric" id="plv-price" value="15000"> kr.</label><p>Du får <b id="plv-out">12.000 kr.</b> <small>(kommission <span id="plv-fee">3.000 kr.</span>)</small></p></div>
     </div>
 
+    <div class="plv-whyhead"><h3>Hvorfor sælge dit bord hos ERA?</h3></div>
     <div class="era-pl-why-grid plv-why">
-      <div><b>En annonce, der sælger</b><span>Vi skriver teksten og fremhæver sten, mål og håndværk.</span></div>
-      <div><b>De rigtige købere</b><span>Vores følgere og kunder leder efter natursten og betaler for kvalitet.</span></div>
-      <div><b>Vi tager henvendelserne</b><span>Vi sorterer de useriøse fra. Din kontaktinfo vises aldrig.</span></div>
+      <div><b>Et sted kun for stenborde</b><span>Her kigger køberne efter netop borde i marmor og travertin. Dit smukke bord står mellem andre borde i natursten, ikke mellem alt muligt andet.</span></div>
+      <div><b>Du betaler kun ved salg</b><span>På mange markedspladser betaler du for annoncen, uanset om bordet bliver solgt. Hos os er det gratis at sætte bordet til salg.</span></div>
+      <div><b>En annonce, der sælger</b><span>Vi skriver teksten og fremhæver sten, mål og håndværk, så køberne forstår, hvad de får.</span></div>
+      <div><b>De rigtige købere</b><span>Vores følgere og kunder elsker natursten og er villige til at betale for kvalitet.</span></div>
+      <div><b>Vi tager henvendelserne</b><span>Vi sorterer de useriøse fra og sætter dig kun i kontakt med dem, der mener det. Din kontaktinfo vises aldrig.</span></div>
+      <div><b>Hjælp til prisen</b><span>Vi kender markedet for natursten og giver dig gerne et råd om den rigtige pris.</span></div>
     </div>
 
     <div class="era-pl-form plv-form" id="saelg-form">
