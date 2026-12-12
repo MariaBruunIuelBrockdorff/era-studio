@@ -497,3 +497,25 @@ add_action('wp_footer', function () {
         echo '<script type="application/ld+json">' . wp_json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
     }
 }, 20);
+
+/* Own sitemap for Pre-loved (Rank Math does not list this post type), linked from Rank Math's sitemap index. */
+function era_pl_sitemap_lastmod() {
+    $p = get_posts(['post_type' => 'era_preloved', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'modified']);
+    return $p ? get_post_modified_time('c', true, $p[0]) : gmdate('c');
+}
+add_filter('rank_math/sitemap/index', function ($xml) {
+    if (!era_pl_live()) return $xml;
+    return $xml . '<sitemap><loc>' . esc_url(home_url('/sitemap-pre-loved.xml')) . '</loc><lastmod>' . esc_html(era_pl_sitemap_lastmod()) . "</lastmod></sitemap>\n";
+});
+add_action('init', function () {
+    if (!era_pl_live() || strtok($_SERVER['REQUEST_URI'] ?? '', '?') !== '/sitemap-pre-loved.xml') return;
+    header('Content-Type: application/xml; charset=UTF-8');
+    header('X-Robots-Tag: noindex, follow');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    echo '<url><loc>' . esc_url(home_url('/pre-loved/')) . '</loc><lastmod>' . esc_html(era_pl_sitemap_lastmod()) . "</lastmod></url>\n";
+    foreach (get_posts(['post_type' => 'era_preloved', 'post_status' => 'publish', 'numberposts' => 500]) as $p) {
+        echo '<url><loc>' . esc_url(get_permalink($p)) . '</loc><lastmod>' . esc_html(get_post_modified_time('c', true, $p)) . "</lastmod></url>\n";
+    }
+    echo '</urlset>';
+    exit;
+}, 20);
