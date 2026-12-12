@@ -36,6 +36,20 @@ add_action('init', function () {
     if (get_option('era_pl_rewrite') !== '1') { flush_rewrite_rules(false); update_option('era_pl_rewrite', '1'); }
 });
 
+add_action('init', function () {
+    if (!get_role('era_saelger')) add_role('era_saelger', 'Pre-loved sælger', ['read' => true, 'upload_files' => false]);
+});
+function era_pl_is_seller($u = null) { $u = $u ?: wp_get_current_user(); return $u && in_array('era_saelger', (array) $u->roles, true); }
+function era_pl_account_url() { return home_url('/pre-loved/?konto=1'); }
+/* Sellers: no toolbar, no wp-admin, land on their own page after login. */
+add_filter('login_redirect', function ($to, $req, $user) {
+    return ($user instanceof WP_User && era_pl_is_seller($user)) ? era_pl_account_url() : $to;
+}, 11, 3);
+add_action('admin_init', function () {
+    if (wp_doing_ajax() || !is_user_logged_in() || current_user_can('edit_posts')) return;
+    if (era_pl_is_seller()) { wp_safe_redirect(era_pl_account_url()); exit; }
+});
+
 function era_pl_materials() { return ['Travertin', 'Carrara', 'Calacatta', 'Calacatta Viola', 'Anden marmor', 'Andet / ved ikke']; }
 function era_pl_types() { return ['Spisebord', 'Sofabord', 'Sidebord', 'Piedestal', 'Andet']; }
 function era_pl_conditions() { return ['Som ny', 'Meget god', 'God, med lette brugsspor', 'Brugsspor, skal evt. istandsættes']; }
@@ -58,12 +72,36 @@ function era_pl_handle() {
     if ($count >= 3) era_pl_back(['fejl' => 'mange']);
 
     $f = fn($k) => sanitize_text_field(wp_unslash($_POST[$k] ?? ''));
-    $navn = $f('navn');
-    $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
     $titel = $f('titel');
     $pris = (int) preg_replace('/\D/', '', $f('pris'));
-    if (!$navn || !is_email($email) || !$titel || !$pris || empty($_POST['vilkaar'])) era_pl_back(['fejl' => 'felter']);
+    if (!$titel || !$pris || empty($_POST['vilkaar'])) era_pl_back(['fejl' => 'felter']);
     if (empty($_FILES['billeder']['name'][0])) era_pl_back(['fejl' => 'billeder']);
+
+    // Seller account (like DBA): logged in, or log in / create an account with e-mail + own password.
+    if (is_user_logged_in()) {
+        $user = wp_get_current_user();
+        $navn = $user->display_name;
+        $email = $user->user_email;
+    } else {
+        $navn = $f('navn');
+        $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
+        $pw = (string) wp_unslash($_POST['kodeord'] ?? '');
+        if (!$navn || !is_email($email) || strlen($pw) < 8) era_pl_back(['fejl' => 'felter']);
+        $existing = get_user_by('email', $email);
+        if ($existing) {
+            $user = wp_authenticate($existing->user_login, $pw);
+            if (is_wp_error($user)) era_pl_back(['fejl' => 'login']);
+        } else {
+            $login = sanitize_user(strtolower($email), true);
+            $uid = wp_insert_user(['user_login' => $login, 'user_email' => $email, 'user_pass' => $pw, 'display_name' => $navn, 'first_name' => $navn, 'role' => 'era_saelger']);
+            if (is_wp_error($uid)) era_pl_back(['fejl' => 'server']);
+            $user = get_user_by('id', $uid);
+        }
+        wp_set_current_user($user->ID);
+        wp_set_auth_cookie($user->ID, true);
+    }
+    $telefon = $f('telefon') ?: get_user_meta($user->ID, 'era_pl_telefon', true);
+    if ($f('telefon')) update_user_meta($user->ID, 'era_pl_telefon', $f('telefon'));
 
     $pick = fn($k, $list) => in_array($f($k), $list, true) ? $f($k) : '';
     $meta = [
@@ -75,17 +113,18 @@ function era_pl_handle() {
         'by' => $f('by'),
         'navn' => $navn,
         'email' => $email,
-        'telefon' => $f('telefon'),
+        'telefon' => $telefon,
         'ip' => $ip,
     ];
     $beskrivelse = sanitize_textarea_field(wp_unslash($_POST['beskrivelse'] ?? ''));
 
     $post_id = wp_insert_post([
         'post_type' => 'era_preloved', 'post_status' => 'pending',
-        'post_title' => $titel, 'post_content' => $beskrivelse,
+        'post_title' => $titel, 'post_content' => $beskrivelse, 'post_author' => $user->ID,
     ], true);
     if (is_wp_error($post_id)) era_pl_back(['fejl' => 'server']);
     foreach ($meta as $k => $v) update_post_meta($post_id, '_era_pl_' . $k, $v);
+    update_post_meta($post_id, '_era_pl_tekst', $beskrivelse); // seller's own words, kept even after ERA rewrites the ad
 
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -114,8 +153,21 @@ function era_pl_handle() {
     $body .= "\n$beskrivelse\n\nGodkend her: " . admin_url('post.php?post=' . $post_id . '&action=edit') . "\n";
     wp_mail('info@erastudio.dk', 'Nyt pre-loved bord: ' . $titel, $body, ['Reply-To: ' . $navn . ' <' . $email . '>']);
 
-    era_pl_back(['sendt' => '1']);
+    wp_safe_redirect(add_query_arg('sendt', '1', era_pl_account_url()));
+    exit;
 }
+
+/* Seller marks own table as sold. */
+add_action('admin_post_era_pl_sold', function () {
+    $id = (int) ($_POST['id'] ?? 0);
+    if (!$id || !wp_verify_nonce($_POST['_wpnonce'] ?? '', 'era_pl_sold_' . $id)) wp_die('Ugyldig forespørgsel');
+    $p = get_post($id);
+    if (!$p || $p->post_type !== 'era_preloved' || ((int) $p->post_author !== get_current_user_id() && !current_user_can('edit_post', $id))) wp_die('Ingen adgang');
+    update_post_meta($id, '_era_pl_solgt', '1');
+    wp_mail('info@erastudio.dk', 'Pre-loved solgt: ' . $p->post_title, "Sælger har markeret bordet som solgt. Husk at sende faktura på kommission.\n\n" . admin_url('post.php?post=' . $id . '&action=edit'));
+    wp_safe_redirect(era_pl_account_url());
+    exit;
+});
 
 /* ---------- Admin: seller info box, columns, pending count ---------- */
 add_action('add_meta_boxes', function () {
@@ -129,7 +181,9 @@ add_action('add_meta_boxes', function () {
             else $v = esc_html($v);
             echo '<tr><th style="width:140px">' . esc_html($l) . '</th><td>' . $v . '</td></tr>';
         }
-        echo '</tbody></table><p>';
+        echo '</tbody></table>';
+        if ($g('tekst')) echo '<p><b>Sælgers egen tekst:</b><br>' . nl2br(esc_html($g('tekst'))) . '</p><p><i>Skriv den salgsbare annonce i feltet ovenfor. Sælgers tekst gemmes her.</i></p>';
+        echo '<p>';
         foreach ((array) $g('images') as $id) echo wp_get_attachment_image($id, 'thumbnail', false, ['style' => 'margin:6px 6px 0 0']);
         echo '</p>';
         wp_nonce_field('era_pl_save', 'era_pl_nonce');
@@ -165,7 +219,7 @@ add_action('template_redirect', function () {
     if (!era_pl_can_see()) { wp_safe_redirect(home_url('/'), 302); exit; }
     if (!era_pl_live()) add_action('wp_head', fn() => print('<meta name="robots" content="noindex,nofollow">' . "\n"), 1);
     get_header();
-    is_singular('era_preloved') ? era_pl_single() : era_pl_archive();
+    if (is_singular('era_preloved')) era_pl_single(); elseif (!empty($_GET['konto'])) era_pl_account(); else era_pl_archive();
     get_footer();
     exit;
 });
@@ -185,7 +239,7 @@ function era_pl_archive() {
     <div class="kicker">ERA Pre-loved</div>
     <h1>Brugte borde i <em>natursten</em></h1>
     <p class="lead">Udvalgte brugte borde i marmor og travertin fra private hjem, formidlet af ERA STUDIO. Natursten holder i generationer, og et godt bord fortjener et nyt hjem.</p>
-    <div class="cta"><a class="btn" href="#saelg">Sælg dit bord</a><a class="btn ghost" href="#borde">Se bordene</a></div>
+    <div class="cta"><a class="btn" href="#saelg">Sælg dit bord</a><a class="btn ghost" href="#borde">Se bordene</a><a class="btn ghost" href="<?php echo esc_url(era_pl_account_url()); ?>"><?php echo is_user_logged_in() ? 'Mine borde' : 'Log ind'; ?></a></div>
   </section>
 
   <section class="wrap" id="borde">
@@ -210,20 +264,31 @@ function era_pl_archive() {
       <div class="head"><div><div class="kicker">Sælg gennem ERA</div><h2>Sådan sælger du dit bord</h2></div>
       <p class="lead">Du gør det, du er god til: tager gode billeder. Vi gør resten.</p></div>
       <ol class="era-pl-steps">
-        <li><b>Send dit bord</b><span>Udfyld formularen med billeder, mål, sten, stand og din ønskede pris. Det tager fem minutter.</span></li>
-        <li><b>Vi godkender og deler</b><span>Vi ser bordet igennem og lægger det på erastudio.dk. Vi deler det også på vores Instagram og Facebook.</span></li>
+        <li><b>Opret dit bord</b><span>Lav en gratis sælgerprofil, læg billeder op, og fortæl os om bordet: mål, sten, stand og din ønskede pris. Det tager fem minutter.</span></li>
+        <li><b>Vi skriver annoncen</b><span>Vi skriver en salgsklar annonce ud fra dine oplysninger, lægger den på erastudio.dk og deler den på vores Instagram og Facebook.</span></li>
         <li><b>Vi finder køberen</b><span>Interesserede købere kontakter os, og vi sætter dem i forbindelse med dig. Du og køber aftaler fremvisning, betaling og afhentning direkte. <?php echo esc_html(era_pl_commission_text()); ?></span></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="wrap era-pl-why">
+    <div class="head"><div><div class="kicker">Hvorfor sælge hos ERA?</div><h2>Det får du for kommissionen</h2></div>
+    <p class="lead">Du betaler kun, hvis bordet bliver solgt. <?php echo esc_html(era_pl_commission_text()); ?></p></div>
+    <div class="era-pl-why-grid">
+      <div><b>En annonce, der sælger</b><span>Vi skriver teksten for dig og fremhæver sten, mål, håndværk og pleje, så køberne forstår, hvad de får.</span></div>
+      <div><b>De rigtige købere</b><span>Bordet vises for vores følgere og kunder, der leder efter borde i natursten og er villige til at betale for kvalitet.</span></div>
+      <div><b>Deling på vores medier</b><span>Vi deler bordet på ERA STUDIOs Instagram og Facebook, ikke kun i en lang liste af annoncer.</span></div>
+      <div><b>Vi tager henvendelserne</b><span>Købere kontakter os først. Vi sorterer de useriøse fra og sætter dig kun i forbindelse med dem, der mener det.</span></div>
+      <div><b>Hjælp til prisen</b><span>Vi kender markedet for natursten og giver dig gerne et råd om den rigtige pris.</span></div>
+      <div><b>Din kontaktinfo er privat</b><span>Dit navn, din e-mail og dit telefonnummer vises aldrig på siden.</span></div>
     </div>
   </section>
 
   <section class="wrap era-pl-form" id="saelg">
     <div class="head"><div><div class="kicker">Sælg dit bord</div><h2>Sæt dit bord til salg</h2></div>
     <p class="lead">Vi tager imod borde i marmor, travertin og anden natursten i god stand. Det koster intet at sætte bordet til salg.</p></div>
-    <?php if (!empty($_GET['sendt'])) : ?>
-      <div class="ok"><b>Tak, vi har modtaget dit bord.</b> Vi ser det igennem og vender tilbage, når det er lagt op. Det er som regel inden for to arbejdsdage.</div>
-    <?php else :
-      $errs = ['felter' => 'Udfyld venligst navn, e-mail, overskrift og pris, og sæt flueben ved vilkårene.', 'billeder' => 'Tilføj mindst ét billede (JPG, PNG eller WEBP, højst ' . ERA_PL_MAX_MB . ' MB pr. billede).', 'mange' => 'Du har sendt flere borde på kort tid. Prøv igen om en time, eller skriv til info@erastudio.dk.', 'server' => 'Noget gik galt. Prøv igen, eller skriv til info@erastudio.dk.', 'luk' => 'Formularen er ikke åben endnu.'];
+    <?php
+      $errs = ['felter' => 'Udfyld venligst overskrift og pris, navn, e-mail og et kodeord på mindst 8 tegn, og sæt flueben ved vilkårene.', 'login' => 'Der findes allerede en profil med den e-mail, men kodeordet passer ikke. Log ind først, eller skriv til info@erastudio.dk.', 'billeder' => 'Tilføj mindst ét billede (JPG, PNG eller WEBP, højst ' . ERA_PL_MAX_MB . ' MB pr. billede).', 'mange' => 'Du har sendt flere borde på kort tid. Prøv igen om en time, eller skriv til info@erastudio.dk.', 'server' => 'Noget gik galt. Prøv igen, eller skriv til info@erastudio.dk.', 'luk' => 'Formularen er ikke åben endnu.'];
       $e = sanitize_key($_GET['fejl'] ?? '');
       if ($e && isset($errs[$e])) echo '<div class="err">' . esc_html($errs[$e]) . '</div>';
     ?>
@@ -239,18 +304,65 @@ function era_pl_archive() {
       <div><label for="pl-maal">Mål (L × B × H i cm)</label><input id="pl-maal" name="maal" placeholder="fx 200 × 100 × 75"></div>
       <div><label for="pl-stand">Stand</label><select id="pl-stand" name="stand"><?php foreach (era_pl_conditions() as $v) echo '<option>' . esc_html($v) . '</option>'; ?></select></div>
       <div><label for="pl-pris">Ønsket pris i kr. *</label><input id="pl-pris" name="pris" required inputmode="numeric" placeholder="fx 8000"></div>
-      <div class="full"><label for="pl-besk">Beskrivelse</label><textarea id="pl-besk" name="beskrivelse" maxlength="2000" placeholder="Hvor gammelt er bordet, hvor er det købt, er der skader eller ridser, kan det skilles ad?"></textarea></div>
+      <div class="full"><label for="pl-besk">Fortæl os om bordet</label><textarea id="pl-besk" name="beskrivelse" maxlength="3000" placeholder="Hvor gammelt er bordet, hvor er det købt, og hvad gav du for det? Er der skader eller ridser? Kan det skilles ad? Hvorfor sælger du? Vi skriver selve annoncen ud fra det."></textarea></div>
       <div class="full"><label for="pl-bil">Billeder * (1-<?php echo ERA_PL_MAX_FILES; ?> stk., gerne i dagslys og fra flere sider)</label><input id="pl-bil" name="billeder[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div>
+      <?php if (is_user_logged_in()) : ?>
+      <div class="full era-pl-me">Du er logget ind som <b><?php echo esc_html(wp_get_current_user()->display_name); ?></b>. Bordet lægges på <a href="<?php echo esc_url(era_pl_account_url()); ?>">din side</a>.</div>
+      <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel" value="<?php echo esc_attr(get_user_meta(get_current_user_id(), 'era_pl_telefon', true)); ?>"></div>
+      <?php else : ?>
+      <div class="full era-pl-me">Din sælgerprofil oprettes automatisk, så du kan følge dine borde og lægge flere op. Har du allerede en profil? <a href="<?php echo esc_url(era_pl_account_url()); ?>">Log ind</a>.</div>
       <div><label for="pl-navn">Navn *</label><input id="pl-navn" name="navn" required autocomplete="name"></div>
       <div><label for="pl-email">E-mail *</label><input id="pl-email" name="email" type="email" required autocomplete="email"></div>
+      <div><label for="pl-kode">Vælg et kodeord * (mindst 8 tegn)</label><input id="pl-kode" name="kodeord" type="password" required minlength="8" autocomplete="new-password"></div>
       <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel"></div>
+      <?php endif; ?>
       <div><label for="pl-by">By / postnummer (hvor står bordet?)</label><input id="pl-by" name="by" autocomplete="address-level2"></div>
       <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen (mindst <?php echo (int) era_pl_min(); ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
       <div class="full"><button class="btn" type="submit">Send mit bord</button></div>
     </form>
     <script>document.querySelectorAll('.era-pl-t').forEach(function(i){i.value=Math.floor(Date.now()/1000)});</script>
-    <?php endif; ?>
   </section>
+</main>
+    <?php
+}
+
+function era_pl_account() {
+    $status = ['pending' => 'Afventer godkendelse', 'publish' => 'Til salg', 'draft' => 'Kladde', 'private' => 'Skjult'];
+    ?>
+<main class="era-pl era-pl-account wrap">
+  <p class="era-pl-back"><a href="/pre-loved/">← Alle pre-loved borde</a></p>
+  <?php if (!is_user_logged_in()) : ?>
+  <div class="era-pl-login">
+    <div class="kicker">ERA Pre-loved</div>
+    <h1>Log ind</h1>
+    <p class="lead">Log ind med den e-mail og det kodeord, du valgte, da du satte dit første bord til salg.</p>
+    <?php wp_login_form(['redirect' => era_pl_account_url(), 'label_username' => 'E-mail', 'label_password' => 'Kodeord', 'label_remember' => 'Husk mig', 'label_log_in' => 'Log ind', 'remember' => true]); ?>
+    <p>Glemt kodeord? Skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så hjælper vi.</p>
+    <p>Ny sælger? <a href="/pre-loved/#saelg">Sæt dit første bord til salg</a>, så oprettes din profil automatisk.</p>
+  </div>
+  <?php else :
+    $q = new WP_Query(['post_type' => 'era_preloved', 'author' => get_current_user_id(), 'post_status' => ['pending', 'publish', 'draft', 'private'], 'posts_per_page' => 50]);
+  ?>
+  <div class="head"><div><div class="kicker">Min side</div><h1>Mine borde</h1></div>
+  <p class="lead">Hej <?php echo esc_html(wp_get_current_user()->display_name); ?>. Her kan du følge dine borde. <a href="<?php echo esc_url(wp_logout_url(home_url('/pre-loved/'))); ?>">Log ud</a></p></div>
+  <?php if (!empty($_GET['sendt'])) : ?><div class="ok"><b>Tak, vi har modtaget dit bord.</b> Vi skriver annoncen og lægger den op, som regel inden for to arbejdsdage.</div><?php endif; ?>
+  <?php if ($q->have_posts()) : ?>
+  <div class="era-pl-mine">
+    <?php while ($q->have_posts()) : $q->the_post(); $id = get_the_ID(); $sold = get_post_meta($id, '_era_pl_solgt', true); ?>
+    <div class="row">
+      <span class="im"><?php the_post_thumbnail('thumbnail'); ?></span>
+      <span class="tx"><b><?php the_title(); ?></b><small><?php echo esc_html(era_pl_price($id)); ?> · <?php echo esc_html($sold ? 'Solgt' : ($status[get_post_status()] ?? '')); ?></small></span>
+      <span class="ac">
+        <?php if (get_post_status() === 'publish') echo '<a href="' . esc_url(get_permalink()) . '">Se annonce</a>'; ?>
+        <?php if (!$sold) : ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="era_pl_sold"><input type="hidden" name="id" value="<?php echo (int) $id; ?>"><?php wp_nonce_field('era_pl_sold_' . $id); ?><button class="btn ghost" type="submit">Markér som solgt</button></form><?php endif; ?>
+      </span>
+    </div>
+    <?php endwhile; wp_reset_postdata(); ?>
+  </div>
+  <?php else : ?><p>Du har ingen borde endnu.</p><?php endif; ?>
+  <p style="margin-top:32px"><a class="btn" href="/pre-loved/#saelg">Sæt et bord til salg</a></p>
+  <p class="note">Vil du ændre pris, billeder eller tekst? Skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så retter vi annoncen.</p>
+  <?php endif; ?>
 </main>
     <?php
 }
