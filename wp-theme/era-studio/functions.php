@@ -50,6 +50,7 @@ function era_cart_count() {
 require get_template_directory() . '/inc/shortcodes.php';
 require get_template_directory() . '/inc/request-form.php';
 require get_template_directory() . '/inc/preloved.php';
+require get_template_directory() . '/inc/trade.php';
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
