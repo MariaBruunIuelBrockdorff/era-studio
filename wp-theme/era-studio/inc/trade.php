@@ -6,7 +6,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-function era_trade_live() { return false; } // sæt til true når Maria har godkendt
+function era_trade_live() { return true; } // sæt til true når Maria har godkendt
 function era_trade_show() { return era_trade_live() || current_user_can('manage_options'); }
 
 function era_trade_types() { return ['Arkitekt', 'Indretningsdesigner', 'Hotel', 'Restaurant', 'Forhandler / butik', 'Ejendom / developer', 'Andet']; }
