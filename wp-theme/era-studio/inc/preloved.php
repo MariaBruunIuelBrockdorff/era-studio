@@ -248,7 +248,7 @@ function era_pl_faq() {
     return [
         ['Hvordan sælger jeg mit brugte marmorbord?', 'Udfyld formularen på denne side med billeder, mål, sten, stand og din ønskede pris. Så skriver vi annoncen, lægger den på erastudio.dk og deler den på vores Instagram og Facebook. Interesserede købere kontakter os, og vi sætter dem i forbindelse med dig.'],
         ['Hvad koster det at sælge et bord gennem ERA?', "Det er gratis at sætte bordet til salg. Når bordet er solgt, betaler du $c % af salgsprisen i kommission, dog mindst $m kr. Bliver bordet ikke solgt, koster det intet."],
-        ['Hvilke borde tager I imod?', 'Spiseborde, sofaborde, sideborde og piedestaler i marmor, travertin og anden natursten, i god stand. Bordet behøver ikke være fra ERA STUDIO.'],
+        ['Hvilke borde tager I imod?', 'Spiseborde, sofaborde, sideborde og piedestaler i marmor, travertin og anden natursten, i god stand. Bordet skal være lavet 100 % af natursten: både plade og ben eller fod skal være i samme sten. Borde med ben i fx træ, metal eller glas tager vi ikke imod. Bordet behøver ikke være fra ERA STUDIO.'],
         ['Hvem står for betaling og afhentning?', 'Køber og sælger aftaler fremvisning, betaling og afhentning direkte. ERA STUDIO formidler kontakten, men ejer ikke bordet og leverer det ikke.'],
         ['Hvor hurtigt kommer mit bord online?', 'Vi ser bordet igennem og lægger annoncen op, som regel inden for to arbejdsdage.'],
         ['Kan jeg købe et brugt travertinbord eller marmorbord hos jer?', 'Ja. Alle brugte borde til salg står øverst på denne side. Skriv eller ring til ERA STUDIO på +45 40 82 82 60, så sætter vi dig i forbindelse med sælger.'],
@@ -347,7 +347,7 @@ function era_pl_archive_v2() {
 
   <section class="plv-sec plv-sell" id="saelg">
     <div class="plv-head"><div><div class="kicker">Sælg</div><h2>Sælg dit brugte marmorbord eller travertinbord</h2></div>
-      <p class="lead">Spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO.</p></div>
+      <p class="lead">Spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO.</p><p class="plv-req"><b>Krav til bordet:</b> Bordet skal være lavet 100 % af natursten. Både bordplade og ben eller fod skal være i samme sten som pladen, så vi tager ikke imod borde med ben i fx træ, metal eller glas.</p></div>
     <ol class="era-pl-steps plv-dup">
       <li><b>Fortæl om dit bord</b><span>Billeder, mål, sten, stand og din ønskede pris. Det tager fem minutter, og din profil oprettes automatisk.</span></li>
       <li><b>Vi skriver annoncen</b><span>Vi skriver en salgsklar annonce, lægger den på erastudio.dk og deler den på Instagram og Facebook.</span></li>
@@ -410,7 +410,7 @@ function era_pl_archive_v2() {
           <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel"></div>
           <div class="full era-pl-me">Med e-mail og kodeord kan du senere logge ind og følge dine borde. Har du allerede en profil? <a href="<?php echo esc_url(era_pl_account_url()); ?>">Log ind</a>.</div>
           <?php endif; ?>
-          <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php echo $c; ?> % kommission af salgsprisen (mindst <?php echo $min; ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
+          <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet, bordet er lavet 100 % af natursten med ben i samme sten som pladen, og jeg accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php echo $c; ?> % kommission af salgsprisen (mindst <?php echo $min; ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
           <div class="full"><button class="btn" type="submit">Send mit bord</button></div>
         </div></fieldset>
       </form>
@@ -498,7 +498,7 @@ function era_pl_archive() {
 
   <section class="wrap era-pl-form" id="saelg">
     <div class="head"><div><div class="kicker">Sælg dit bord</div><h2>Sælg dit brugte marmorbord eller travertinbord</h2></div>
-    <p class="lead">Vi tager imod brugte spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO. Det koster intet at sætte bordet til salg.</p></div>
+    <p class="lead">Vi tager imod brugte spiseborde, sofaborde og sideborde i marmor, travertin og anden natursten i god stand, også fra andre mærker end ERA STUDIO. Det koster intet at sætte bordet til salg.</p><p class="plv-req"><b>Krav til bordet:</b> Bordet skal være lavet 100 % af natursten. Både bordplade og ben eller fod skal være i samme sten som pladen, så vi tager ikke imod borde med ben i fx træ, metal eller glas.</p></div>
     <?php
       $errs = ['felter' => 'Udfyld venligst overskrift og pris, navn, e-mail og et kodeord på mindst 8 tegn, og sæt flueben ved vilkårene.', 'login' => 'Der findes allerede en profil med den e-mail, men kodeordet passer ikke. Log ind først, eller skriv til info@erastudio.dk.', 'billeder' => 'Tilføj mindst ét billede (JPG, PNG eller WEBP, højst ' . ERA_PL_MAX_MB . ' MB pr. billede).', 'mange' => 'Du har sendt flere borde på kort tid. Prøv igen om en time, eller skriv til info@erastudio.dk.', 'server' => 'Noget gik galt. Prøv igen, eller skriv til info@erastudio.dk.', 'luk' => 'Formularen er ikke åben endnu.'];
       $e = sanitize_key($_GET['fejl'] ?? '');
@@ -529,7 +529,7 @@ function era_pl_archive() {
       <div><label for="pl-tlf">Telefon</label><input id="pl-tlf" name="telefon" type="tel" autocomplete="tel"></div>
       <?php endif; ?>
       <div><label for="pl-by">By / postnummer (hvor står bordet?)</label><input id="pl-by" name="by" autocomplete="address-level2"></div>
-      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet og accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen (mindst <?php echo (int) era_pl_min(); ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
+      <div class="full era-pl-terms"><label><input type="checkbox" name="vilkaar" value="1" required> Jeg ejer bordet, bordet er lavet 100 % af natursten med ben i samme sten som pladen, og jeg accepterer, at ERA STUDIO viser og deler annoncen på erastudio.dk, Instagram og Facebook, og at jeg betaler ERA STUDIO <?php $c = era_pl_commission(); echo $c ? (int) $c . ' %' : 'en aftalt'; ?> kommission af salgsprisen (mindst <?php echo (int) era_pl_min(); ?> kr.), hvis bordet sælges til en køber, der har fundet det gennem ERA. Salg, betaling og afhentning aftales direkte mellem mig og køber. Mine kontaktoplysninger vises ikke offentligt. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.</label></div>
       <div class="full"><button class="btn" type="submit">Send mit bord</button></div>
     </form>
     <script>document.querySelectorAll('.era-pl-t').forEach(function(i){i.value=Math.floor(Date.now()/1000)});</script>

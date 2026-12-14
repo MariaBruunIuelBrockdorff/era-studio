@@ -669,3 +669,6 @@ html.era-ck-open{overflow:hidden}
 .trd-apply .lead{text-align:center;margin:0 auto 36px}
 .trd-small{font-size:14px;color:var(--muted)}
 @media (max-width:900px){.trd-intro,.trd-ben{grid-template-columns:1fr}.trd-ben.rev .im{order:0}}
+
+.plv-req{margin:14px 0 0;padding:14px 18px;border:1px solid var(--rule);font-size:15.5px;line-height:1.5;max-width:44em}
+.plv-req b{font-weight:500}
