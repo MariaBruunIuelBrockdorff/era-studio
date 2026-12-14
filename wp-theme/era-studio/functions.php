@@ -728,24 +728,3 @@ function era_aud() {
     $pro = is_page('professionelle') || is_page('b2b');
     echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a></div>';
 }
-
-/* ===== ERA lys side (Maria 2026-12-14: lys, varm baggrund som Audo i stedet for sort) =====
- * Siden følger ellers besøgendes mørk/lys-indstilling. era_light_live() = true tvinger lys for alle.
- * Preview: administratorer, eller ?lys=1 (husker i cookie), ?lys=0 slår preview fra. */
-function era_light_live() { return false; }
-function era_light_on() {
-	if (era_light_live()) return true;
-	if (isset($_GET['lys'])) return $_GET['lys'] === '1';
-	if (!empty($_COOKIE['era_lys'])) return true;
-	return is_user_logged_in() && current_user_can('manage_options');
-}
-add_action('init', function () {
-	if (isset($_GET['lys']) && !headers_sent()) {
-		if ($_GET['lys'] === '1') setcookie('era_lys', '1', time() + 30 * DAY_IN_SECONDS, '/');
-		else setcookie('era_lys', '', time() - 3600, '/');
-	}
-});
-add_filter('language_attributes', function ($out) {
-	if (is_admin() || !era_light_on()) return $out;
-	return $out . ' data-theme="light"';
-});
