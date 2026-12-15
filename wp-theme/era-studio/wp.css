@@ -672,3 +672,15 @@ html.era-ck-open{overflow:hidden}
 
 .plv-req{margin:14px 0 0;padding:14px 18px;border:1px solid var(--rule);font-size:15.5px;line-height:1.5;max-width:44em}
 .plv-req b{font-weight:500}
+
+/* Store billeder i Shop borde som Audo (Maria 2026-12-15). Aktiv når body har .era-big (admin-preview eller era_big_live()). */
+html:has(body.era-big){overflow-x:clip}
+.era-big #borde{padding-top:clamp(32px,3.5vw,56px);padding-bottom:clamp(32px,3.5vw,56px)}
+.era-big #borde .center-h{margin-bottom:clamp(8px,1.2vw,16px)}
+.era-big #borde .shopsec{padding-top:clamp(20px,2.4vw,36px)}
+.era-big #borde .shopsec+.shopsec{margin-top:clamp(28px,3vw,44px)}
+.era-big #borde .shopsec .sh{margin-bottom:16px}
+.era-big #borde .prods{width:100vw;margin-left:calc(50% - 50vw);gap:8px}
+.era-big #borde .prod h3,.era-big #borde .prod .price{padding:0 clamp(12px,1.4vw,20px)}
+.era-big #borde .prod h3{margin-top:14px}
+@media(max-width:960px){.era-big #borde .prods{gap:6px}}
