@@ -731,7 +731,7 @@ function era_aud() {
 
 /* ===== ERA store billeder (Maria 2026-12-15: Shop borde-rækker i fuld bredde som Audo) =====
  * era_big_live() = true viser det for alle. Ellers kun preview for administratorer. */
-function era_big_live() { return false; }
+function era_big_live() { return true; }
 add_filter('body_class', function ($c) {
 	if (era_big_live() || (is_user_logged_in() && current_user_can('manage_options'))) $c[] = 'era-big';
 	return $c;
