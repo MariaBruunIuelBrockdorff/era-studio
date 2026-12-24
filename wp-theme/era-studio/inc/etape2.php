@@ -114,7 +114,7 @@ add_action('woocommerce_after_shop_loop', function () {
 }, 30);
 
 /* ---------- Delivery by postcode ---------- */
-/** 'kbh' = included, 'sj' = Zealand at a surcharge, 'uden' = pick-up, '' = no valid postcode yet. */
+/** 'kbh' = included, 'sj' = Zealand, 1.500 kr. extra, 'uden' = pick-up, '' = no valid postcode yet. */
 function era_postcode_area($pc) {
     $pc = preg_replace('/\D/', '', (string) $pc);
     if (!preg_match('/^\d{4}$/', $pc)) return '';
@@ -123,6 +123,7 @@ function era_postcode_area($pc) {
     if (($n >= 3000 && $n <= 3699) || ($n >= 4000 && $n <= 4799 && !in_array($n, [4780, 4791, 4792, 4793], true))) return 'sj'; // not Bornholm, Møn and Bogø
     return 'uden';
 }
+const ERA_SJ_SURCHARGE = 1500; // Maria 2026-12-24
 add_filter('woocommerce_package_rates', function ($rates, $package) {
     if (!era_e2_on() || ($package['destination']['country'] ?? '') !== 'DK') return $rates;
     $area = era_postcode_area($package['destination']['postcode'] ?? '');
@@ -133,7 +134,14 @@ add_filter('woocommerce_package_rates', function ($rates, $package) {
         // The site's own methods: 7 = delivery, 8 = pick-up at the terminal.
         if ((int) $r->get_instance_id() === 7) {
             if ($area === 'uden') unset($out[$id]);
-            if ($area === 'sj') $out[$id]->set_label('Levering på Sjælland uden for Storkøbenhavn. Tillæg efter adresse aftales med dig, før vi leverer');
+            if ($area === 'sj') {
+                // The surcharge is the price the customer pays, VAT included.
+                $taxes = wc_tax_enabled() ? WC_Tax::get_shipping_tax_rates() : [];
+                $tax = $taxes ? WC_Tax::calc_inclusive_tax(ERA_SJ_SURCHARGE, $taxes) : [];
+                $out[$id]->set_cost(ERA_SJ_SURCHARGE - array_sum($tax));
+                $out[$id]->set_taxes($tax);
+                $out[$id]->set_label('Levering, indbæring og montering på Sjælland uden for Storkøbenhavn');
+            }
         }
     }
     return $out ?: $rates; // never leave the customer without a way to order
@@ -152,7 +160,7 @@ function era_e2_faq() {
         ['Hvordan gør jeg bordet rent?', 'Tør det af med en blød, fugtig klud. Brug ikke syreholdige eller slibende rengøringsmidler.'],
         ['Kan I lave et bord i mine mål?', 'Ja. Vi laver borde i den størrelse, form og sten, du ønsker. Send dine mål, så får du et skriftligt tilbud med fast pris.'],
         ['Hvilke sten kan jeg vælge?', 'Du kan blandt andet vælge travertin, Carrara, Calacatta, Calacatta Viola og Rosso Levanto. Skriv til os, hvis du ønsker en anden sten.'],
-        ['Er levering inkluderet i prisen?', 'Ja, i Storkøbenhavn er levering, indbæring og montering inkluderet. På resten af Sjælland leverer vi mod et tillæg, som afhænger af adressen.'],
+        ['Er levering inkluderet i prisen?', 'Ja, i Storkøbenhavn er levering, indbæring og montering inkluderet. På resten af Sjælland koster det 1.500 kr. ekstra.'],
         ['Hvad gør jeg, hvis jeg bor på Fyn eller i Jylland?', 'Du henter bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra. Du får besked, når bordet er klar.'],
         ['Hvor lang er leveringstiden?', 'Leveringstiden er normalt 3-4 uger fra din bestilling. Vi kontakter dig og aftaler dag og tidsrum.'],
         ['Er bordet forsikret under transporten?', 'Ja. Bordet er forsikret, hvis det bliver skadet under transporten.'],

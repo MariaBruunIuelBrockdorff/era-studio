@@ -23,7 +23,7 @@ SECTIONS = [
     ('Rektangulært travertin spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'IMG-4806-1-600x800.jpg'),
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
-    ('Fichi sofabord i travertin, 120 × 120 × 40 cm', '/p/firkantet-travertin-stuebord-2/', '16.995 kr.', 'fichi-3.jpg'),
+    ('Fichi sofabord i travertin', '/p/firkantet-travertin-stuebord-2/', 'Fra 16.995 kr.', 'fichi-3.jpg'),
     ('Ottekantet travertin sofabord i vintage stil', 'custom-made.html#forespoergsel', '12.000 kr.', 'octagon.jpg'),
     ('Rundt travertin sofabord', '/p/rundt-travertin-sofabord/', '17.995 kr.', 'c-round-fluted.jpg'),
     ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
