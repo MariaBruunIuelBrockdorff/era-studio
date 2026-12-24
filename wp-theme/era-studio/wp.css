@@ -741,3 +741,13 @@ html:has(body.era-big){overflow-x:clip}
 .woocommerce-cart table.cart td.actions .coupon input{flex:1;width:auto!important;min-width:0}
 .woocommerce-cart table.cart td.actions>.button{width:100%}
 }
+
+/* ===== ERA etape 2: kategoritekster og spørgsmål og svar ===== */
+.era-cat-in{max-width:46ch;margin:14px 0 34px}
+.era-cat-out{clear:both;border-top:1px solid var(--rule);margin-top:64px;padding-top:40px;max-width:68ch}
+.era-cat-out h2{font-size:clamp(26px,3vw,38px);margin:0 0 16px}
+.era-cat-out a{text-decoration:underline;text-underline-offset:3px}
+.era-faq details{border-bottom:1px solid var(--rule)}
+.era-faq details:first-child{border-top:1px solid var(--rule)}
+.era-faq summary{cursor:pointer;padding:18px 0;font-size:19px}
+.era-faq details p{margin:0 0 20px;max-width:62ch}
