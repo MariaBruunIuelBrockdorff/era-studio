@@ -20,8 +20,8 @@ add_action('init', function () {
     ]);
 });
 
-/* ---------- Kort formular (Maria 2026-12-24). PREVIEW: kun administratorer, indtil Maria godkender. ---------- */
-function era_lead_live() { return false; } // sæt til true når Maria har godkendt
+/* ---------- Kort formular (Maria 2026-12-24). ---------- */
+function era_lead_live() { return true; } // Maria godkendte 2026-12-24
 function era_lead_show() { return era_lead_live() || current_user_can('manage_options'); }
 
 add_action('admin_post_nopriv_era_request', 'era_handle_request');
