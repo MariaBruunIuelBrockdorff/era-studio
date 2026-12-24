@@ -72,6 +72,7 @@ add_action('template_redirect', function () {
         '/product-category/standerlampe/' => '/shop/',
         '/product-category/vintage-murano-pendel-travertin-borde/' => '/product-category/spisebord/',
         '/showroom/' => '/kontakt/',
+        '/levering/' => '/pre-loved/', // old "sell your vintage furniture" page, Maria 2026-12-24
     ];
     $path = trailingslashit(strtolower(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: ''));
     if (isset($map[$path])) {
