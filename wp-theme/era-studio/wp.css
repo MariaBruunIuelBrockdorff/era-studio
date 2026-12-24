@@ -751,3 +751,9 @@ html:has(body.era-big){overflow-x:clip}
 .era-faq details:first-child{border-top:1px solid var(--rule)}
 .era-faq summary{cursor:pointer;padding:18px 0;font-size:19px}
 .era-faq details p{margin:0 0 20px;max-width:62ch}
+
+/* ===== ERA Shop borde-overskrift: samme venstrekant som "Spiseborde" og mindre luft (Maria 2026-12-24) ===== */
+.era-big #borde .center-h{text-align:left;max-width:none;margin:0 0 clamp(4px,.6vw,10px)}
+.era-big #borde .center-h h2{margin:0;font-size:clamp(34px,3.6vw,54px);line-height:1.1}
+.era-big #borde .center-h+.shopsec{padding-top:clamp(12px,1.4vw,22px)}
+.era-big #borde .shopsec .sh h3{font-size:clamp(22px,1.9vw,28px)}
