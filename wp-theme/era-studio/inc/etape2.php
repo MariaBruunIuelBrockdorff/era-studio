@@ -1,11 +1,11 @@
 <?php
 /**
  * Etape 2-4: Google texts, category texts, product data, delivery choice by postcode, FAQ.
- * Only administrators see it until Maria approves (era_e2_live() = true).
+ * era_e2_live() = false shows it to administrators only.
  */
 if (!defined('ABSPATH')) exit;
 
-function era_e2_live() { return false; }
+function era_e2_live() { return true; } // Maria godkendte 2026-12-24
 function era_e2_on() { return era_e2_live() || current_user_can('manage_options'); }
 
 /* ---------- Google titles and descriptions ---------- */
@@ -119,7 +119,7 @@ function era_postcode_area($pc) {
     $pc = preg_replace('/\D/', '', (string) $pc);
     if (!preg_match('/^\d{4}$/', $pc)) return '';
     $n = (int) $pc;
-    if ($n >= 1000 && $n <= 2999) return 'kbh'; // Storkøbenhavn: a suggestion, Maria decides the limit
+    if ($n >= 1000 && $n <= 2999) return 'kbh'; // Storkøbenhavn, approved by Maria 2026-12-24
     if (($n >= 3000 && $n <= 3699) || ($n >= 4000 && $n <= 4799 && !in_array($n, [4780, 4791, 4792, 4793], true))) return 'sj'; // not Bornholm, Møn and Bogø
     return 'uden';
 }
