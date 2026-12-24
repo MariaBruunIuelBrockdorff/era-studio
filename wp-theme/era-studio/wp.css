@@ -684,3 +684,37 @@ html:has(body.era-big){overflow-x:clip}
 .era-big #borde .prod h3,.era-big #borde .prod .price{padding:0 clamp(12px,1.4vw,20px)}
 .era-big #borde .prod h3{margin-top:14px}
 @media(max-width:960px){.era-big #borde .prods{gap:6px}}
+
+/* ===== ERA kort formular, tilbud på produktsider og fast bar på mobil (Maria 2026-12-24) ===== */
+.era-lead-form [hidden],.era-bar[hidden]{display:none!important}
+.era-lead-form input:not([type=checkbox]),.era-lead-form select{height:50px}
+.era-lead-form .opt{font-weight:400;color:var(--muted)}
+.era-lead-form .err{margin:0}
+.era-lead-form [aria-invalid=true]{border-color:#d9584e;outline-color:#d9584e}
+.era-lead-form .consent input{width:20px;height:20px;margin:0;flex:none}
+.era-lead-form .era-call{display:flex;align-items:center;margin:12px 0 0;font-weight:400;color:var(--ink);cursor:pointer;min-height:32px}
+.era-lead-form input[type=file]{padding:10px 12px;font-size:15px}
+.era-lead-form .hint{margin:14px 0 0;font-size:14.5px;color:var(--muted)}
+.era-more{border-block:1px solid var(--rule)}
+.era-more summary{cursor:pointer;padding:15px 0;font-size:16px}
+.era-more>.form{padding:6px 0 22px}
+.ok:focus{outline:none}
+.ok p{margin:10px 0 0}
+.era-quote{margin:12px 0 0}
+.era-quote .btn{width:100%;height:56px;justify-content:center;text-transform:uppercase;letter-spacing:.14em;font-size:14px;white-space:normal;text-align:center;line-height:1.25}
+.era-quote p{margin:12px 0 0;font-size:15px;color:var(--ink)}
+.era-dlg{width:min(760px,100vw - 32px);max-height:calc(100dvh - 32px);padding:clamp(24px,4vw,48px);border:1px solid var(--rule);background:var(--stone);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.era-dlg::backdrop{background:rgba(0,0,0,.6)}
+.era-dlg h2{font-size:clamp(28px,3.4vw,42px);padding-right:44px;margin:0 0 14px}
+.era-dlg .lead{margin:0 0 26px;font-size:17px}
+.era-dlg-x{position:absolute;top:12px;right:12px;width:44px;height:44px;background:none;border:0;color:var(--ink);font-size:32px;line-height:1;cursor:pointer}
+.era-bar{display:none}
+@media(max-width:860px){
+.era-bar{display:flex;gap:8px;position:fixed;inset:auto 0 0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--rule)}
+.era-bar .btn{flex:1;justify-content:center;padding:13px 8px}
+}
+@media(max-width:640px){
+.era-dlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:24px 16px 32px}
+.era-lead-form .btn{width:100%;justify-content:center}
+.era-lead-form.form,.era-more>.form{gap:16px}
+}

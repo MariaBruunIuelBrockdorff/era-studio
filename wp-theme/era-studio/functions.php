@@ -54,7 +54,8 @@ require get_template_directory() . '/inc/trade.php';
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
-    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er altid inklusive levering og montering.</p>';
+    if (era_lead_on_product()) return; // the quote button and its text replace this
+    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er inklusive levering og montering i Storkøbenhavn.</p>';
 }, 25);
 
 /** 301 redirects for removed pages (lamps removed 2 Dec 2026), so old links and Google rankings land on a real page. */
