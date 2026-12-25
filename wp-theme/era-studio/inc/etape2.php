@@ -193,25 +193,25 @@ function era_eu_countries() { // code => [Danish, English]
         'IE' => ['Irland', 'Ireland'], 'PL' => ['Polen', 'Poland'], 'SK' => ['Slovakiet', 'Slovakia'], 'SI' => ['Slovenien', 'Slovenia'],
     ];
 }
-function era_eu_form($en, $id = 0) { // $id: the product, on an English table page
+function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an English table page. $cm: the English custom made page
     $t = fn($da, $e) => $en ? $e : $da;
     if (!empty($_GET['sendt'])) {
         echo '<div class="ok" role="status">' . $t('<b>Tak for din forespørgsel.</b> Vi har modtaget den og svarer dig inden for 24 timer.', '<b>Thank you for your enquiry.</b> We have received it and will reply within 24 hours.') . '</div>';
         return;
     } ?>
-<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $id ? 'engelsk produktside' : 'europa'; ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $cm ? 'engelsk custom made' : ($id ? 'engelsk produktside' : 'europa'); ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
   <input type="hidden" name="action" value="era_request"><input type="hidden" name="kort" value="1"><input type="hidden" name="t" value=""><input type="hidden" name="kilde" value="">
   <input type="hidden" name="fra_produkt" value="<?php echo $id ? esc_attr(get_the_title($id)) : ''; ?>"><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>">
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="err full" role="alert"<?php echo empty($_GET['fejl']) ? ' hidden' : ''; ?>><?php echo $t('Forespørgslen blev ikke sendt. Udfyld navn, e-mail og hvad du ønsker, eller ring på +45 40 82 82 60.', 'Your enquiry was not sent. Please fill in your name, e-mail and what you would like, or call +45 40 82 82 60.'); ?></div>
   <div><label for="eu-navn"><?php echo $t('Navn', 'Name'); ?></label><input id="eu-navn" name="navn" required autocomplete="name"></div>
   <div><label for="eu-mail"><?php echo $t('E-mail', 'E-mail'); ?></label><input id="eu-mail" name="email" type="email" required autocomplete="email" inputmode="email"></div>
-  <div><label for="eu-land"><?php echo $t('Land', 'Country'); ?></label><select id="eu-land" name="land" required><option value=""><?php echo $t('Vælg land', 'Choose country'); ?></option><?php foreach (era_eu_countries() as $c) echo '<option value="' . esc_attr($c[0]) . '">' . esc_html($c[$en ? 1 : 0]) . '</option>'; ?></select></div>
+  <div><label for="eu-land"><?php echo $t('Land', 'Country'); ?></label><select id="eu-land" name="land" required><option value=""><?php echo $t('Vælg land', 'Choose country'); ?></option><?php if ($cm) echo '<option value="Danmark">Denmark</option>'; foreach (era_eu_countries() as $c) echo '<option value="' . esc_attr($c[0]) . '">' . esc_html($c[$en ? 1 : 0]) . '</option>'; ?></select></div>
   <div><label for="eu-by"><?php echo $t('Postnummer og by', 'Postcode and city'); ?></label><input id="eu-by" name="by" required></div>
-  <div class="full"><label for="eu-besked"><?php echo $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"><?php echo $id ? esc_textarea(era_en_tables()[$id][1]) : ''; ?></textarea></div>
+  <div class="full"><label for="eu-besked"><?php echo $cm ? 'What would you like us to make?' : $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $cm ? 'For example 12 restaurant tables in travertine, Ø80 cm' : $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"><?php echo $id ? esc_textarea(era_en_tables()[$id][1]) : ''; ?></textarea></div>
   <div><label for="eu-tlf"><?php echo $t('Telefon', 'Phone'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-tlf" name="telefon" type="tel" autocomplete="tel"></div>
-  <div><label for="eu-fil"><?php echo $t('Inspirationsbillede', 'Inspiration photo'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-fil" name="filer[]" type="file" multiple accept="image/*,.pdf,.dwg"></div>
-  <div class="full"><button class="btn era-send" type="submit"><?php echo $t('Få en samlet pris', 'Get a total price'); ?></button>
+  <div><label for="eu-fil"><?php echo $cm ? 'Drawings or photos' : $t('Inspirationsbillede', 'Inspiration photo'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-fil" name="filer[]" type="file" multiple accept="image/*,.pdf,.dwg"></div>
+  <div class="full"><button class="btn era-send" type="submit"><?php echo $cm ? 'Send enquiry' : $t('Få en samlet pris', 'Get a total price'); ?></button>
     <p class="hint"><?php echo $t('Det er uforpligtende. Vi bruger kun dine oplysninger til at besvare din forespørgsel. Læs vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>.', 'No obligation. We only use your details to answer your enquiry. Read our <a href="/kunde-privatlivspolitik/" hreflang="da">privacy policy (in Danish)</a>.'); ?></p></div>
 </form>
 <?php }
@@ -255,6 +255,7 @@ add_shortcode('era_europa', function ($a) {
 add_filter('language_attributes', fn($o) => era_is_en() ? 'lang="en"' : $o, 99);
 add_action('wp_head', function () {
     if (is_page(['delivery-in-europe', 'levering-afhentning'])) [$da, $en] = [home_url('/levering-afhentning/'), home_url('/delivery-in-europe/')];
+    elseif (is_page('specialfremstillede-moebler') || era_en_cm()) [$da, $en] = [home_url('/specialfremstillede-moebler/'), era_en_cm_url()];
     elseif ($id = era_en_id() ?: (is_product() ? get_queried_object_id() : 0)) [$da, $en] = [get_permalink($id), era_en_url($id)];
     if (empty($en)) return;
     echo '<link rel="alternate" hreflang="da" href="' . esc_url($da) . '"><link rel="alternate" hreflang="en" href="' . esc_url($en) . '">' . "\n";
@@ -316,7 +317,7 @@ function era_en_id() {
     }
     return $id;
 }
-function era_is_en() { return is_page('delivery-in-europe') || era_en_id(); }
+function era_is_en() { return is_page('delivery-in-europe') || era_en_id() || era_en_cm(); }
 /** Link to the English page of a product, or '' when there is none. */
 function era_en_url($id) {
     $t = era_en_tables()[$id] ?? null;
@@ -354,6 +355,7 @@ function era_en_sizes($p) {
 }
 /** Title and description for Google. */
 function era_en_meta() {
+    if (era_en_cm()) return ['custom-made-stone-furniture' => ['Custom made furniture in marble and travertine | ERA STUDIO', 'Tables, worktops, washbasins and fittings in natural stone, made to your measurements for hotels, restaurants, architects and private homes. Delivered in Europe.']];
     $id = era_en_id();
     $p = $id ? wc_get_product($id) : null;
     if (!$p) return [];
@@ -420,16 +422,114 @@ add_action('template_redirect', function () {
 </script>
 <?php get_footer(); exit;
 }, 20);
+/* ===== ERA engelsk custom made (Maria 2026-12-25: "jeg ser ikke den engelske version") =====
+ * Child page of /delivery-in-europe/ with this slug. The page only has to exist; the text is here, the photos come from the Danish page. */
+function era_en_cm() {
+    if (!did_action('wp')) return false;
+    $o = get_queried_object();
+    return $o instanceof WP_Post && $o->post_type === 'page' && $o->post_name === 'custom-made-stone-furniture';
+}
+function era_en_cm_url() {
+    $p = get_page_by_path('delivery-in-europe/custom-made-stone-furniture');
+    return $p && $p->post_status === 'publish' ? get_permalink($p) : '';
+}
+add_action('template_redirect', function () {
+    if (!era_en_cm()) return;
+    ob_start();
+    era_partial('custom-made');
+    preg_match_all('/<img[^>]*>/', ob_get_clean(), $m);
+    $alts = ['Round travertine dining table by a black steel spiral staircase', 'Round travertine dining table with chairs and a lit lamp in the background', 'Low travertine tables at three heights with candles and a chess set', 'Close-up of a round travertine table top', 'Rectangular travertine dining table with chairs in front of a black steel glass wall', 'Round travertine dining table made to measure', 'Stool in natural stone in a bathroom'];
+    $img = fn($i) => isset($m[0][$i]) ? preg_replace('/ alt="[^"]*"/', ' alt="' . $alts[$i] . '"', $m[0][$i]) : '';
+    get_header(); ?>
+<main>
+<section class="hero-c cm-top">
+  <?php echo $img(0); ?>
+  <div class="in">
+    <div class="brand">Handmade in natural stone, to your wishes.</div>
+    <h1>Custom made furniture in <em>marble and travertine</em></h1>
+    <div class="cta"><a class="btn" href="#forespoergsel">Send an enquiry</a><a class="btn ghost" href="tel:+4540828260">Call +45 40 82 82 60</a></div>
+  </div>
+</section>
+<div class="cm-lead"><p class="lead">We make tables, worktops, washbasins and fittings in natural stone to your measurements. For hotels, restaurants, architects and interior designers, and for private homes that want something quite special.</p></div>
+<section class="cm-biz" id="erhverv">
+  <div class="cm-title">
+    <h2>Natural stone for hotels, restaurants and architects</h2>
+    <p class="lead">From a single restaurant table to an entire hotel. We work from your drawings and measurements and deliver in the same stone and the same quality all the way through.</p>
+  </div>
+  <div class="cm-room">
+    <div class="cm-pic"><?php echo $img(1); ?></div>
+    <div class="cm-txt"><h3>Restaurants</h3><p>Dining tables, bar tops and table tops in travertine and marble, in the number you need.</p></div>
+  </div>
+  <div class="cm-room cm-flip">
+    <div class="cm-pic"><?php echo $img(2); ?></div>
+    <div class="cm-txt"><h3>Hotels</h3><p>Tables for the lobby, lounge and rooms, washbasins and worktops for bathrooms.</p></div>
+  </div>
+  <div class="cm-duo">
+    <div><div class="cm-pic"><?php echo $img(3); ?></div><h3>Architects</h3><p>Stone made from your drawings, with advice on stone, surface and care.</p></div>
+    <div><div class="cm-pic"><?php echo $img(4); ?></div><h3>Interior designers</h3><p>Unique furniture made to measure for your clients' homes and projects.</p></div>
+  </div>
+  <div class="cm-terms">
+    <h3>How we work with businesses</h3>
+    <dl>
+      <div><dt>Free advice and a fixed price</dt><dd>You receive a written quote with one total price, including delivery to a terminal near you.</dd></div>
+      <div><dt>Stone samples</dt><dd>See and feel the stone before you order.</dd></div>
+      <div><dt>Project price</dt><dd>For larger orders we give one price for the whole project.</dd></div>
+      <div><dt>Invoice for businesses</dt><dd>For custom orders, a deposit is paid when you order and the rest on delivery.</dd></div>
+      <div><dt>Safe until you receive it</dt><dd>We are responsible for the furniture until you, or a haulier you have hired yourself, receive it at the terminal.</dd></div>
+      <div><dt>Examples of our work</dt><dd>Working on a project? We are happy to send examples of previous work.</dd></div>
+    </dl>
+    <div class="cm-end"><a class="btn" href="#forespoergsel">Send a project enquiry</a><p>Purchases between businesses and furniture made to measure cannot be returned.</p></div>
+  </div>
+</section>
+<section class="band" id="privat"><div class="wrap split">
+  <div class="media"><?php echo $img(5); ?></div>
+  <div>
+    <div class="kicker">For private homes</div>
+    <h2>A dining table made to measure, exactly as the room requires.</h2>
+    <p class="lead" style="margin-top:22px">Choose the stone, shape and size, and we make the table for your home. Tell us how many people will sit at it, and we will help with the measurements.</p>
+    <p class="muted">When we know what you would like, you receive a written quote with one total price. Custom made furniture is made to your measurements and wishes, so it cannot be returned.</p>
+    <a class="btn" href="#forespoergsel">Order made to measure</a>
+  </div>
+</div></section>
+<section class="band stoneband" id="bad-koekken"><div class="wrap split rev">
+  <div class="media"><?php echo $img(6); ?></div>
+  <div>
+    <div class="kicker">Bathroom and kitchen</div>
+    <h2>Worktops and washbasins in natural stone</h2>
+    <p class="lead" style="margin-top:22px">Marble and travertine give a bathroom or kitchen a calm and warmth that no copy can imitate. We supply worktops, washbasins and slabs for floors and walls in travertine, Carrara and Calacatta.</p>
+  </div>
+</div></section>
+<section class="band" id="proces"><div class="wrap">
+  <div class="head"><div><div class="kicker">How we work</div><h2>From idea to finished piece</h2></div><p class="lead">The same simple process, whether it is one table for your home or fittings for an entire project.</p></div>
+  <ol class="steps">
+    <li><h3>Enquiry</h3><p>Tell us about the room, the measurements and your wishes. Feel free to send sketches, drawings or inspiration.</p></li>
+    <li><h3>Advice</h3><p>We help you choose stone, surface and dimensions, so the piece suits the way it will be used.</p></li>
+    <li><h3>Quote</h3><p>You receive a written quote with one total price and the expected delivery time.</p></li>
+    <li><h3>Production and delivery</h3><p>We make your order and deliver it to a terminal near you in 16 European countries. In Greater Copenhagen, delivery and installation are included.</p></li>
+  </ol>
+</div></section>
+<section class="band stoneband" id="forespoergsel"><div class="wrap split" style="align-items:start">
+  <div>
+    <div class="kicker">Enquiry</div>
+    <h2>Tell us what you have in mind</h2>
+    <p class="lead" style="margin-top:22px">Tell us a little about your wishes, and we will help with design, materials and a personal quote. You can also call +45 40 82 82 60 or write to info@erastudio.dk.</p>
+  </div>
+  <div><?php era_eu_form(true, 0, true); ?></div>
+</div></section>
+</main>
+<?php get_footer(); exit;
+}, 20);
 /** Menu, footer and cookie box in English on the English pages. Links go to English content only. */
 function era_en_chrome($h) {
     $id = era_en_id();
     $home = '/delivery-in-europe/';
-    $da = $id ? get_permalink($id) : '/levering-afhentning/';
-    $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a><a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a><a href="mailto:info@erastudio.dk">Contact</a>';
+    $da = $id ? get_permalink($id) : (era_en_cm() ? '/specialfremstillede-moebler/' : '/levering-afhentning/');
+    $cm = era_en_cm_url() ? '<a href="' . esc_url(era_en_cm_url()) . '">Custom made</a>' : '';
+    $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a>' . $cm . '<a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a><a href="mailto:info@erastudio.dk">Contact</a>';
     $links = ['dining' => '', 'coffee' => ''];
     foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
     $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
-        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a><a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
+        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
     $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
     $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . $home . '" aria-current="page">English</a></div>');
     $sub('~<nav class="nav".*?</nav>~s', '<nav class="nav" aria-label="Main menu">' . $nav . '</nav>');
