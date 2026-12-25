@@ -52,6 +52,7 @@ require get_template_directory() . '/inc/request-form.php';
 require get_template_directory() . '/inc/preloved.php';
 require get_template_directory() . '/inc/trade.php';
 require get_template_directory() . '/inc/etape2.php';
+require get_template_directory() . '/inc/land.php';
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
@@ -741,7 +742,7 @@ add_action('template_redirect', function () {
 function era_aud() {
     if (!era_pro_live() && !current_user_can('manage_options')) return;
     $pro = is_page('professionelle') || is_page('b2b');
-    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="' . esc_url((is_product() ? era_en_url(get_queried_object_id()) : (is_page('specialfremstillede-moebler') ? era_en_cm_url() : (is_page('kontakt') ? era_en_p('en/contact') : (is_page('levering-afhentning') ? '/delivery-in-europe/' : '')))) ?: (era_en_p('en') ?: '/delivery-in-europe/')) . '" lang="en">English</a></div>';
+    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="' . esc_url((is_product() ? era_en_url(get_queried_object_id()) : (is_page('specialfremstillede-moebler') ? era_en_cm_url() : (is_page('kontakt') ? era_en_p('en/contact') : (is_page('levering-afhentning') ? '/delivery-in-europe/' : '')))) ?: (era_en_p('en') ?: '/delivery-in-europe/')) . '" lang="en">English</a><span>|</span><button type="button" class="era-land-open">Vælg land</button></div>';
 }
 
 /* ===== ERA store billeder (Maria 2026-12-15: Shop borde-rækker i fuld bredde som Audo) =====
