@@ -544,7 +544,7 @@ jQuery(function($){
 </script>
 <?php }, 30);
 
-/* Product gallery in Audo style: large photo on the right, the other photos in a column on the left. Click a photo to show it large. */
+/* Product gallery in Audo style: a fixed frame with one large sliding photo (arrows) and the next two photos on the left (Maria 2026-12-25). */
 add_filter('woocommerce_gallery_image_size', fn() => 'woocommerce_single');
 add_action('wp_footer', function () {
     if (!is_product()) return; ?>
@@ -555,21 +555,30 @@ add_action('wp_footer', function () {
   var items=[].slice.call(w.querySelectorAll(':scope > .woocommerce-product-gallery__image'));
   g.classList.add('era-gal');
   if(items.length<2){g.classList.add('era-gal-1');return;}
-  var side=document.createElement('div');side.className='era-side';
-  items.slice(1).forEach(function(it){side.appendChild(it);});
-  w.appendChild(side);
+  // Fixed frame: one large photo that slides, and the next one or two photos in a column on the left.
+  var i=0,n=items.length,side=document.createElement('div');side.className='era-side era-side-'+Math.min(n-1,2);
+  items.forEach(function(it){[].forEach.call(it.querySelectorAll('img'),function(m){m.loading='eager';});});
+  function img(k){return items[k%n].querySelector('img');}
+  function draw(){
+    [].forEach.call(side.children,function(b,k){
+      var m=img(i+1+k),t=b.firstElementChild;
+      if(t.getAttribute('src')!==m.getAttribute('src')){t.src=m.getAttribute('src');}
+      b.setAttribute('aria-label','Vis billede '+((i+1+k)%n+1)+' af '+n);
+    });
+  }
+  function go(k,jump){i=(k+n)%n;w.scrollTo({left:items[i].offsetLeft-items[0].offsetLeft,behavior:jump?'auto':'smooth'});draw();}
+  for(var k=0;k<Math.min(n-1,2);k++){
+    var b=document.createElement('button');b.type='button';b.innerHTML='<img alt="">';
+    (function(k){b.onclick=function(){go(i+1+k);};})(k);side.appendChild(b);
+  }
+  g.appendChild(side);draw();
   var nav=document.createElement('div');nav.className='era-gnav';
   nav.innerHTML='<button type="button" aria-label="Forrige billede">&larr;</button><button type="button" aria-label="Næste billede">&rarr;</button>';
   g.appendChild(nav);
-  nav.children[0].onclick=function(){w.scrollBy({left:-w.clientWidth,behavior:'smooth'});};
-  nav.children[1].onclick=function(){w.scrollBy({left:w.clientWidth,behavior:'smooth'});};
-  side.addEventListener('click',function(e){
-    var it=e.target.closest('.woocommerce-product-gallery__image');if(!it||innerWidth<861)return;
-    e.preventDefault();e.stopImmediatePropagation();
-    var main=w.firstElementChild,ph=document.createElement('span');
-    w.replaceChild(ph,main);side.replaceChild(main,it);w.replaceChild(it,ph);
-    if(innerWidth<861)g.scrollIntoView({behavior:'smooth'});
-  },true);
+  nav.children[0].onclick=function(){go(i-1);};
+  nav.children[1].onclick=function(){go(i+1);};
+  var t;w.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){i=Math.round(w.scrollLeft/w.clientWidth);draw();},120);},{passive:true});
+  addEventListener('resize',function(){go(i,true);});
 })();
 </script>
 <?php }, 5);

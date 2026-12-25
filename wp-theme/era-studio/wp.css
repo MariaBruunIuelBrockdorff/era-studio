@@ -803,3 +803,22 @@ html.era-ck-open{overflow:visible}
 .postid-984 .woocommerce-product-gallery__image img{object-position:50% 100%!important}
 /* Calacatta Viola Fungo (334): har ingen pris endnu og sælges på tilbud, så vis ikke "ikke på lager" */
 .postid-334 .summary .stock{display:none!important}
+
+/* ===== ERA galleri i fast ramme (Maria 2026-12-25): stort billede med pile, de næste to til venstre ===== */
+@media(min-width:861px){
+.single-product div.product .woocommerce-product-gallery.era-gal:not(.era-gal-1){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);aspect-ratio:4/3;max-height:calc(100vh - 80px);width:auto!important;align-self:start;gap:3px;overflow:hidden}
+.era-gal:not(.era-gal-1) .woocommerce-product-gallery__wrapper{grid-column:2;grid-row:1;display:flex!important;height:100%;min-height:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.era-gal:not(.era-gal-1) .woocommerce-product-gallery__wrapper::-webkit-scrollbar{display:none}
+.era-gal:not(.era-gal-1) .woocommerce-product-gallery__wrapper>.woocommerce-product-gallery__image{flex:0 0 100%;height:100%;scroll-snap-align:start}
+.era-gal:not(.era-gal-1) .woocommerce-product-gallery__image a{display:block;height:100%}
+.era-gal:not(.era-gal-1) .woocommerce-product-gallery__image img{height:100%!important;aspect-ratio:auto}
+.era-gal .era-side{grid-column:1;grid-row:1;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;min-height:0;height:100%;border:0}
+.era-gal .era-side.era-side-1{grid-template-rows:minmax(0,1fr)}
+.era-gal .era-side button{display:block;padding:0;border:0;background:none;cursor:pointer;min-height:0;overflow:hidden}
+.era-gal .era-side button img{width:100%!important;height:100%!important;aspect-ratio:auto!important;max-width:none;object-fit:cover;display:block;transition:opacity .2s}
+.era-gal .era-side button:hover img{opacity:.85}
+.era-gal.era-gal-1 .woocommerce-product-gallery__image img{aspect-ratio:4/3;max-height:calc(100vh - 80px)}
+.era-gnav{display:flex;position:absolute;right:16px;bottom:16px;gap:6px;z-index:3}
+.era-gnav button{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);border:0;width:44px;height:44px;font-size:20px;line-height:1;cursor:pointer}
+}
+@media(max-width:860px){.era-gal .era-side{display:none!important}}
