@@ -859,14 +859,11 @@ html.era-ck-open{overflow:visible}
 /* ===== ERA custom made (Maria 2026-12-25: "løftet udseendet lidt mere til hotel og restaurant niveau") ===== */
 .cm-pic{overflow:hidden;background:var(--stone)}
 .cm-pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.03)}
-.cm-hero .cm-pic{height:min(60svh,700px)}
-.cm-hero .cm-pic img{object-position:50% 47%}
-.cm-intro,.cm-title{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,6vw,110px);padding-inline:max(5vw,16px)}
-.cm-intro{align-items:start;padding-block:clamp(32px,4vw,60px) clamp(64px,8vw,120px)}
-.cm-intro h1{font-size:clamp(40px,5.2vw,78px);text-wrap:balance}
-.cm-intro .lead{margin-bottom:28px}
-.cm-intro .cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 30px}
-.cm-link{text-underline-offset:6px;text-decoration-thickness:1px;padding-block:12px}
+.cm-top img{object-position:50% 25%}
+.cm-top::after{background:linear-gradient(180deg,rgba(20,18,15,.3),rgba(20,18,15,.5))}
+.cm-lead{padding:clamp(48px,6vw,90px) max(5vw,16px);text-align:center}
+.cm-lead .lead{margin:0 auto;font-size:clamp(19px,1.8vw,25px);line-height:1.5;color:var(--ink);text-wrap:balance}
+.cm-title{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,6vw,110px);padding-inline:max(5vw,16px)}
 .cm-biz{background:#1d1b18;color:var(--deep-ink);padding-block:clamp(72px,10vw,160px)}
 .cm-biz p,.cm-biz dd,.cm-biz .lead{color:#bdb3a4}
 .cm-biz .btn{background:var(--deep-ink);color:var(--deep);border-color:var(--deep-ink)}
@@ -896,8 +893,7 @@ html.era-ck-open{overflow:visible}
 #erhverv{scroll-margin-top:60px}#privat,#bad-koekken,#proces,#forespoergsel{scroll-margin-top:70px}
 .admin-bar .top{top:32px}
 @media(max-width:860px){
-.cm-hero .cm-pic{height:56svh}
-.cm-intro,.cm-title,.cm-room,.cm-flip{grid-template-columns:minmax(0,1fr)}
+.cm-title,.cm-room,.cm-flip{grid-template-columns:minmax(0,1fr)}
 .cm-room,.cm-flip{padding:0;gap:22px}
 .cm-flip .cm-pic{order:0}
 .cm-room .cm-pic{aspect-ratio:4/5}
