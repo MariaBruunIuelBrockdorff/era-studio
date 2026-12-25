@@ -296,6 +296,8 @@ function era_en_tables() {
             ['Mela is three coffee tables in light travertine. Group them at different heights or spread them around the room.', $rome, 'The tables are sold as a set and are nano-treated with a matte finish.']],
         243 => ['square-calacatta-viola-coffee-table', 'Square Calacatta Viola coffee table', 'coffee', 'Calacatta Viola marble', 'Noci', ['Square coffee or side table in marble', '60 × 60 × 50 cm'],
             ['Noci is a soft and symmetrical side table in Calacatta Viola with a beautiful contrast between light and dark tones.', 'It looks great on its own and can be used as a coffee table, side table, hall table or bedside table.']],
+        335 => ['round-calacatta-viola-side-table', 'Round Calacatta Viola side table', 'coffee', 'Calacatta Viola marble', 'Porro', ['Simple, round side table in dark Calacatta Viola', 'For the living room, bedroom or bathroom'],
+            ['Porro is a simple, clean table in a beautiful, dark Calacatta Viola. It works as a coffee table, a side table or a small table in the bathroom.', 'Every stone has its own pattern of veins, so no two tables are quite alike.']],
     ];
 }
 /** The product shown on the current English table page, or 0. */
