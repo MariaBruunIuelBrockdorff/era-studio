@@ -50,15 +50,16 @@ function era_handle_request() {
     $telefon = $f('telefon');
     $opkald = !empty($_POST['opkald']);
     $besked = is_string($_POST['besked'] ?? null) ? sanitize_textarea_field(wp_unslash($_POST['besked'])) : '';
-    $en = $f('sprog') === 'en';
-    if ($navn === '') era_request_answer(false, $en ? 'Please enter your name.' : 'Skriv venligst dit navn.', ['felt' => 'navn']);
-    if (!is_email($email)) era_request_answer(false, $en ? 'Please check your e-mail address.' : 'Tjek venligst din e-mailadresse.', ['felt' => 'email']);
-    if (!empty($_POST['kort']) && $besked === '') era_request_answer(false, $en ? 'Please tell us briefly what you would like.' : 'Skriv kort, hvad du ønsker.', ['felt' => 'besked']);
-    if ($opkald && $telefon === '') era_request_answer(false, $en ? 'Please enter your phone number so we can call you.' : 'Skriv dit telefonnummer, så vi kan ringe til dig.', ['felt' => 'telefon']);
+    $lang = in_array($f('sprog'), ['en', 'no', 'sv', 'de'], true) ? $f('sprog') : 'da';
+    $en = $lang !== 'da';
+    if ($navn === '') era_request_answer(false, $en ? era_sprog_tr('Please enter your name.', $lang) : 'Skriv venligst dit navn.', ['felt' => 'navn']);
+    if (!is_email($email)) era_request_answer(false, $en ? era_sprog_tr('Please check your e-mail address.', $lang) : 'Tjek venligst din e-mailadresse.', ['felt' => 'email']);
+    if (!empty($_POST['kort']) && $besked === '') era_request_answer(false, $en ? era_sprog_tr('Please tell us briefly what you would like.', $lang) : 'Skriv kort, hvad du ønsker.', ['felt' => 'besked']);
+    if ($opkald && $telefon === '') era_request_answer(false, $en ? era_sprog_tr('Please enter your phone number so we can call you.', $lang) : 'Skriv dit telefonnummer, så vi kan ringe til dig.', ['felt' => 'telefon']);
 
     $rk = 'era_req_rl_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
     $sent = (int) get_transient($rk);
-    if ($sent >= 8) era_request_answer(false, $en ? 'We have already received several enquiries from you. Please call +45 40 82 82 60 if it is urgent.' : 'Vi har allerede modtaget flere forespørgsler fra dig. Ring på +45 40 82 82 60, hvis det haster.');
+    if ($sent >= 8) era_request_answer(false, $en ? era_sprog_tr('We have already received several enquiries from you. Please call +45 40 82 82 60 if it is urgent.', $lang) : 'Vi har allerede modtaget flere forespørgsler fra dig. Ring på +45 40 82 82 60, hvis det haster.');
 
     // Suspected spam is kept and marked, never silently thrown away: autofill can trip the trap too.
     $t = (int) ($_POST['t'] ?? 0);
@@ -103,12 +104,12 @@ function era_handle_request() {
         $mailed = wp_mail(ERA_REQ_TO, 'Ny forespørgsel: ' . $title, $body . ($id ? "\nNår du har svaret kunden, så tryk her:\n" . era_flow_url($id) . "\n" : ''), ['Reply-To: ' . $from . ' <' . $email . '>'], $files);
     }
     if ($id) update_post_meta($id, '_era_mail', $spam ? 'spam' : ($mailed ? 'ok' : 'fejl'));
-    if ($id && !$spam) era_flow_start($id, $navn, $email, $en, $opkald);
+    if ($id && !$spam) era_flow_start($id, $navn, $email, $lang, $opkald);
     if ($id && !$spam) era_crm_queue('F-' . $id, 'ny');
-    if (!$id && !$mailed) era_request_answer(false, $en ? 'Your enquiry could not be sent right now. Please call +45 40 82 82 60 or write to info@erastudio.dk.' : 'Din forespørgsel kunne ikke sendes lige nu. Ring på +45 40 82 82 60, eller skriv til info@erastudio.dk.');
+    if (!$id && !$mailed) era_request_answer(false, $en ? era_sprog_tr('Your enquiry could not be sent right now. Please call +45 40 82 82 60 or write to info@erastudio.dk.', $lang) : 'Din forespørgsel kunne ikke sendes lige nu. Ring på +45 40 82 82 60, eller skriv til info@erastudio.dk.');
 
     set_transient($rk, $sent + 1, HOUR_IN_SECONDS);
-    era_request_answer(true, $skipped ? ($en ? 'We have received your enquiry, but not all files came through. Please send them to info@erastudio.dk.' : 'Vi har modtaget din forespørgsel, men ikke alle filer kom med. Send dem gerne til info@erastudio.dk.') : '', ['lead' => !$spam]);
+    era_request_answer(true, $skipped ? ($en ? era_sprog_tr('We have received your enquiry, but not all files came through. Please send them to info@erastudio.dk.', $lang) : 'Vi har modtaget din forespørgsel, men ikke alle filer kom med. Send dem gerne til info@erastudio.dk.') : '', ['lead' => !$spam]);
 }
 
 /** Images, PDF, DWG. Max 5 files, 10 MB each. Random file names, because drawings can show a customer's home. */
@@ -292,12 +293,12 @@ function era_flow_token($id) { return substr(hash_hmac('sha256', 'era-sag-' . $i
 function era_flow_url($id) { return add_query_arg(['era_sag' => $id, 'n' => era_flow_token($id)], home_url('/')); }
 
 /** Opens the case and sends the receipt. The customer's text is not repeated, so the form cannot be used to mail others. */
-function era_flow_start($id, $navn, $email, $en, $opkald) {
-    foreach (['state' => 'ny', 'navn' => $navn, 'kunde' => $email, 'lang' => $en ? 'en' : 'da'] as $k => $v) update_post_meta($id, '_era_' . $k, wp_slash($v));
+function era_flow_start($id, $navn, $email, $lang, $opkald) {
+    foreach (['state' => 'ny', 'navn' => $navn, 'kunde' => $email, 'lang' => $lang] as $k => $v) update_post_meta($id, '_era_' . $k, wp_slash($v));
     $hej = preg_match('~https?:|www\.|[/@<>]|\.\w{2,}~i', $navn) || mb_strlen($navn) > 60 ? '' : ' ' . $navn;
-    if ($en) {
-        $sub = 'We have received your enquiry';
-        $txt = "Hello$hej,\n\nThank you for your enquiry. We have received it and will reply to you personally within 24 hours.\n\nIf you have photos or measurements, simply reply to this e-mail. If it is urgent, call us on +45 40 82 82 60.\n\nKind regards,\nERA STUDIO\n+45 40 82 82 60\ninfo@erastudio.dk";
+    if ($lang !== 'da') {
+        $sub = era_sprog_tr('We have received your enquiry', $lang);
+        $txt = str_replace('{navn}', $hej, era_sprog_tr("Hello{navn},\n\nThank you for your enquiry. We have received it and will reply to you personally within 24 hours.\n\nIf you have photos or measurements, simply reply to this e-mail. If it is urgent, call us on +45 40 82 82 60.\n\nKind regards,\nERA STUDIO", $lang)) . "\n+45 40 82 82 60\ninfo@erastudio.dk";
     } else {
         $sub = 'Vi har modtaget din forespørgsel';
         $txt = "Hej$hej\n\nTak for din forespørgsel. Vi har modtaget den og " . ($opkald ? 'ringer til dig' : 'svarer dig personligt') . " inden for 24 timer.\n\nHar du billeder eller mål, så svar bare på denne mail. Haster det, så ring til os på +45 40 82 82 60.\n\nVenlig hilsen\nERA STUDIO\n+45 40 82 82 60\ninfo@erastudio.dk";
@@ -352,7 +353,7 @@ function era_flow_todo() {
         $d = ($now - (int) get_post_meta($p->ID, '_era_svar', true)) / DAY_IN_SECONDS;
         if ($d < ERA_FLOW_FOLLOW || $d > ERA_FLOW_FOLLOW + 7) continue; // reminded for a week, then left alone
         $n = get_post_meta($p->ID, '_era_navn', true);
-        $en = get_post_meta($p->ID, '_era_lang', true) === 'en';
+        $en = !in_array(get_post_meta($p->ID, '_era_lang', true), ['', 'da'], true);
         $mail = $en ? era_flow_mailto(get_post_meta($p->ID, '_era_kunde', true), 'Your enquiry at ERA STUDIO', "Hello $n,\n\nI would like to follow up on your enquiry. Do you have any questions about the table, the size or the delivery?\n\nYou are welcome to reply here or call me on +45 40 82 82 60.\n\nKind regards,\nMaria\nERA STUDIO")
             : era_flow_mailto(get_post_meta($p->ID, '_era_kunde', true), 'Din forespørgsel hos ERA STUDIO', "Hej $n\n\nJeg vil lige følge op på din forespørgsel. Har du spørgsmål til bordet, målene eller leveringen?\n\nDu er velkommen til at svare her eller ringe til mig på +45 40 82 82 60.\n\nVenlig hilsen\nMaria\nERA STUDIO");
         $rows[] = [$n, 'Du svarede for ' . floor($d) . ' dage siden', [['Skriv til kunden', $mail], ['Markér som færdig', era_flow_url($p->ID)]]];

@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
  * Nobody is sent on by a guess, only by their own choice, and search engines always see the page they asked for. */
 
 /** Language => its front page. A language is added here when its pages are live; until then its countries get English. */
-function era_langs() { return ['da' => ['/', 'Dansk'], 'en' => ['/en/', 'English']]; }
+function era_langs() { return ['da' => ['/', 'Dansk'], 'en' => ['/en/', 'English']] + array_map(fn($s) => [era_sprog_paths()['/en/'][$s[0]], $s[2]], era_sprogs()); }
 
 /** Country code => [name in the country's own language, name in the forms, language]. */
 function era_lands() {
@@ -24,10 +24,10 @@ function era_lands() {
 add_action('wp_body_open', function () {
     if (function_exists('is_checkout') && (is_checkout() || is_cart())) return; // never between a customer and the payment
     $langs = era_langs();
-    $cur = era_is_en() ? 'en' : 'da';
+    $cur = era_sprog_cur();
     $map = [];
     foreach (era_lands() as $k => $l) $map[$k] = [$l[0], $l[1], isset($langs[$l[2]]) ? $l[2] : 'en'];
-    $t = $cur === 'da' ? ['Vælg land og sprog', 'Land', 'Sprog', 'Fortsæt', 'Luk'] : ['Choose country and language', 'Country', 'Language', 'Continue', 'Close']; ?>
+    $t = $cur === 'da' ? ['Vælg land og sprog', 'Land', 'Sprog', 'Fortsæt', 'Luk'] : array_map('era_sprog_tr', ['Choose country and language', 'Country', 'Language', 'Continue', 'Close']); ?>
 <dialog class="era-land" id="era-land" aria-labelledby="era-land-h"><form>
   <div class="t"><h2 id="era-land-h" tabindex="-1" autofocus><?php echo esc_html($t[0]); ?></h2><button type="button" class="x" aria-label="<?php echo esc_attr($t[4]); ?>"></button></div>
   <select name="land" required aria-label="<?php echo esc_attr($t[1]); ?>"><option value=""><?php echo esc_html($t[1]); ?></option><?php foreach ($map as $k => $l) echo '<option value="' . $k . '">' . esc_html($l[0]) . '</option>'; ?></select>

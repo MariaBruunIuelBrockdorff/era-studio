@@ -254,13 +254,7 @@ add_shortcode('era_europa', function ($a) {
 /** The English page is marked as English, for browsers and Google. */
 add_filter('language_attributes', fn($o) => era_is_en() ? 'lang="en"' : $o, 99);
 add_action('wp_head', function () {
-    if (is_page(['delivery-in-europe', 'levering-afhentning'])) [$da, $en] = [home_url('/levering-afhentning/'), home_url('/delivery-in-europe/')];
-    elseif (is_front_page() || era_en_page() === 'en') [$da, $en] = [home_url('/'), era_en_p('en')];
-    elseif (is_page('kontakt') || era_en_page() === 'en/contact') [$da, $en] = [home_url('/kontakt/'), era_en_p('en/contact')];
-    elseif (is_page('specialfremstillede-moebler') || era_en_cm()) [$da, $en] = [home_url('/specialfremstillede-moebler/'), era_en_cm_url()];
-    elseif ($id = era_en_id() ?: (is_product() ? get_queried_object_id() : 0)) [$da, $en] = [get_permalink($id), era_en_url($id)];
-    if (empty($en)) return;
-    echo '<link rel="alternate" hreflang="da" href="' . esc_url($da) . '"><link rel="alternate" hreflang="en" href="' . esc_url($en) . '">' . "\n";
+    foreach (era_alts() as $l => $u) echo '<link rel="alternate" hreflang="' . $l . '" href="' . esc_url($u) . '">';
 });
 /** Cart and checkout: customers in the 16 countries are told how to get a price instead of a dead end. */
 function era_eu_no_shipping($html) {
@@ -659,9 +653,10 @@ function era_en_chrome($h) {
     $links = ['dining' => '', 'coffee' => ''];
     foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
     $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
-        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
+        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a>' . era_sprog_links() . '</div>';
     $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
-    $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . esc_url($front) . '" aria-current="page" lang="en">English</a><span>|</span><button type="button" class="era-land-open">Choose country</button></div>');
+    $l = era_sprog(); // Norwegian, Swedish and German pages are made from this one (inc/sprog.php)
+    $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . esc_url($l ? era_alts()['en'] : $front) . '" hreflang="en" lang="en"' . ($l ? '' : ' aria-current="page"') . '>English</a>' . ($l ? '<span>|</span><a href="' . esc_url(era_alts()[$l] ?? '/' . $l . '/') . '" hreflang="' . $l . '" lang="' . $l . '" aria-current="page">' . era_sprogs()[$l][2] . '</a>' : '') . '<span>|</span><button type="button" class="era-land-open">Choose country</button></div>');
     $sub('~<a class="logo" href="/"~', '<a class="logo" href="' . esc_url($front) . '"');
     $sub('~<a class="biglogo" href="/"~', '<a class="biglogo" href="' . esc_url($front) . '"');
     $sub('~<nav class="nav".*?</nav>~s', '<nav class="nav" aria-label="Main menu">' . $nav . '</nav>');
