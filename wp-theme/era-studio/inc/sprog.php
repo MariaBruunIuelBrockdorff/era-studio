@@ -2,49 +2,55 @@
 if (!defined('ABSPATH')) exit;
 
 /* ===== ERA sprog (Maria 2026-12-25: "rater højt i de andre lande med deres søgeord på ders sprog") =====
- * Norwegian, Swedish and German versions of the English pages, each with its own address and the words people search for there.
+ * Norwegian, Swedish, German, Dutch, French, Spanish and Italian versions of the English pages, each with its own address and the words people search for there.
  * /sv/bord/runt-matbord-travertin/ is served by the English page behind it: the request is mapped to that page, and the finished
  * page is translated with era_sprog_txt(). Photos, sizes and prices therefore always come from the shop, and there are no copies to keep up to date. */
 
-/** Language => [index in era_sprog_txt(), locale, own name, name in the statistics]. */
-function era_sprogs() { return ['no' => [0, 'nb_NO', 'Norsk', 'norsk'], 'sv' => [1, 'sv_SE', 'Svenska', 'svensk'], 'de' => [2, 'de_DE', 'Deutsch', 'tysk']]; }
+/** Language => [index in era_sprog_txt(), locale, own name, name in the statistics, "From" in prices, thousands separator]. */
+function era_sprogs() {
+    return [
+        'no' => [0, 'nb_NO', 'Norsk', 'norsk', 'Fra', "\u{A0}"], 'sv' => [1, 'sv_SE', 'Svenska', 'svensk', 'Från', "\u{A0}"], 'de' => [2, 'de_DE', 'Deutsch', 'tysk', 'Ab', '.'],
+        'nl' => [3, 'nl_NL', 'Nederlands', 'hollandsk', 'Vanaf', '.'], 'fr' => [4, 'fr_FR', 'Français', 'fransk', 'À partir de', "\u{A0}"],
+        'es' => [5, 'es_ES', 'Español', 'spansk', 'Desde', '.'], 'it' => [6, 'it_IT', 'Italiano', 'italiensk', 'Da', '.'],
+    ];
+}
 
 /** English path => path per language. The last part of a table's address holds the words people search for. */
 function era_sprog_paths() {
     static $out = null;
     if ($out) return $out;
     $out = [
-        '/en/' => ['/no/', '/sv/', '/de/'],
-        '/en/materials/' => ['/no/materialer/', '/sv/material/', '/de/materialien/'],
-        '/en/contact/' => ['/no/kontakt/', '/sv/kontakt/', '/de/kontakt/'],
-        '/delivery-in-europe/' => ['/no/bord/', '/sv/bord/', '/de/tische/'],
-        '/delivery-in-europe/custom-made-stone-furniture/' => ['/no/bord-etter-mal/', '/sv/mattbestallda-bord/', '/de/tische-nach-mass/'],
+        '/en/' => ['/no/', '/sv/', '/de/', '/nl/', '/fr/', '/es/', '/it/'],
+        '/en/materials/' => ['/no/materialer/', '/sv/material/', '/de/materialien/', '/nl/materialen/', '/fr/materiaux/', '/es/materiales/', '/it/materiali/'],
+        '/en/contact/' => ['/no/kontakt/', '/sv/kontakt/', '/de/kontakt/', '/nl/contact/', '/fr/contact/', '/es/contacto/', '/it/contatti/'],
+        '/delivery-in-europe/' => ['/no/bord/', '/sv/bord/', '/de/tische/', '/nl/tafels/', '/fr/tables/', '/es/mesas/', '/it/tavoli/'],
+        '/delivery-in-europe/custom-made-stone-furniture/' => ['/no/bord-etter-mal/', '/sv/mattbestallda-bord/', '/de/tische-nach-mass/', '/nl/tafels-op-maat/', '/fr/tables-sur-mesure/', '/es/mesas-a-medida/', '/it/tavoli-su-misura/'],
     ];
     foreach ([
-        'round-travertine-dining-table' => ['rundt-spisebord-travertin', 'runt-matbord-travertin', 'esstisch-travertin-rund'],
-        'round-carrara-marble-dining-table' => ['rundt-spisebord-marmor', 'runt-matbord-marmor', 'marmortisch-rund'],
-        'rectangular-travertine-dining-table' => ['rektangulaert-spisebord-travertin', 'rektangulart-matbord-travertin', 'esstisch-travertin-rechteckig'],
-        'long-travertine-dining-table' => ['langt-spisebord-travertin', 'langt-matbord-travertin', 'esstisch-travertin-lang'],
-        'oval-travertine-dining-table' => ['ovalt-spisebord-travertin', 'ovalt-matbord-travertin', 'esstisch-travertin-oval'],
-        'oval-travertine-dining-table-200-cm' => ['ovalt-spisebord-travertin-200-cm', 'ovalt-matbord-travertin-200-cm', 'esstisch-travertin-oval-200-cm'],
-        'square-travertine-dining-table' => ['kvadratisk-spisebord-travertin', 'kvadratiskt-matbord-travertin', 'esstisch-travertin-quadratisch'],
-        'square-travertine-coffee-table' => ['firkantet-sofabord-travertin', 'fyrkantigt-soffbord-travertin', 'couchtisch-travertin-quadratisch'],
-        'round-travertine-coffee-table' => ['rundt-sofabord-travertin', 'runt-soffbord-travertin', 'couchtisch-travertin-rund'],
-        'set-of-three-travertine-coffee-tables' => ['tre-sofabord-travertin', 'tre-soffbord-travertin', 'couchtisch-travertin-set'],
-        'square-calacatta-viola-coffee-table' => ['firkantet-sofabord-marmor', 'fyrkantigt-soffbord-marmor', 'couchtisch-marmor-quadratisch'],
-        'round-calacatta-viola-side-table' => ['rundt-sidebord-marmor', 'runt-sidobord-marmor', 'beistelltisch-marmor-rund'],
-    ] as $en => $s) $out["/delivery-in-europe/$en/"] = ["/no/bord/$s[0]/", "/sv/bord/$s[1]/", "/de/tische/$s[2]/"];
+        'round-travertine-dining-table' => ['rundt-spisebord-travertin', 'runt-matbord-travertin', 'esstisch-travertin-rund', 'eettafel-travertin-rond', 'table-a-manger-travertin-ronde', 'mesa-comedor-travertino-redonda', 'tavolo-travertino-rotondo'],
+        'round-carrara-marble-dining-table' => ['rundt-spisebord-marmor', 'runt-matbord-marmor', 'marmortisch-rund', 'eettafel-marmer-rond', 'table-a-manger-marbre-ronde', 'mesa-comedor-marmol-redonda', 'tavolo-marmo-rotondo'],
+        'rectangular-travertine-dining-table' => ['rektangulaert-spisebord-travertin', 'rektangulart-matbord-travertin', 'esstisch-travertin-rechteckig', 'eettafel-travertin-rechthoekig', 'table-a-manger-travertin-rectangulaire', 'mesa-comedor-travertino-rectangular', 'tavolo-travertino-rettangolare'],
+        'long-travertine-dining-table' => ['langt-spisebord-travertin', 'langt-matbord-travertin', 'esstisch-travertin-lang', 'eettafel-travertin-lang', 'grande-table-a-manger-travertin', 'mesa-comedor-travertino-larga', 'tavolo-travertino-lungo'],
+        'oval-travertine-dining-table' => ['ovalt-spisebord-travertin', 'ovalt-matbord-travertin', 'esstisch-travertin-oval', 'eettafel-travertin-ovaal', 'table-a-manger-travertin-ovale', 'mesa-comedor-travertino-ovalada', 'tavolo-travertino-ovale'],
+        'oval-travertine-dining-table-200-cm' => ['ovalt-spisebord-travertin-200-cm', 'ovalt-matbord-travertin-200-cm', 'esstisch-travertin-oval-200-cm', 'eettafel-travertin-ovaal-200-cm', 'table-a-manger-travertin-ovale-200-cm', 'mesa-comedor-travertino-ovalada-200-cm', 'tavolo-travertino-ovale-200-cm'],
+        'square-travertine-dining-table' => ['kvadratisk-spisebord-travertin', 'kvadratiskt-matbord-travertin', 'esstisch-travertin-quadratisch', 'eettafel-travertin-vierkant', 'table-a-manger-travertin-carree', 'mesa-comedor-travertino-cuadrada', 'tavolo-travertino-quadrato'],
+        'square-travertine-coffee-table' => ['firkantet-sofabord-travertin', 'fyrkantigt-soffbord-travertin', 'couchtisch-travertin-quadratisch', 'salontafel-travertin-vierkant', 'table-basse-travertin-carree', 'mesa-centro-travertino-cuadrada', 'tavolino-travertino-quadrato'],
+        'round-travertine-coffee-table' => ['rundt-sofabord-travertin', 'runt-soffbord-travertin', 'couchtisch-travertin-rund', 'salontafel-travertin-rond', 'table-basse-travertin-ronde', 'mesa-centro-travertino-redonda', 'tavolino-travertino-rotondo'],
+        'set-of-three-travertine-coffee-tables' => ['tre-sofabord-travertin', 'tre-soffbord-travertin', 'couchtisch-travertin-set', 'salontafel-travertin-set', 'tables-basses-travertin-ensemble', 'mesas-centro-travertino-conjunto', 'tavolini-travertino-set'],
+        'square-calacatta-viola-coffee-table' => ['firkantet-sofabord-marmor', 'fyrkantigt-soffbord-marmor', 'couchtisch-marmor-quadratisch', 'salontafel-marmer-vierkant', 'table-basse-marbre-carree', 'mesa-centro-marmol-cuadrada', 'tavolino-marmo-quadrato'],
+        'round-calacatta-viola-side-table' => ['rundt-sidebord-marmor', 'runt-sidobord-marmor', 'beistelltisch-marmor-rund', 'bijzettafel-marmer-rond', 'table-d-appoint-marbre-ronde', 'mesa-auxiliar-marmol-redonda', 'tavolino-marmo-rotondo'],
+    ] as $en => $s) $out["/delivery-in-europe/$en/"] = ["/no/bord/$s[0]/", "/sv/bord/$s[1]/", "/de/tische/$s[2]/", "/nl/tafels/$s[3]/", "/fr/tables/$s[4]/", "/es/mesas/$s[5]/", "/it/tavoli/$s[6]/"];
     return $out;
 }
 
-/** The language of the page being shown: no, sv or de, or '' on the Danish and English pages. */
+/** The language of the page being shown, for example 'sv', or '' on the Danish and English pages. */
 function era_sprog() { return $GLOBALS['era_sprog'] ?? ''; }
 function era_sprog_cur() { return era_sprog() ?: (era_is_en() ? 'en' : 'da'); }
 
 /** Runs before WordPress reads the address. The page cache has already stored the real one, so every language is cached by itself. */
 (function () {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
-    if (!preg_match('~^/(no|sv|de)(?:/[^?]*)?(?=\?|$)~', $uri, $m) || is_admin()) return;
+    if (!preg_match('~^/(' . implode('|', array_keys(era_sprogs())) . ')(?:/[^?]*)?(?=\?|$)~', $uri, $m) || is_admin()) return;
     $i = era_sprogs()[$m[1]][0];
     $q = substr($uri, strlen($m[0]));
     foreach (era_sprog_paths() as $en => $p) {
@@ -89,10 +95,8 @@ function era_sprog_tr($s, $lang = null) {
     $i = era_sprogs()[$lang][0];
     $t = era_sprog_txt();
     if (isset($t[$s])) return $t[$s][$i];
-    $price = function ($m) use ($lang) {
-        $n = str_replace(',', $lang === 'de' ? '.' : "\u{A0}", $m[2]) . "\u{A0}DKK";
-        return ($m[1] ? ['no' => ['Fra ', 'fra '], 'sv' => ['Från ', 'från '], 'de' => ['Ab ', 'ab ']][$lang][$m[1] === 'from '] : '') . $n;
-    };
+    [, , , , $from, $sep] = era_sprogs()[$lang];
+    $price = fn($m) => ($m[1] ? ($m[1] === 'From ' ? $from : mb_strtolower($from)) . ' ' : '') . str_replace(',', $sep, $m[2]) . "\u{A0}DKK";
     if (preg_match('/^(From |from )?DKK ([\d,]+)$/', $s, $m)) return $price($m);
     if (preg_match('/^(.+), ((?:from )?DKK [\d,]+) incl\. Danish VAT\. (.+)$/', $s, $m)) return era_sprog_tr($m[1], $lang) . ', ' . era_sprog_tr($m[2], $lang) . ' ' . $t['incl. Danish VAT'][$i] . (substr($t['incl. Danish VAT'][$i], -1) === '.' ? ' ' : '. ') . era_sprog_tr($m[3], $lang);
     if (preg_match('/^(.+), photo (\d+)$/', $s, $m)) return era_sprog_tr($m[1], $lang) . ', ' . $t['photo'][$i] . ' ' . $m[2];

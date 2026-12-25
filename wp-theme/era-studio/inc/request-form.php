@@ -50,7 +50,7 @@ function era_handle_request() {
     $telefon = $f('telefon');
     $opkald = !empty($_POST['opkald']);
     $besked = is_string($_POST['besked'] ?? null) ? sanitize_textarea_field(wp_unslash($_POST['besked'])) : '';
-    $lang = in_array($f('sprog'), ['en', 'no', 'sv', 'de'], true) ? $f('sprog') : 'da';
+    $lang = $f('sprog') === 'en' || isset(era_sprogs()[$f('sprog')]) ? $f('sprog') : 'da';
     $en = $lang !== 'da';
     if ($navn === '') era_request_answer(false, $en ? era_sprog_tr('Please enter your name.', $lang) : 'Skriv venligst dit navn.', ['felt' => 'navn']);
     if (!is_email($email)) era_request_answer(false, $en ? era_sprog_tr('Please check your e-mail address.', $lang) : 'Tjek venligst din e-mailadresse.', ['felt' => 'email']);

@@ -655,7 +655,7 @@ function era_en_chrome($h) {
     $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
         . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a>' . era_sprog_links() . '</div>';
     $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
-    $l = era_sprog(); // Norwegian, Swedish and German pages are made from this one (inc/sprog.php)
+    $l = era_sprog(); // the other languages are made from this one (inc/sprog.php)
     $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . esc_url($l ? era_alts()['en'] : $front) . '" hreflang="en" lang="en"' . ($l ? '' : ' aria-current="page"') . '>English</a>' . ($l ? '<span>|</span><a href="' . esc_url(era_alts()[$l] ?? '/' . $l . '/') . '" hreflang="' . $l . '" lang="' . $l . '" aria-current="page">' . era_sprogs()[$l][2] . '</a>' : '') . '<span>|</span><button type="button" class="era-land-open">Choose country</button></div>');
     $sub('~<a class="logo" href="/"~', '<a class="logo" href="' . esc_url($front) . '"');
     $sub('~<a class="biglogo" href="/"~', '<a class="biglogo" href="' . esc_url($front) . '"');
