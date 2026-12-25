@@ -313,7 +313,7 @@ function era_en_id() {
     }
     return $id;
 }
-function era_is_en() { return is_page('delivery-in-europe') || era_en_id() || era_en_cm() || era_en_page(); }
+function era_is_en() { return is_page('delivery-in-europe') || era_en_id() || era_en_cm() || era_en_cat() || era_en_page(); }
 /** Link to the English page of a product, or '' when there is none. */
 function era_en_url($id) {
     $t = era_en_tables()[$id] ?? null;
@@ -352,6 +352,7 @@ function era_en_sizes($p) {
 /** Title and description for Google. */
 function era_en_meta() {
     if (era_en_cm()) return ['custom-made-stone-furniture' => ['Custom made furniture in marble and travertine | ERA STUDIO', 'Tables, worktops, washbasins and fittings in natural stone, made to your measurements for hotels, restaurants, architects and private homes. Delivered in Europe.']];
+    if ($k = era_en_cat()) return [$k => array_slice(era_en_cats()[$k], 1, 2)];
     if ($k = era_en_page()) return [basename($k) => era_en_pages()[$k]];
     $id = era_en_id();
     $p = $id ? wc_get_product($id) : null;
@@ -403,7 +404,7 @@ add_action('template_redirect', function () {
   <section class="era-en-form" id="forespoergsel"><h2>Get a total price</h2><p class="lead">Tell us where you live and what you would like. We reply within 24 hours.</p><?php era_eu_form(true, $id); ?></section>
   <section class="era-en-more"><h2>More tables</h2><div class="era-eu-grid"><?php
     $more = array_diff(array_keys(array_filter(era_en_tables(), fn($t) => $t[2] === $group)), [$id]);
-    foreach (array_slice($more, 0, 4) as $m) era_en_card($m); ?></div><p><a href="/delivery-in-europe/#tables">See all tables</a></p></section>
+    foreach (array_slice($more, 0, 4) as $m) era_en_card($m); ?></div><p class="era-cat-more"><?php echo era_en_cat_link(era_en_cat_of($id)); ?> <a href="/delivery-in-europe/#tables">See all tables</a></p></section>
 </div></div></section>
 <div class="era-bar" hidden><a class="btn" href="#forespoergsel">Get a total price</a></div>
 <script>
@@ -419,6 +420,109 @@ add_action('template_redirect', function () {
 </script>
 <?php get_footer(); exit;
 }, 20);
+/* ===== ERA oversigter (2026-12-25) =====
+ * Child pages of /delivery-in-europe/ for the broad searches ("Esstisch Travertin", "salontafel travertin", "marmorbord").
+ * The page only has to exist; the text is here (from the Danish journal and the tables), sizes and prices come from the shop. */
+/** Slug => [name, title, description, lead, products, heading, [[term, text], ...]]. */
+function era_en_cats() {
+    return [
+        'travertine-dining-tables' => ['Travertine dining tables', 'Travertine dining tables: sizes and prices | ERA STUDIO', 'Round, oval, square and rectangular dining tables in real travertine. See sizes and prices, or have your table made to measure.',
+            'Round, oval, square and rectangular dining tables in real travertine, in our sizes or made to your measurements.', [647, 815, 2173, 879, 856, 984], 'Which shape should you choose?', [
+                ['Round', 'A round table gathers everyone around the middle. It suits a square room, or a kitchen where you need to walk around the table.'],
+                ['Oval', 'An oval table seats more people than a round one and still has soft edges. It is a good choice for a long room.'],
+                ['Rectangular', 'A rectangular table is the classic choice for large dinners. Ours go from 180 to 250 cm.'],
+                ['Square', 'A square table from 110 to 150 cm is a strong, architectural choice that brings calm to the room.'],
+            ]],
+        'travertine-coffee-tables' => ['Travertine coffee tables', 'Travertine coffee tables: sizes and prices | ERA STUDIO', 'Square and round coffee tables in real travertine, and a set of three. See sizes and prices, or have your table made to measure.',
+            'Square and round coffee tables in real travertine, and a set of three in different heights.', [866, 971, 871], 'Which coffee table should you choose?', [
+                ['Square', 'Fichi is low and square and comes in 100, 110 or 120 cm.'],
+                ['Round', 'Melanza has a round top on a column base and comes in Ø90 or Ø110 cm.'],
+                ['Set of three', 'The three Mela tables are 20, 30 and 40 cm high. Group them or spread them around the room.'],
+            ]],
+        'marble-tables' => ['Marble tables', 'Marble tables in Carrara and Calacatta Viola | ERA STUDIO', 'Dining, coffee and side tables in real Carrara and Calacatta Viola marble. See sizes and prices, or have your table made to measure.',
+            'Dining, coffee and side tables in real Carrara and Calacatta Viola marble, in our sizes or made to your measurements.', [2158, 243, 335], 'Which marble should you choose?', [
+                ['Carrara', 'White or light grey marble from Tuscany with soft grey veins. Classic and timeless.'],
+                ['Calacatta', 'White marble with clear grey veins and unique patterns.'],
+                ['Calacatta Viola', 'White marble with deep violet veins.'],
+            ]],
+    ];
+}
+/** The slug of the category page being shown, or ''. */
+function era_en_cat() {
+    if (!did_action('wp')) return '';
+    $o = get_queried_object();
+    if (!$o instanceof WP_Post || $o->post_type !== 'page' || !isset(era_en_cats()[$o->post_name])) return '';
+    return get_page_uri($o) === 'delivery-in-europe/' . $o->post_name ? $o->post_name : '';
+}
+/** The category page a table belongs to. */
+function era_en_cat_of($id) {
+    foreach (era_en_cats() as $slug => $c) if (in_array($id, $c[4], true)) return $slug;
+    return '';
+}
+/** Link to a category page, or '' until the page is published. */
+function era_en_cat_link($slug) {
+    $u = $slug ? era_en_p('delivery-in-europe/' . $slug) : '';
+    return $u ? '<a href="' . esc_url($u) . '">' . esc_html(era_en_cats()[$slug][0]) . '</a>' : '';
+}
+/** Sizes and prices of the tables side by side. */
+function era_en_cat_table($ids) {
+    $rows = '';
+    foreach ($ids as $id) {
+        $p = wc_get_product($id);
+        if (!$p || $p->get_status() !== 'publish') continue;
+        $sizes = array_unique(array_map(fn($s) => str_replace(' ', "\u{A0}", preg_replace('/(?:, height \d+)? cm$/', '', $s[0])), era_en_sizes($p)));
+        $rows .= '<tr><th scope="row"><a href="' . esc_url(era_en_url($id) ?: $p->get_permalink()) . '">' . esc_html(era_en_tables()[$id][1]) . '</a></th><td>' . esc_html(era_en_tables()[$id][3]) . '</td><td>' . ($sizes ? esc_html(implode(', ', $sizes)) . ' cm' : '') . '</td><td>' . esc_html(era_en_price($p)) . '</td></tr>';
+    }
+    return $rows ? '<section class="era-vis"><h2>Sizes and prices</h2><p>Prices include 25% Danish VAT. Delivery to your country is not included.</p><table><thead><tr><th scope="col">Table</th><th scope="col">Stone</th><th scope="col">Size</th><th scope="col">Price</th></tr></thead><tbody>' . $rows . '</tbody></table></section>' : '';
+}
+function era_en_cat_body($slug) {
+    [$name, , , $lead, $ids, $head, $terms] = era_en_cats()[$slug]; ?>
+<section class="band pagehead"><div class="wrap"><h1><?php echo esc_html($name); ?></h1></div></section>
+<section class="band" style="padding-top:0"><div class="wrap prose era-cat">
+  <p class="lead"><?php echo esc_html($lead); ?></p>
+  <p class="era-eu-cta"><a class="btn" href="#forespoergsel">Get a total price</a> <span>or call <a href="tel:+4540828260">+45 40 82 82 60</a></span></p>
+  <div class="era-eu-grid" id="tables"><?php foreach ($ids as $id) era_en_card($id); ?></div>
+  <?php echo era_en_cat_table($ids); ?>
+  <section class="era-cat-q"><h2><?php echo esc_html($head); ?></h2><dl><?php foreach ($terms as $t) echo '<div><dt>' . esc_html($t[0]) . '</dt><dd>' . esc_html($t[1]) . '</dd></div>'; ?></dl></section>
+  <?php if ($slug === 'travertine-dining-tables') : ?>
+  <section class="era-cat-q"><h2>How big should the table be?</h2><p>Allow about 60 cm of table edge per person, and at least 80-90 cm of free floor around the table, so the chairs can be pulled out.</p>
+    <dl><div><dt>Ø120 cm</dt><dd>4-5 people</dd></div><div><dt>Ø150 cm</dt><dd>6 people</dd></div><div><dt>200 cm long</dt><dd>6-8 people</dd></div><div><dt>250 cm long</dt><dd>8-10 people</dd></div></dl></section>
+  <?php endif; ?>
+  <section class="era-cat-q"><h2>For everyday use</h2><p>All our tables have a matte topcoat that protects the stone. Wipe the table with a damp cloth, and do not use acidic cleaning products.</p>
+    <?php if ($u = era_en_p('en/materials')) echo '<p><a href="' . esc_url($u) . '">Read more about our stones</a></p>'; ?></section>
+  <p class="era-cat-more"><?php echo implode(' ', array_filter(array_map('era_en_cat_link', array_diff(array_keys(era_en_cats()), [$slug])))); ?> <a href="/delivery-in-europe/#tables">See all tables</a></p>
+  <section id="forespoergsel"><h2>Get a total price</h2><p class="lead">Tell us where you live and what you would like. We reply within 24 hours.</p><?php era_eu_form(true, 0, 'oversigt'); ?></section>
+</div></section>
+<?php }
+add_action('template_redirect', function () {
+    if (!$slug = era_en_cat()) return;
+    get_header();
+    echo '<main id="main">';
+    era_en_cat_body($slug);
+    echo '</main>';
+    get_footer();
+    exit;
+}, 20);
+/** Structured data: the table with its lowest price, and the way back to the overview. One page is one table, so Google can show the price. */
+add_filter('rank_math/json_ld', function ($data) {
+    $id = era_en_id();
+    $slug = $id ? era_en_cat_of($id) : era_en_cat();
+    if (!$slug) return $data;
+    $url = home_url('/delivery-in-europe/' . ($id ? era_en_tables()[$id][0] : $slug) . '/');
+    $trail = [['ERA STUDIO', era_en_p('en') ?: home_url('/delivery-in-europe/')]];
+    if (era_en_cat_link($slug)) $trail[] = [era_en_cats()[$slug][0], home_url("/delivery-in-europe/$slug/")];
+    if ($id) $trail[] = [era_en_tables()[$id][1], $url];
+    $data['era_trail'] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $t[0], 'item' => $t[1]], $trail, array_keys($trail))];
+    $p = $id ? wc_get_product($id) : null;
+    $price = $p ? (float) ($p->is_type('variable') ? $p->get_variation_price('min', true) : wc_get_price_to_display($p)) : 0;
+    if ($price <= 0) return $data;
+    $img = array_values(array_filter(array_map(fn($i) => wp_get_attachment_image_url($i, 'full'), array_slice(array_merge([$p->get_image_id()], $p->get_gallery_image_ids()), 0, 4))));
+    $data['era_table'] = ['@type' => 'Product', '@id' => $url . '#table', 'name' => era_en_tables()[$id][1], 'description' => era_en_tables()[$id][6][0], 'image' => $img, 'sku' => $p->get_sku() ?: (string) $id,
+        'brand' => ['@type' => 'Brand', 'name' => 'ERA STUDIO'], 'material' => era_en_tables()[$id][3],
+        'offers' => ['@type' => 'Offer', 'url' => $url, 'price' => number_format($price, 2, '.', ''), 'priceCurrency' => get_woocommerce_currency(), 'seller' => ['@id' => home_url('/#organization')]]];
+    return $data;
+}, 120);
+
 /* ===== ERA engelsk custom made (Maria 2026-12-25: "jeg ser ikke den engelske version") =====
  * Child page of /delivery-in-europe/ with this slug. The page only has to exist; the text is here, the photos come from the Danish page. */
 function era_en_cm() {
@@ -645,12 +749,13 @@ function era_en_chrome($h) {
     $id = era_en_id();
     $home = '/delivery-in-europe/';
     $front = era_en_p('en') ?: $home;
-    $da = $id ? get_permalink($id) : (era_en_cm() ? '/specialfremstillede-moebler/' : (['en' => '/', 'en/materials' => '/#materialer', 'en/contact' => '/kontakt/'][era_en_page()] ?? '/levering-afhentning/'));
+    $da = $id ? get_permalink($id) : (era_en_cm() ? '/specialfremstillede-moebler/' : (['travertine-dining-tables' => '/product-category/spisebord/', 'travertine-coffee-tables' => '/product-category/stuebord/', 'marble-tables' => '/shop/'][era_en_cat()] ?? ['en' => '/', 'en/materials' => '/#materialer', 'en/contact' => '/kontakt/'][era_en_page()] ?? '/levering-afhentning/'));
     $mat = ($u = era_en_p('en/materials')) ? '<a href="' . esc_url($u) . '">Materials</a>' : '';
     $contact = '<a href="' . (esc_url(era_en_p('en/contact')) ?: 'mailto:info@erastudio.dk') . '">Contact</a>';
     $cm = era_en_cm_url() ? '<a href="' . esc_url(era_en_cm_url()) . '">Custom made</a>' : '';
     $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a>' . $cm . $mat . '<a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a>' . $contact;
     $links = ['dining' => '', 'coffee' => ''];
+    foreach (['travertine-dining-tables' => 'dining', 'travertine-coffee-tables' => 'coffee', 'marble-tables' => 'coffee'] as $k => $g) $links[$g] .= era_en_cat_link($k);
     foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
     $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
         . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a>' . era_sprog_links() . '</div>';

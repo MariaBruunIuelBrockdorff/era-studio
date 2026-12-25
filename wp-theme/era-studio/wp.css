@@ -843,15 +843,6 @@ html.era-ck-open{overflow:visible}
 .single-product .era-en .era-lead{margin:18px 0 10px;text-align:left}.era-en .era-quote{margin-top:22px}
 .era-en .era-faq{align-self:start}.era-en .stones{margin-top:0;border-top:0}
 
-/* ERA synlighed */
-.era-vis{clear:both;border-top:1px solid var(--rule);margin-top:64px;padding-top:40px}
-.era-vis h2{font-size:clamp(26px,3vw,38px);margin:0 0 12px}
-.era-vis p{max-width:60ch;margin:0 0 24px}
-.era-vis table{width:100%;border-collapse:collapse;border:0;margin:0}
-.era-vis th,.era-vis td{padding:14px 18px 14px 0;border:0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-weight:400;background:none}
-.era-vis td:last-child,.era-vis thead th:last-child{text-align:right;padding-right:0;white-space:nowrap}
-.era-vis tbody a{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:700px){.era-vis thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.era-vis tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}.era-vis th,.era-vis td{border:0;padding:0}.era-vis td:nth-child(3){grid-column:1/-1;grid-row:2;opacity:.75}.era-vis td:nth-child(2){display:none}}
 .woocommerce ul.products li.product .price{color:inherit}
 .woocommerce ul.products li.product .button{background:none;color:inherit;padding:0 0 3px;border:0;border-bottom:1px solid currentColor;border-radius:0;font-weight:400}
 .woocommerce ul.products li.product .button:hover{background:none;color:inherit;opacity:.65}
@@ -926,3 +917,15 @@ html.era-ck-open{overflow:visible}
 .era-land-on .era-ck{display:none}
 .era-land-open{font:inherit;background:none;border:0;padding:0;color:inherit;opacity:.75;cursor:pointer}.era-land-open:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.era-land form{gap:10px}.era-land .ok{margin-top:10px}}
+
+/* ERA synlighed: sizes and prices side by side, and the overview pages in other languages */
+.era-vis{clear:both;border-top:1px solid var(--rule);margin-top:64px;padding-top:40px}
+.era-vis h2{font-size:clamp(26px,3vw,38px);margin:0 0 12px}
+.era-vis p{max-width:60ch;margin:0 0 24px}
+.era-vis table{width:100%;border-collapse:collapse;border:0;margin:0}
+.era-vis th,.era-vis td{padding:14px 18px 14px 0;border:0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-weight:400;background:none}
+.era-vis td:last-child,.era-vis thead th:last-child{text-align:right;padding-right:0;white-space:nowrap}
+.era-cat .era-vis{margin:56px 0 0}.era-cat-q{margin-top:56px}.era-cat-q dl{margin:0;border-top:1px solid var(--rule)}.era-cat-q dl div{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--rule)}.era-cat-q dt,.era-cat-q dd{margin:0}.era-cat-more{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:40px}
+@media(max-width:700px){.era-cat-q dl div{grid-template-columns:1fr}}
+.era-vis tbody a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.era-vis thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.era-vis tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}.era-vis th,.era-vis td{border:0;padding:0}.era-vis td:nth-child(3){grid-column:1/-1;grid-row:2;opacity:.75}.era-vis td:nth-child(2){display:none}}

@@ -27,6 +27,9 @@ function era_sprog_paths() {
         '/delivery-in-europe/custom-made-stone-furniture/' => ['/no/bord-etter-mal/', '/sv/mattbestallda-bord/', '/de/tische-nach-mass/', '/nl/tafels-op-maat/', '/fr/tables-sur-mesure/', '/es/mesas-a-medida/', '/it/tavoli-su-misura/'],
     ];
     foreach ([
+        'travertine-dining-tables' => ['spisebord-travertin', 'matbord-travertin', 'esstisch-travertin', 'eettafel-travertin', 'table-a-manger-travertin', 'mesa-comedor-travertino', 'tavolo-travertino'],
+        'travertine-coffee-tables' => ['sofabord-travertin', 'soffbord-travertin', 'couchtisch-travertin', 'salontafel-travertin', 'table-basse-travertin', 'mesa-centro-travertino', 'tavolino-travertino'],
+        'marble-tables' => ['marmorbord', 'marmorbord', 'marmortisch', 'marmeren-tafel', 'table-marbre', 'mesa-marmol', 'tavolo-marmo'],
         'round-travertine-dining-table' => ['rundt-spisebord-travertin', 'runt-matbord-travertin', 'esstisch-travertin-rund', 'eettafel-travertin-rond', 'table-a-manger-travertin-ronde', 'mesa-comedor-travertino-redonda', 'tavolo-travertino-rotondo'],
         'round-carrara-marble-dining-table' => ['rundt-spisebord-marmor', 'runt-matbord-marmor', 'marmortisch-rund', 'eettafel-marmer-rond', 'table-a-manger-marbre-ronde', 'mesa-comedor-marmol-redonda', 'tavolo-marmo-rotondo'],
         'rectangular-travertine-dining-table' => ['rektangulaert-spisebord-travertin', 'rektangulart-matbord-travertin', 'esstisch-travertin-rechteckig', 'eettafel-travertin-rechthoekig', 'table-a-manger-travertin-rectangulaire', 'mesa-comedor-travertino-rectangular', 'tavolo-travertino-rettangolare'],
@@ -72,6 +75,7 @@ function era_alts() {
     if (is_page(['delivery-in-europe', 'levering-afhentning'])) $out = ['da' => home_url('/levering-afhentning/'), 'en' => home_url('/delivery-in-europe/')];
     elseif (is_front_page() || era_en_page() === 'en') $out = ['da' => home_url('/'), 'en' => era_en_p('en')];
     elseif (is_page('kontakt') || era_en_page() === 'en/contact') $out = ['da' => home_url('/kontakt/'), 'en' => era_en_p('en/contact')];
+    elseif (era_en_cat()) $out = ['en' => era_en_p('delivery-in-europe/' . era_en_cat())];
     elseif (era_en_page() === 'en/materials') $out = ['en' => era_en_p('en/materials')];
     elseif (is_page('specialfremstillede-moebler') || era_en_cm()) $out = ['da' => home_url('/specialfremstillede-moebler/'), 'en' => era_en_cm_url()];
     elseif ($id = era_en_id() ?: (is_product() ? get_queried_object_id() : 0)) $out = ['da' => get_permalink($id), 'en' => era_en_url($id)];
