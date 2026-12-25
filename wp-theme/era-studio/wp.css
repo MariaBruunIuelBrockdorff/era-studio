@@ -842,5 +842,3 @@ html.era-ck-open{overflow:visible}
 .era-en-form h2,.era-en-more h2{font-size:clamp(28px,3vw,42px);margin:0 0 18px}
 .single-product .era-en .era-lead{margin:18px 0 10px;text-align:left}.era-en .era-quote{margin-top:22px}
 .era-en .era-faq{align-self:start}.era-en .stones{margin-top:0;border-top:0}
-/* Same photo as postid-984: hide the magazine text at the top */
-.era-eu-984 img{object-position:50% 100%}
