@@ -904,3 +904,9 @@ html.era-ck-open{overflow:visible}
 }
 @media(max-width:782px){.admin-bar .top{top:46px}}
 @media(max-width:600px){.admin-bar .top{top:0}}
+.era-en-tel{font-size:clamp(20px,1.8vw,25px);line-height:1.7;margin:28px 0}.era-en-tel a{text-underline-offset:6px;text-decoration-thickness:1px}
+.era-en-stones .cm-title h1{font-size:clamp(42px,6vw,84px)}
+.era-en-stones .cm-room h2{font-size:clamp(34px,4.4vw,64px);margin-bottom:18px}
+.era-en-stones .cm-room p{max-width:26em}
+.era-en-stones .cm-terms>h2{font-size:clamp(28px,3.2vw,46px)}
+.shopsec .era-eu-grid{margin-top:24px}

@@ -193,13 +193,13 @@ function era_eu_countries() { // code => [Danish, English]
         'IE' => ['Irland', 'Ireland'], 'PL' => ['Polen', 'Poland'], 'SK' => ['Slovakiet', 'Slovakia'], 'SI' => ['Slovenien', 'Slovenia'],
     ];
 }
-function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an English table page. $cm: the English custom made page
+function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an English table page. $cm: 'custom made' etc., the English pages that are not about one table
     $t = fn($da, $e) => $en ? $e : $da;
     if (!empty($_GET['sendt'])) {
         echo '<div class="ok" role="status">' . $t('<b>Tak for din forespørgsel.</b> Vi har modtaget den og svarer dig inden for 24 timer.', '<b>Thank you for your enquiry.</b> We have received it and will reply within 24 hours.') . '</div>';
         return;
     } ?>
-<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $cm ? 'engelsk custom made' : ($id ? 'engelsk produktside' : 'europa'); ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $cm ? 'engelsk ' . $cm : ($id ? 'engelsk produktside' : 'europa'); ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
   <input type="hidden" name="action" value="era_request"><input type="hidden" name="kort" value="1"><input type="hidden" name="t" value=""><input type="hidden" name="kilde" value="">
   <input type="hidden" name="fra_produkt" value="<?php echo $id ? esc_attr(get_the_title($id)) : ''; ?>"><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>">
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -208,7 +208,7 @@ function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an Eng
   <div><label for="eu-mail"><?php echo $t('E-mail', 'E-mail'); ?></label><input id="eu-mail" name="email" type="email" required autocomplete="email" inputmode="email"></div>
   <div><label for="eu-land"><?php echo $t('Land', 'Country'); ?></label><select id="eu-land" name="land" required><option value=""><?php echo $t('Vælg land', 'Choose country'); ?></option><?php if ($cm) echo '<option value="Danmark">Denmark</option>'; foreach (era_eu_countries() as $c) echo '<option value="' . esc_attr($c[0]) . '">' . esc_html($c[$en ? 1 : 0]) . '</option>'; ?></select></div>
   <div><label for="eu-by"><?php echo $t('Postnummer og by', 'Postcode and city'); ?></label><input id="eu-by" name="by" required></div>
-  <div class="full"><label for="eu-besked"><?php echo $cm ? 'What would you like us to make?' : $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $cm ? 'For example 12 restaurant tables in travertine, Ø80 cm' : $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"><?php echo $id ? esc_textarea(era_en_tables()[$id][1]) : ''; ?></textarea></div>
+  <div class="full"><label for="eu-besked"><?php echo $cm ? 'What would you like us to make?' : $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $cm ? 'For example a round travertine dining table, Ø130 cm, or 12 restaurant tables' : $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"><?php echo $id ? esc_textarea(era_en_tables()[$id][1]) : ''; ?></textarea></div>
   <div><label for="eu-tlf"><?php echo $t('Telefon', 'Phone'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-tlf" name="telefon" type="tel" autocomplete="tel"></div>
   <div><label for="eu-fil"><?php echo $cm ? 'Drawings or photos' : $t('Inspirationsbillede', 'Inspiration photo'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-fil" name="filer[]" type="file" multiple accept="image/*,.pdf,.dwg"></div>
   <div class="full"><button class="btn era-send" type="submit"><?php echo $cm ? 'Send enquiry' : $t('Få en samlet pris', 'Get a total price'); ?></button>
@@ -255,6 +255,8 @@ add_shortcode('era_europa', function ($a) {
 add_filter('language_attributes', fn($o) => era_is_en() ? 'lang="en"' : $o, 99);
 add_action('wp_head', function () {
     if (is_page(['delivery-in-europe', 'levering-afhentning'])) [$da, $en] = [home_url('/levering-afhentning/'), home_url('/delivery-in-europe/')];
+    elseif (is_front_page() || era_en_page() === 'en') [$da, $en] = [home_url('/'), era_en_p('en')];
+    elseif (is_page('kontakt') || era_en_page() === 'en/contact') [$da, $en] = [home_url('/kontakt/'), era_en_p('en/contact')];
     elseif (is_page('specialfremstillede-moebler') || era_en_cm()) [$da, $en] = [home_url('/specialfremstillede-moebler/'), era_en_cm_url()];
     elseif ($id = era_en_id() ?: (is_product() ? get_queried_object_id() : 0)) [$da, $en] = [get_permalink($id), era_en_url($id)];
     if (empty($en)) return;
@@ -317,7 +319,7 @@ function era_en_id() {
     }
     return $id;
 }
-function era_is_en() { return is_page('delivery-in-europe') || era_en_id() || era_en_cm(); }
+function era_is_en() { return is_page('delivery-in-europe') || era_en_id() || era_en_cm() || era_en_page(); }
 /** Link to the English page of a product, or '' when there is none. */
 function era_en_url($id) {
     $t = era_en_tables()[$id] ?? null;
@@ -356,6 +358,7 @@ function era_en_sizes($p) {
 /** Title and description for Google. */
 function era_en_meta() {
     if (era_en_cm()) return ['custom-made-stone-furniture' => ['Custom made furniture in marble and travertine | ERA STUDIO', 'Tables, worktops, washbasins and fittings in natural stone, made to your measurements for hotels, restaurants, architects and private homes. Delivered in Europe.']];
+    if ($k = era_en_page()) return [basename($k) => era_en_pages()[$k]];
     $id = era_en_id();
     $p = $id ? wc_get_product($id) : null;
     if (!$p) return [];
@@ -514,7 +517,131 @@ add_action('template_redirect', function () {
     <h2>Tell us what you have in mind</h2>
     <p class="lead" style="margin-top:22px">Tell us a little about your wishes, and we will help with design, materials and a personal quote. You can also call +45 40 82 82 60 or write to info@erastudio.dk.</p>
   </div>
-  <div><?php era_eu_form(true, 0, true); ?></div>
+  <div><?php era_eu_form(true, 0, 'custom made'); ?></div>
+</div></section>
+</main>
+<?php get_footer(); exit;
+}, 20);
+/* ===== ERA engelsk forside, materialer og kontakt (Maria 2026-12-25: "vil du anbefale hele erastudio er på engelsk?") =====
+ * Pages /en/, /en/materials/ and /en/contact/. The pages only have to exist; texts are here, prices and photos come from the shop. */
+/** Path => [title, description] for Google. */
+function era_en_pages() {
+    return [
+        'en' => ['Tables in marble and travertine | ERA STUDIO Copenhagen', 'Dining and coffee tables in solid travertine and marble, in our sizes or made to your measurements. From Copenhagen, delivered to 16 countries in Europe.'],
+        'en/materials' => ['Travertine, Carrara and Calacatta: our natural stone | ERA STUDIO', 'See the difference between travertine, Carrara, Calacatta and Calacatta Viola, and how to look after a table in natural stone.'],
+        'en/contact' => ['Contact ERA STUDIO | Tables in natural stone', 'Call +45 40 82 82 60, write to info@erastudio.dk or send us your wishes. We reply within 24 hours.'],
+    ];
+}
+function era_en_page() {
+    if (!did_action('wp')) return '';
+    $o = get_queried_object();
+    $uri = $o instanceof WP_Post && $o->post_type === 'page' ? get_page_uri($o) : '';
+    return isset(era_en_pages()[$uri]) ? $uri : '';
+}
+function era_en_p($uri) {
+    $p = get_page_by_path($uri);
+    return $p && $p->post_status === 'publish' ? get_permalink($p) : '';
+}
+add_action('template_redirect', function () {
+    if (!$page = era_en_page()) return;
+    $img = fn($f, $alt) => '<img src="' . ERA_IMG . $f . '" alt="' . esc_attr($alt) . '" loading="lazy">';
+    $custom = esc_url(era_en_cm_url() ?: '/delivery-in-europe/');
+    $materials = esc_url(era_en_p('en/materials') ?: '/delivery-in-europe/');
+    $stones = [
+        ['Travertine', 'octagon-top.jpg', 'Travertine table top with natural veins, seen from above', 'A limestone with a characteristic porous structure and warm colours in beige, brown and grey.', 'It suits wood, linen and earthy colours. Fluted columns and round shapes bring out the warmth of the stone.'],
+        ['Carrara', 'm-carrara-top.jpg', 'Carrara marble table top seen from above', 'White or light grey marble from Tuscany with soft grey veins. Classic and timeless.', 'It suits a bright and simple room.'],
+        ['Calacatta', 'm-calacatta-round.jpg', 'Round dining table in white Calacatta marble', 'White marble with clear grey veins and unique patterns.', 'The veins are stronger than in Carrara, so the table stands out more in the room.'],
+        ['Calacatta Viola', 'm-viola-fluted.jpg', 'Fluted Calacatta Viola marble', 'White marble with deep violet veins.', 'The veins make the table the centre of the room.'],
+    ];
+    get_header(); ?>
+<main>
+<?php if ($page === 'en') : ?>
+<section class="hero-c">
+  <img src="<?php echo ERA_IMG; ?>fichi-wide.jpg" alt="Square Fichi coffee table in travertine" fetchpriority="high"><?php era_hero_video(); ?>
+  <div class="in">
+    <div class="brand">Handmade in natural stone, to your wishes.</div>
+    <h1>Furniture in <em>marble and travertine</em></h1>
+    <div class="cta"><a class="btn" href="#tables">See the tables</a><a class="btn ghost" href="<?php echo $custom; ?>">Custom made</a></div>
+  </div>
+</section>
+<div class="tiles">
+  <a class="tile" href="#dining"><?php echo $img('d-round-chairs.jpg', 'Round travertine dining table with chairs'); ?><span>Dining tables<small>Travertine and marble</small></span></a>
+  <a class="tile" href="#coffee"><?php echo $img('fichi-1.jpg', 'Fichi coffee table in travertine'); ?><span>Coffee tables<small>Single tables or as a set</small></span></a>
+  <a class="tile" href="<?php echo $custom; ?>"><img src="/wp-content/uploads/2022/09/45405B23-1865-41F0-AB29-688CBE28D146-1.jpg" alt="Rectangular travertine dining table" loading="lazy"><span>Custom made<small>For businesses and private homes</small></span></a>
+</div>
+<div class="facts">
+  <div><b>Your measurements</b><span>Every table can be ordered in your size</span></div>
+  <div><b>Real natural stone</b><span>Travertine, Carrara, Calacatta and Calacatta Viola</span></div>
+  <div><b>Delivered in Europe</b><span>To a terminal near you in 16 countries</span></div>
+  <div><b>From Copenhagen</b><span>Call or write, and we find the right table together</span></div>
+</div>
+<section class="band" id="tables"><div class="wrap">
+  <div class="center-h"><h2>Our <em>tables</em></h2><p>Timeless classics in natural stone. Every model can also be made to your measurements.</p></div>
+  <?php foreach (['dining' => ['Dining tables', 'Rectangular, round and oval dining tables in travertine and marble.', 'See all dining tables', [815, 647, 2173, 2158]], 'coffee' => ['Coffee and side tables', 'In travertine and Calacatta Viola, single tables or as a set.', 'See all coffee tables', [866, 971, 871, 335]]] as $k => $g) : ?>
+  <div class="shopsec" id="<?php echo $k; ?>">
+    <div class="sh"><div><h3><?php echo $g[0]; ?></h3><p><?php echo $g[1]; ?></p></div><a href="/delivery-in-europe/#<?php echo $k; ?>"><?php echo $g[2]; ?></a></div>
+    <div class="era-eu-grid"><?php foreach ($g[3] as $id) era_en_card($id); ?></div>
+  </div>
+  <?php endforeach; ?>
+  <p class="ask">Prices include 25% Danish VAT. Delivery to your country is not included, and you get one total price before you order. Call <a href="tel:+4540828260">+45 40 82 82 60</a> or write to <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>.</p>
+</div></section>
+<section class="story" id="custom-made">
+  <?php echo $img('b-carrara-room.jpg', 'Carrara marble in a bright interior'); ?>
+  <div class="txt">
+    <div class="kicker">Custom made</div>
+    <h2>Made for your room, your hotel or <em>your restaurant</em></h2>
+    <p>Have you fallen for a stone, but want it in another size or shape? We make it to your measurements and help with every detail, from the choice of stone to surface and dimensions.</p>
+    <p><b>For businesses:</b> tables, worktops, washbasins and fittings for hotels, restaurants, architects and interior designers.</p>
+    <p><b>For private homes:</b> a dining table made to measure, a coffee table in a particular stone or a washbasin for the bathroom.</p>
+    <div class="cta"><a class="btn" href="<?php echo $custom; ?>">See custom made</a></div>
+  </div>
+</section>
+<section class="band" id="materials"><div class="wrap">
+  <div class="head"><div><div class="kicker">Materials</div><h2>Every stone is unique</h2></div><p class="lead">Natural stone is taken from the ground and can be sanded again, so it lasts for generations. <a href="<?php echo $materials; ?>">Read more about our stones</a>.</p></div>
+  <div class="mats"><?php foreach ($stones as $s) echo '<div class="mat">' . $img($s[1], $s[2]) . '<h3>' . $s[0] . '</h3><p>' . $s[3] . '</p></div>'; ?></div>
+</div></section>
+<section class="band dark" id="projects"><div class="wrap">
+  <div class="head"><div><div class="kicker">Projects</div><h2>Selected projects</h2></div><p class="lead">Some of our tables in private homes.</p></div>
+  <div class="mosaic"><?php foreach ([['c-steps.jpg', 'Travertine coffee tables'], ['d-round-fluted.jpg', 'Round travertine dining table'], ['c-steps-grey.jpg', 'Coffee tables in natural stone'], ['d-carrara-cone.jpg', 'Round Carrara dining table'], ['c-round-window.jpg', 'Travertine in the living room']] as $i => $f) echo '<figure class="m' . ($i + 1) . '">' . $img($f[0], $f[1]) . '<figcaption>' . $f[1] . '</figcaption></figure>'; ?></div>
+</div></section>
+<section class="band" id="how"><div class="wrap">
+  <div class="head"><div><div class="kicker">How it works</div><h2>How to order from abroad</h2></div><p class="lead">You always know the full price before you order. <a href="/delivery-in-europe/#terms">Read the delivery terms</a>.</p></div>
+  <ol class="steps">
+    <li><h3>Tell us your wishes</h3><p>Write which table you would like and where you live.</p></li>
+    <li><h3>Get a total price</h3><p>You receive a written quote for the table and delivery, with the expected delivery time.</p></li>
+    <li><h3>We make your table</h3><p>When you accept the quote, we make the table and tell you when it is ready at the terminal.</p></li>
+    <li><h3>Bring it home</h3><p>You collect the table, or your own haulier brings it home to you.</p></li>
+  </ol>
+</div></section>
+<?php elseif ($page === 'en/materials') : ?>
+<section class="cm-biz era-en-stones">
+  <div class="cm-title"><h1>Our <em>natural stone</em></h1><p class="lead">Natural stone is taken from the ground and can be sanded again, so it lasts for generations. Every slab has its own pattern, so no two tables are quite alike.</p></div>
+  <?php foreach ($stones as $i => $s) : ?>
+  <div class="cm-room<?php echo $i % 2 ? ' cm-flip' : ''; ?>"><div class="cm-pic"><?php echo $img($s[1], $s[2]); ?></div><div class="cm-txt"><h2><?php echo $s[0]; ?></h2><p><?php echo $s[3] . ' ' . $s[4]; ?></p></div></div>
+  <?php endforeach; ?>
+  <div class="cm-terms">
+    <h2>Travertine or marble?</h2>
+    <dl>
+      <div><dt>Choose travertine</dt><dd>If you want a warm and calm table. The stone has small natural pores.</dd></div>
+      <div><dt>Choose marble</dt><dd>If the veins should be the first thing you see. The stone is denser and has a cooler look.</dd></div>
+      <div><dt>For everyday use</dt><dd>All our tables have a matte topcoat that protects the stone.</dd></div>
+      <div><dt>Cleaning</dt><dd>A soft, damp cloth is enough. Avoid harsh or abrasive cleaning products.</dd></div>
+      <div><dt>Wine, lemon and vinegar</dt><dd>Acids can leave matte marks on both marble and travertine. Wipe up spills straight away.</dd></div>
+      <div><dt>Heat</dt><dd>Always use a trivet under hot pots and dishes.</dd></div>
+    </dl>
+    <div class="cm-end"><a class="btn" href="/delivery-in-europe/#tables">See the tables</a><p>We also work with other stones, for example Rosso Levanto. Just ask.</p></div>
+  </div>
+</section>
+<?php endif;
+    $contact = $page === 'en/contact'; ?>
+<section class="band<?php echo $contact ? '' : ' stoneband'; ?>" id="forespoergsel"><div class="wrap split" style="align-items:start">
+  <div>
+    <?php echo $contact ? '<h1>Contact us</h1>' : '<div class="kicker">Enquiry</div><h2>Tell us what you have in mind</h2>'; ?>
+    <p class="lead" style="margin-top:22px">Tell us a little about your wishes, and we will help with stone, measurements and a total price. We reply within 24 hours.</p>
+    <p class="era-en-tel"><a href="tel:+4540828260">+45 40 82 82 60</a><br><a href="mailto:info@erastudio.dk">info@erastudio.dk</a></p>
+    <?php if ($contact) echo '<p class="muted">ERA STUDIO is based in Copenhagen, Denmark. You are welcome to write in English or Danish.</p>'; ?>
+  </div>
+  <div><?php era_eu_form(true, 0, ['en' => 'forside', 'en/materials' => 'materialer', 'en/contact' => 'kontakt'][$page]); ?></div>
 </div></section>
 </main>
 <?php get_footer(); exit;
@@ -523,15 +650,20 @@ add_action('template_redirect', function () {
 function era_en_chrome($h) {
     $id = era_en_id();
     $home = '/delivery-in-europe/';
-    $da = $id ? get_permalink($id) : (era_en_cm() ? '/specialfremstillede-moebler/' : '/levering-afhentning/');
+    $front = era_en_p('en') ?: $home;
+    $da = $id ? get_permalink($id) : (era_en_cm() ? '/specialfremstillede-moebler/' : (['en' => '/', 'en/materials' => '/#materialer', 'en/contact' => '/kontakt/'][era_en_page()] ?? '/levering-afhentning/'));
+    $mat = ($u = era_en_p('en/materials')) ? '<a href="' . esc_url($u) . '">Materials</a>' : '';
+    $contact = '<a href="' . (esc_url(era_en_p('en/contact')) ?: 'mailto:info@erastudio.dk') . '">Contact</a>';
     $cm = era_en_cm_url() ? '<a href="' . esc_url(era_en_cm_url()) . '">Custom made</a>' : '';
-    $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a>' . $cm . '<a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a><a href="mailto:info@erastudio.dk">Contact</a>';
+    $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a>' . $cm . $mat . '<a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a>' . $contact;
     $links = ['dining' => '', 'coffee' => ''];
     foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
     $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
-        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
+        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
     $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
-    $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . $home . '" aria-current="page">English</a></div>');
+    $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . esc_url($front) . '" aria-current="page">English</a></div>');
+    $sub('~<a class="logo" href="/"~', '<a class="logo" href="' . esc_url($front) . '"');
+    $sub('~<a class="biglogo" href="/"~', '<a class="biglogo" href="' . esc_url($front) . '"');
     $sub('~<nav class="nav".*?</nav>~s', '<nav class="nav" aria-label="Main menu">' . $nav . '</nav>');
     $sub('~<nav aria-label="Mobilmenu">.*?</nav>~s', '<nav aria-label="Mobile menu">' . $nav . '</nav>');
     $sub('~<a class="cartlink".*?</a>\s*<a class="btn".*?</a>~s', '<a class="btn" href="#forespoergsel">Get a total price</a>');
