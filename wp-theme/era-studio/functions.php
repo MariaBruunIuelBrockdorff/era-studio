@@ -512,6 +512,7 @@ add_filter('woocommerce_product_tabs', function ($tabs) {
     if (isset($tabs['additional_information'])) $tabs['additional_information']['title'] = 'Mål';
     $tabs['era_delivery'] = ['title' => 'Levering', 'priority' => 40, 'callback' => function () {
         foreach (era_delivery_lines() as $l) echo '<p>' . esc_html($l) . '</p>';
+        echo '<p>Bor du i et andet land, leverer vi til en terminal nær dig. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Se de 16 lande, og få en samlet pris</a>.</p>';
         echo '<p><a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '">Læs vores handelsbetingelser</a></p>';
     }];
     return $tabs;
@@ -738,7 +739,7 @@ add_action('template_redirect', function () {
 function era_aud() {
     if (!era_pro_live() && !current_user_can('manage_options')) return;
     $pro = is_page('professionelle') || is_page('b2b');
-    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a></div>';
+    echo '<div class="era-aud"><a href="/"' . ($pro || is_page('delivery-in-europe') ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="/delivery-in-europe/" lang="en"' . (is_page('delivery-in-europe') ? ' aria-current="page"' : '') . '>English</a></div>';
 }
 
 /* ===== ERA store billeder (Maria 2026-12-15: Shop borde-rækker i fuld bredde som Audo) =====

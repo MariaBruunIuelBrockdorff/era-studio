@@ -50,14 +50,15 @@ function era_handle_request() {
     $telefon = $f('telefon');
     $opkald = !empty($_POST['opkald']);
     $besked = is_string($_POST['besked'] ?? null) ? sanitize_textarea_field(wp_unslash($_POST['besked'])) : '';
-    if ($navn === '') era_request_answer(false, 'Skriv venligst dit navn.', ['felt' => 'navn']);
-    if (!is_email($email)) era_request_answer(false, 'Tjek venligst din e-mailadresse.', ['felt' => 'email']);
-    if (!empty($_POST['kort']) && $besked === '') era_request_answer(false, 'Skriv kort, hvad du ønsker.', ['felt' => 'besked']);
-    if ($opkald && $telefon === '') era_request_answer(false, 'Skriv dit telefonnummer, så vi kan ringe til dig.', ['felt' => 'telefon']);
+    $en = $f('sprog') === 'en';
+    if ($navn === '') era_request_answer(false, $en ? 'Please enter your name.' : 'Skriv venligst dit navn.', ['felt' => 'navn']);
+    if (!is_email($email)) era_request_answer(false, $en ? 'Please check your e-mail address.' : 'Tjek venligst din e-mailadresse.', ['felt' => 'email']);
+    if (!empty($_POST['kort']) && $besked === '') era_request_answer(false, $en ? 'Please tell us briefly what you would like.' : 'Skriv kort, hvad du ønsker.', ['felt' => 'besked']);
+    if ($opkald && $telefon === '') era_request_answer(false, $en ? 'Please enter your phone number so we can call you.' : 'Skriv dit telefonnummer, så vi kan ringe til dig.', ['felt' => 'telefon']);
 
     $rk = 'era_req_rl_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
     $sent = (int) get_transient($rk);
-    if ($sent >= 8) era_request_answer(false, 'Vi har allerede modtaget flere forespørgsler fra dig. Ring på +45 40 82 82 60, hvis det haster.');
+    if ($sent >= 8) era_request_answer(false, $en ? 'We have already received several enquiries from you. Please call +45 40 82 82 60 if it is urgent.' : 'Vi har allerede modtaget flere forespørgsler fra dig. Ring på +45 40 82 82 60, hvis det haster.');
 
     // Suspected spam is kept and marked, never silently thrown away: autofill can trip the trap too.
     $t = (int) ($_POST['t'] ?? 0);
@@ -74,6 +75,7 @@ function era_handle_request() {
         'Antal' => $f('antal'),
         'Tidshorisont' => $f('tidshorisont'),
         'Budget' => $f('budget'),
+        'Land' => $f('land'),
         'By / adresse' => $f('by'),
         'Navn' => $navn,
         'Virksomhed' => $f('firma'),
@@ -101,10 +103,10 @@ function era_handle_request() {
         $mailed = wp_mail(ERA_REQ_TO, 'Ny forespørgsel: ' . $title, $body, ['Reply-To: ' . $from . ' <' . $email . '>'], $files);
     }
     if ($id) update_post_meta($id, '_era_mail', $spam ? 'spam' : ($mailed ? 'ok' : 'fejl'));
-    if (!$id && !$mailed) era_request_answer(false, 'Din forespørgsel kunne ikke sendes lige nu. Ring på +45 40 82 82 60, eller skriv til info@erastudio.dk.');
+    if (!$id && !$mailed) era_request_answer(false, $en ? 'Your enquiry could not be sent right now. Please call +45 40 82 82 60 or write to info@erastudio.dk.' : 'Din forespørgsel kunne ikke sendes lige nu. Ring på +45 40 82 82 60, eller skriv til info@erastudio.dk.');
 
     set_transient($rk, $sent + 1, HOUR_IN_SECONDS);
-    era_request_answer(true, $skipped ? 'Vi har modtaget din forespørgsel, men ikke alle filer kom med. Send dem gerne til info@erastudio.dk.' : '', ['lead' => !$spam]);
+    era_request_answer(true, $skipped ? ($en ? 'We have received your enquiry, but not all files came through. Please send them to info@erastudio.dk.' : 'Vi har modtaget din forespørgsel, men ikke alle filer kom med. Send dem gerne til info@erastudio.dk.') : '', ['lead' => !$spam]);
 }
 
 /** Images, PDF, DWG. Max 5 files, 10 MB each. Random file names, because drawings can show a customer's home. */
@@ -178,7 +180,7 @@ add_action('woocommerce_single_product_summary', function () {
     if (!era_lead_on_product()) return;
     global $product;
     echo '<div class="era-quote"><a class="btn ghost" data-era-quote href="' . esc_url(home_url('/specialfremstillede-moebler/#forespoergsel')) . '">Få et tilbud på dine specialmål</a>';
-    echo '<p>Vi laver bordet i andre størrelser og i den sten, du ønsker. Ring gerne på <a href="tel:+4540828260">+45 40 82 82 60</a>. Prisen er inklusive levering og montering i Storkøbenhavn.</p></div>';
+    echo '<p>Vi laver bordet i andre størrelser og i den sten, du ønsker. Ring gerne på <a href="tel:+4540828260">+45 40 82 82 60</a>. Prisen er inklusive levering og montering i Storkøbenhavn. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Vi leverer også til 16 andre lande</a>.</p></div>';
 }, 31);
 add_action('wp_footer', function () {
     if (!era_lead_on_product()) return;
@@ -201,6 +203,7 @@ add_action('wp_footer', function () {
     if (!era_lead_show()) return; ?>
 <script>
 (function(){
+  var ENG={fail:'Your enquiry was not sent. Your details are still here. Please try again, or call +45 40 82 82 60.',send:'Sending …',big:'One of the files is over 10 MB. Please choose a smaller file, or send it to info@erastudio.dk afterwards.',ok:'<b>Thank you for your enquiry.</b> We have received it and will reply within 24 hours. If it is urgent, call <a href="tel:+4540828260">+45 40 82 82 60</a>.'};
   var FAIL='Forespørgslen blev ikke sendt. Dine oplysninger står her stadig. Prøv igen, eller ring på +45 40 82 82 60.';
   // Never send names, mail addresses, phone numbers or free text to Analytics.
   function track(n,p){if(window.gtag)gtag('event',n,p||{});}
@@ -229,7 +232,7 @@ add_action('wp_footer', function () {
   }
   document.querySelectorAll('.era-lead-form').forEach(function(f){
     var err=f.querySelector('.err'),btn=f.querySelector('.era-send'),label=btn.textContent,t0=Date.now(),started=false;
-    var place=f.elements.fra_produkt.value?'produktside':'custom made';
+    var en=f.dataset.lang==='en',place=f.dataset.place||(f.elements.fra_produkt.value?'produktside':'custom made');
     function fail(m,name){
       err.textContent=m;err.hidden=false;btn.disabled=false;btn.textContent=label;
       var el=name&&f.elements[name];
@@ -240,26 +243,26 @@ add_action('wp_footer', function () {
       e.target.removeAttribute('aria-invalid');
       if(!started){started=true;track('lead_form_start',{form_place:place});}
     });
-    f.elements.opkald.addEventListener('change',function(){f.elements.telefon.required=this.checked;if(this.checked)f.elements.telefon.focus();});
+    if(f.elements.opkald)f.elements.opkald.addEventListener('change',function(){f.elements.telefon.required=this.checked;if(this.checked)f.elements.telefon.focus();});
     f.addEventListener('submit',function(e){
       e.preventDefault();
       if(btn.disabled)return;
-      err.hidden=true;btn.disabled=true;btn.textContent='Sender …';
+      err.hidden=true;btn.disabled=true;btn.textContent=en?ENG.send:'Sender …';
       f.elements.t.value=Math.max(1,Math.round((Date.now()-t0)/1000));f.elements.kilde.value=source();
       var d=new FormData(f);d.append('ajax','1');d.delete('filer[]');
       var files=[].slice.call(f.elements['filer[]'].files,0,5);
       Promise.all(files.map(shrink)).then(function(list){
-        if(list.some(function(x){return x.size>10485760}))throw {msg:'En af filerne er over 10 MB. Vælg en mindre fil, eller send den til info@erastudio.dk bagefter.',felt:'filer[]'};
+        if(list.some(function(x){return x.size>10485760}))throw {msg:en?ENG.big:'En af filerne er over 10 MB. Vælg en mindre fil, eller send den til info@erastudio.dk bagefter.',felt:'filer[]'};
         list.forEach(function(x){d.append('filer[]',x,x.name)});
         return fetch(f.getAttribute('action'),{method:'POST',body:d,credentials:'same-origin'});
       }).then(function(r){return r.json()}).then(function(j){
         if(!j.ok)throw {msg:j.msg,felt:j.felt};
-        if(j.lead)track('generate_lead',{form_place:place,item_name:f.elements.fra_produkt.value||undefined,callback:f.elements.opkald.checked?'ja':'nej'});
+        if(j.lead)track('generate_lead',{form_place:place,item_name:f.elements.fra_produkt.value||undefined,callback:f.elements.opkald&&f.elements.opkald.checked?'ja':'nej',country:f.elements.land&&f.elements.land.value||undefined});
         var ok=document.createElement('div');ok.className='ok';ok.tabIndex=-1;ok.setAttribute('role','status');
-        ok.innerHTML='<b>Tak for din forespørgsel.</b> Vi har modtaget den og svarer dig inden for 24 timer. Haster det, så ring på <a href="tel:+4540828260">+45 40 82 82 60</a>.';
+        ok.innerHTML=en?ENG.ok:'<b>Tak for din forespørgsel.</b> Vi har modtaget den og svarer dig inden for 24 timer. Haster det, så ring på <a href="tel:+4540828260">+45 40 82 82 60</a>.';
         if(j.msg){var p=document.createElement('p');p.textContent=j.msg;ok.appendChild(p);}
         f.replaceWith(ok);ok.focus();ok.scrollIntoView({block:'center'});
-      }).catch(function(x){fail(x&&x.msg||FAIL,x&&x.felt)});
+      }).catch(function(x){fail(x&&x.msg||(en?ENG.fail:FAIL),x&&x.felt)});
     });
   });
   var d=document.getElementById('era-quote');

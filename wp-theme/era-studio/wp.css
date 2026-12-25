@@ -822,3 +822,14 @@ html.era-ck-open{overflow:visible}
 .era-gnav button{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);border:0;width:44px;height:44px;font-size:20px;line-height:1;cursor:pointer}
 }
 @media(max-width:860px){.era-gal .era-side{display:none!important}}
+
+/* ===== ERA levering i Europa (Maria 2026-12-25) ===== */
+.era-eu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 14px;margin:0 0 18px}
+.era-eu-item{display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.35}
+.era-eu-item img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;margin:0 0 8px}
+.era-eu-item b{font-weight:400}.era-eu-item span{color:var(--muted)}
+.era-eu-item .era-eu-pick{margin-top:auto;padding-top:4px;font-size:15px}
+.era-eu-cta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:0 0 2.4em}
+.prose #forespoergsel{scroll-margin-top:90px}#europa{scroll-margin-top:90px}
+
+@media(max-width:860px){.era-eu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
