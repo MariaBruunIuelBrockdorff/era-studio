@@ -548,7 +548,7 @@ jQuery(function($){
 /* Product gallery in Audo style: a fixed frame with one large sliding photo (arrows) and the next two photos on the left (Maria 2026-12-25). */
 add_filter('woocommerce_gallery_image_size', fn() => 'woocommerce_single');
 add_action('wp_footer', function () {
-    if (!is_product()) return; ?>
+    if (!is_product() && !era_en_id()) return; ?>
 <script>
 (function(){
   var g=document.querySelector('.woocommerce-product-gallery'),w=g&&g.querySelector('.woocommerce-product-gallery__wrapper');
@@ -739,7 +739,7 @@ add_action('template_redirect', function () {
 function era_aud() {
     if (!era_pro_live() && !current_user_can('manage_options')) return;
     $pro = is_page('professionelle') || is_page('b2b');
-    echo '<div class="era-aud"><a href="/"' . ($pro || is_page('delivery-in-europe') ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="/delivery-in-europe/" lang="en"' . (is_page('delivery-in-europe') ? ' aria-current="page"' : '') . '>English</a></div>';
+    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="' . esc_url((is_product() ? era_en_url(get_queried_object_id()) : '') ?: '/delivery-in-europe/') . '" lang="en">English</a></div>';
 }
 
 /* ===== ERA store billeder (Maria 2026-12-15: Shop borde-rækker i fuld bredde som Audo) =====

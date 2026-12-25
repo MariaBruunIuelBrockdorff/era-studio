@@ -34,7 +34,7 @@ function era_e2_meta() {
             'levering-afhentning' => ['Levering af stenborde i Danmark og Europa | ERA STUDIO', 'Levering og montering er inkluderet i Storkøbenhavn. Vi leverer også til en terminal nær dig i 16 andre lande. Få en samlet pris.'],
             'delivery-in-europe' => ['Travertine and marble tables delivered in Europe | ERA STUDIO', 'Dining and coffee tables in travertine and marble from Copenhagen, also made to measure. Delivered to a terminal near you in 16 European countries.'],
             'specialfremstillede-moebler' => ['Spisebord på specialmål i travertin og marmor | ERA STUDIO', 'Få lavet dit bord i den sten og de mål, du ønsker. Borde, bordplader og håndvaske i marmor og travertin. Få et uforpligtende tilbud.'],
-        ],
+        ] + era_en_meta(),
     ];
 }
 /** The texts for the page being shown, or null. */
@@ -189,29 +189,22 @@ function era_eu_countries() { // code => [Danish, English]
         'IE' => ['Irland', 'Ireland'], 'PL' => ['Polen', 'Poland'], 'SK' => ['Slovakiet', 'Slovakia'], 'SI' => ['Slovenien', 'Slovenia'],
     ];
 }
-/** Tables shown on the English page: product ID => English name. */
-function era_eu_tables() {
-    return [
-        647 => 'Round travertine dining table', 2158 => 'Round Carrara marble dining table', 815 => 'Rectangular travertine dining table', 2173 => 'Oval travertine dining table',
-        866 => 'Square travertine coffee table', 971 => 'Round travertine coffee table', 871 => 'Set of three travertine coffee tables', 243 => 'Calacatta Viola coffee table',
-    ];
-}
-function era_eu_form($en) {
+function era_eu_form($en, $id = 0) { // $id: the product, on an English table page
     $t = fn($da, $e) => $en ? $e : $da;
     if (!empty($_GET['sendt'])) {
         echo '<div class="ok" role="status">' . $t('<b>Tak for din forespørgsel.</b> Vi har modtaget den og svarer dig inden for 24 timer.', '<b>Thank you for your enquiry.</b> We have received it and will reply within 24 hours.') . '</div>';
         return;
     } ?>
-<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="europa" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+<form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $id ? 'engelsk produktside' : 'europa'; ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
   <input type="hidden" name="action" value="era_request"><input type="hidden" name="kort" value="1"><input type="hidden" name="t" value=""><input type="hidden" name="kilde" value="">
-  <input type="hidden" name="fra_produkt" value=""><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>">
+  <input type="hidden" name="fra_produkt" value="<?php echo $id ? esc_attr(get_the_title($id)) : ''; ?>"><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>">
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="err full" role="alert"<?php echo empty($_GET['fejl']) ? ' hidden' : ''; ?>><?php echo $t('Forespørgslen blev ikke sendt. Udfyld navn, e-mail og hvad du ønsker, eller ring på +45 40 82 82 60.', 'Your enquiry was not sent. Please fill in your name, e-mail and what you would like, or call +45 40 82 82 60.'); ?></div>
   <div><label for="eu-navn"><?php echo $t('Navn', 'Name'); ?></label><input id="eu-navn" name="navn" required autocomplete="name"></div>
   <div><label for="eu-mail"><?php echo $t('E-mail', 'E-mail'); ?></label><input id="eu-mail" name="email" type="email" required autocomplete="email" inputmode="email"></div>
   <div><label for="eu-land"><?php echo $t('Land', 'Country'); ?></label><select id="eu-land" name="land" required><option value=""><?php echo $t('Vælg land', 'Choose country'); ?></option><?php foreach (era_eu_countries() as $c) echo '<option value="' . esc_attr($c[0]) . '">' . esc_html($c[$en ? 1 : 0]) . '</option>'; ?></select></div>
   <div><label for="eu-by"><?php echo $t('Postnummer og by', 'Postcode and city'); ?></label><input id="eu-by" name="by" required></div>
-  <div class="full"><label for="eu-besked"><?php echo $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"></textarea></div>
+  <div class="full"><label for="eu-besked"><?php echo $t('Hvilket bord ønsker du?', 'Which table would you like?'); ?></label><textarea id="eu-besked" name="besked" rows="4" maxlength="5000" required placeholder="<?php echo $t('Fx rundt spisebord i travertin, Ø130 cm', 'For example a round travertine dining table, Ø130 cm'); ?>"><?php echo $id ? esc_textarea(era_en_tables()[$id][1]) : ''; ?></textarea></div>
   <div><label for="eu-tlf"><?php echo $t('Telefon', 'Phone'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-tlf" name="telefon" type="tel" autocomplete="tel"></div>
   <div><label for="eu-fil"><?php echo $t('Inspirationsbillede', 'Inspiration photo'); ?> <span class="opt">(<?php echo $t('valgfrit', 'optional'); ?>)</span></label><input id="eu-fil" name="filer[]" type="file" multiple accept="image/*,.pdf,.dwg"></div>
   <div class="full"><button class="btn era-send" type="submit"><?php echo $t('Få en samlet pris', 'Get a total price'); ?></button>
@@ -227,20 +220,16 @@ add_shortcode('era_europa', function ($a) {
     if ($en) : ?>
 <p class="lead">ERA STUDIO makes tables in travertine and marble, in our sizes or yours. We deliver to a freight terminal near you, and you get one total price before you order.</p>
 <p class="era-eu-cta"><a class="btn" href="#forespoergsel">Get a total price</a> <span>or call <a href="tel:+4540828260">+45 40 82 82 60</a></span></p>
-<h2>Our tables</h2>
-<div class="era-eu-grid"><?php foreach (era_eu_tables() as $id => $name) :
-        $p = wc_get_product($id);
-        if (!$p || $p->get_status() !== 'publish') continue;
-        $var = $p->is_type('variable');
-        $price = (float) ($var ? $p->get_variation_price('min', true) : wc_get_price_to_display($p)); ?>
-  <div class="era-eu-item"><a href="<?php echo esc_url($p->get_permalink()); ?>" hreflang="da"><?php echo $p->get_image('woocommerce_single', ['alt' => $name, 'loading' => 'lazy']); ?></a><b><?php echo esc_html($name); ?></b><?php if ($price > 0) echo '<span>' . ($var ? 'From ' : '') . 'DKK ' . number_format($price, 0, '.', ',') . '</span>'; ?><a class="era-eu-pick" href="#forespoergsel" data-era-pick="<?php echo esc_attr($name); ?>">Get a total price</a></div>
-<?php endforeach; ?></div>
-<p class="hint">Prices include 25% Danish VAT. Delivery to your country is not included. The product pages are in Danish.</p>
-<h2>How it works</h2>
+<h2 id="tables"><span id="dining"></span>Dining tables</h2>
+<div class="era-eu-grid"><?php foreach (era_en_tables() as $id => $t) if ($t[2] === 'dining') era_en_card($id); ?></div>
+<h2 id="coffee">Coffee tables</h2>
+<div class="era-eu-grid"><?php foreach (era_en_tables() as $id => $t) if ($t[2] === 'coffee') era_en_card($id); ?></div>
+<p class="hint">Prices include 25% Danish VAT. Delivery to your country is not included.</p>
+<h2 id="how">How it works</h2>
 <ol><li>Tell us which table you would like and where you live.</li><li>We send you a written quote with the total price for the table and delivery to a terminal near you, and the expected delivery time.</li><li>When you accept the quote, we make your table and tell you when it is ready at the terminal.</li><li>You collect the table, or your own haulier brings it home to you.</li></ol>
 <h2>Countries</h2>
 <p>We deliver to <?php echo esc_html($names); ?>. We also deliver in Denmark.</p>
-<h2>Delivery terms</h2>
+<h2 id="terms">Delivery terms</h2>
 <ul><li>Transport from the terminal to your home is not included. Tables in stone are heavy, often 150-250 kg for a dining table, so you will need a haulier with a tail lift or enough people to lift it.</li>
 <li>We are responsible for the table until you, or a haulier you have found and hired yourself, receive it at the terminal. From then on the responsibility is yours.</li>
 <li>Check the table at the terminal and write any damage on the delivery note before you take it.</li>
@@ -256,14 +245,15 @@ add_shortcode('era_europa', function ($a) {
 <li>Bor du i Norge, betaler du norsk moms og eventuelle gebyrer for fortoldning ved importen.</li></ul>
 <section id="forespoergsel"><h3>Få en samlet pris</h3><?php era_eu_form(false); ?></section>
 <?php endif; ?>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-era-pick]'),b=document.getElementById('eu-besked');if(a&&b)b.value=a.dataset.eraPick;});</script>
 <?php return preg_replace('/>\s*\n\s*</', '><', ob_get_clean()); // no blank lines, so wpautop adds nothing
 });
 /** The English page is marked as English, for browsers and Google. */
-add_filter('language_attributes', fn($o) => is_page('delivery-in-europe') ? 'lang="en"' : $o, 99);
+add_filter('language_attributes', fn($o) => era_is_en() ? 'lang="en"' : $o, 99);
 add_action('wp_head', function () {
-    if (!is_page(['delivery-in-europe', 'levering-afhentning'])) return;
-    echo '<link rel="alternate" hreflang="da" href="' . esc_url(home_url('/levering-afhentning/')) . '"><link rel="alternate" hreflang="en" href="' . esc_url(home_url('/delivery-in-europe/')) . '">' . "\n";
+    if (is_page(['delivery-in-europe', 'levering-afhentning'])) [$da, $en] = [home_url('/levering-afhentning/'), home_url('/delivery-in-europe/')];
+    elseif ($id = era_en_id() ?: (is_product() ? get_queried_object_id() : 0)) [$da, $en] = [get_permalink($id), era_en_url($id)];
+    if (empty($en)) return;
+    echo '<link rel="alternate" hreflang="da" href="' . esc_url($da) . '"><link rel="alternate" hreflang="en" href="' . esc_url($en) . '">' . "\n";
 });
 /** Cart and checkout: customers in the 16 countries are told how to get a price instead of a dead end. */
 function era_eu_no_shipping($html) {
@@ -274,3 +264,182 @@ function era_eu_no_shipping($html) {
 }
 add_filter('woocommerce_no_shipping_available_html', 'era_eu_no_shipping');
 add_filter('woocommerce_cart_no_shipping_available_html', 'era_eu_no_shipping');
+
+/* ===== ERA engelske bordsider (Maria 2026-12-25: "de 17 lande kan finde os") =====
+ * One English page per table: child pages of /delivery-in-europe/ with the slugs below. The page only has to exist;
+ * the layout comes from here, and photos, sizes and prices always come from the Danish product. */
+/** Product ID => [slug, name, group, stone, model, bullets, text]. Texts are translated from era_pitch, nothing added. */
+function era_en_tables() {
+    $rome = 'Travertine is the same stone the Romans used to build the Colosseum, and St Peter\'s Basilica is built with it too. Every slab has its own pattern, so no two tables are quite alike.';
+    $nano = 'The table is nano-treated with a matte finish that makes it durable for everyday use.';
+    $two = 'The table is nano-treated with a matte finish and comes in two parts.';
+    return [
+        647 => ['round-travertine-dining-table', 'Round travertine dining table', 'dining', '100% travertine', 'Limone', ['Round dining table in solid travertine', 'Ø120, Ø130 or Ø150 cm, or made to your measurements'],
+            ['Limone is a round dining table with a fluted column base, inspired by the classic design of the 1970s. Both the column and the table top are made of travertine.', $rome, $nano]],
+        2158 => ['round-carrara-marble-dining-table', 'Round Carrara marble dining table', 'dining', 'Carrara marble', 'Snow', ['Round dining table in white Carrara marble', 'Ø130 cm, or made to your measurements'],
+            ['Snow is a round dining table in white Carrara marble from Tuscany, the stone Michelangelo chose for his sculptures. The light base with fine grey veins gives the table a clean and timeless elegance.', 'The column and table top are made of natural stone, in a design based on the classic shapes of the 1970s. The table is nano-treated with a matte finish, so it can be used every day.']],
+        815 => ['rectangular-travertine-dining-table', 'Rectangular travertine dining table', 'dining', '100% travertine', 'Sabbia', ['Rectangular dining table in solid travertine', 'From 180 to 250 cm, or made to your measurements'],
+            ['Sabbia is a rectangular dining table with a solid column base, inspired by the classic design of the 1970s. Both the base and the table top are made of light travertine.', $rome, $two]],
+        879 => ['long-travertine-dining-table', 'Long travertine dining table', 'dining', '100% travertine', 'Melana', ['Long dining table in light travertine', 'From 180 to 250 cm, or made to your measurements'],
+            ['Melana is a dining table with soft, symmetrical lines, inspired by the classics of the 1970s. The light travertine gives a calm and natural surface.', $rome, $two]],
+        2173 => ['oval-travertine-dining-table', 'Oval travertine dining table', 'dining', '100% travertine', 'Lagune', ['Oval dining table in solid travertine', 'Also made to your measurements'],
+            ['Lagune is an oval dining table with soft lines, inspired by the classic design of the 1970s. Both the legs and the table top are made of travertine, so the table stands as one sculpture in the room.', $rome, $nano]],
+        984 => ['oval-travertine-dining-table-200-cm', 'Oval travertine dining table, 200 cm', 'dining', 'Travertine', '', ['Oval dining table in travertine', 'Made in any size and in the stone you prefer'],
+            ['A simple and strong dining table where clean lines meet the raw, organic surface of the stone. It suits both modern and classic rooms, as a dining table, a meeting table or a statement piece at home.', 'The table in the photo measures 200 × 90 × 75 cm, but we make it in exactly the size you need, in travertine, marble or another stone.']],
+        856 => ['square-travertine-dining-table', 'Square travertine dining table', 'dining', '100% travertine', 'Mora', ['Square dining table in travertine', 'From 110 to 150 cm, or made to your measurements'],
+            ['Mora is a square dining table with a column base, where everyone at the table sits equally close. Both the base and the table top are made of light travertine.', $rome, 'The table has a matte finish and comes in two parts.']],
+        866 => ['square-travertine-coffee-table', 'Square travertine coffee table', 'coffee', '100% travertine', 'Fichi', ['Square coffee table in solid travertine', '100, 110 or 120 cm, or made to your measurements'],
+            ['Fichi is a low, square coffee table with a strong and calm shape, inspired by the classic design of the 1970s. Both the base and the table top are made of light travertine.', $rome, $two]],
+        971 => ['round-travertine-coffee-table', 'Round travertine coffee table', 'coffee', '100% travertine', 'Melanza', ['Round coffee table in solid travertine', 'Ø90 or Ø110 cm, or made to your measurements'],
+            ['Melanza is a round coffee table with a column base, inspired by the classic design of the 1970s. Both the column and the table top are made of light travertine.', $rome, $two]],
+        871 => ['set-of-three-travertine-coffee-tables', 'Set of three travertine coffee tables', 'coffee', '100% travertine', 'Mela', ['Three nesting tables in travertine', 'Heights 20, 30 and 40 cm'],
+            ['Mela is three coffee tables in light travertine. Group them at different heights or spread them around the room.', $rome, 'The tables are sold as a set and are nano-treated with a matte finish.']],
+        243 => ['square-calacatta-viola-coffee-table', 'Square Calacatta Viola coffee table', 'coffee', 'Calacatta Viola marble', 'Noci', ['Square coffee or side table in marble', '60 × 60 × 50 cm'],
+            ['Noci is a soft and symmetrical side table in Calacatta Viola with a beautiful contrast between light and dark tones.', 'It looks great on its own and can be used as a coffee table, side table, hall table or bedside table.']],
+    ];
+}
+/** The product shown on the current English table page, or 0. */
+function era_en_id() {
+    static $id = null;
+    if ($id !== null || !did_action('wp')) return (int) $id;
+    $id = 0;
+    $o = get_queried_object();
+    $parent = $o instanceof WP_Post && $o->post_type === 'page' ? get_post($o->post_parent) : null;
+    if ($o instanceof WP_Post && $o->post_parent && $parent && $parent->post_name === 'delivery-in-europe') {
+        foreach (era_en_tables() as $k => $t) if ($t[0] === $o->post_name) $id = $k;
+    }
+    return $id;
+}
+function era_is_en() { return is_page('delivery-in-europe') || era_en_id(); }
+/** Link to the English page of a product, or '' when there is none. */
+function era_en_url($id) {
+    $t = era_en_tables()[$id] ?? null;
+    $p = $t ? get_page_by_path('delivery-in-europe/' . $t[0]) : null;
+    return $p && $p->post_status === 'publish' ? get_permalink($p) : '';
+}
+function era_en_price($p) {
+    $var = $p->is_type('variable');
+    $n = (float) ($var ? $p->get_variation_price('min', true) : wc_get_price_to_display($p));
+    return $n > 0 ? ($var && $n < (float) $p->get_variation_price('max', true) ? 'From ' : '') . 'DKK ' . number_format($n, 0, '.', ',') : '';
+}
+/** "L:180 x B:90 x H:75" => "180 × 90 × 75 cm", "Ø:120 x H:75" => "Ø120, height 75 cm". */
+function era_en_size($s) {
+    if (!preg_match_all('/([ØLBH])\s*:?\s*(\d+(?:\/\d+)*)/u', $s, $m)) return '';
+    $v = array_combine($m[1], $m[2]);
+    if (isset($v['Ø'])) return 'Ø' . $v['Ø'] . (isset($v['H']) ? ', height ' . $v['H'] : '') . ' cm';
+    return isset($v['L'], $v['B'], $v['H']) ? $v['L'] . ' × ' . $v['B'] . ' × ' . $v['H'] . ' cm' : '';
+}
+/** Sizes with prices: [[size, price], ...]. A table in one size uses the measurements of the product. */
+function era_en_sizes($p) {
+    $out = [];
+    foreach ($p->is_type('variable') ? $p->get_children() : [] as $c) {
+        $v = wc_get_product($c);
+        if (!$v || !$v->is_purchasable()) continue;
+        $size = era_en_size(implode(' ', array_map(fn($k) => $v->get_attribute($k), array_keys($v->get_attributes()))));
+        if ($size) $out[] = [$size, (float) wc_get_price_to_display($v)];
+    }
+    usort($out, fn($a, $b) => $a[1] <=> $b[1]);
+    if (!$out && $p->get_length() && $p->get_width() && $p->get_height()) {
+        [$l, $w, $h] = [$p->get_length(), $p->get_width(), $p->get_height()];
+        $round = strpos(era_en_tables()[$p->get_id()][0] ?? '', 'round-') === 0;
+        $out[] = [$round ? "Ø$l, height $h cm" : "$l × $w × $h cm", (float) wc_get_price_to_display($p)];
+    }
+    return $out;
+}
+/** Title and description for Google. */
+function era_en_meta() {
+    $id = era_en_id();
+    $p = $id ? wc_get_product($id) : null;
+    if (!$p) return [];
+    $t = era_en_tables()[$id];
+    $price = era_en_price($p);
+    return [$t[0] => [$t[1] . ' | ERA STUDIO', $t[5][0] . ($price ? ', ' . str_replace('From ', 'from ', $price) . ' incl. Danish VAT' : '') . '. Also made to measure. Delivered to a terminal near you in 16 European countries.']];
+}
+function era_en_card($id) {
+    $p = wc_get_product($id);
+    if (!$p || $p->get_status() !== 'publish') return;
+    $name = era_en_tables()[$id][1];
+    $url = era_en_url($id) ?: $p->get_permalink();
+    echo '<div class="era-eu-item era-eu-' . $id . '"><a href="' . esc_url($url) . '">' . $p->get_image('woocommerce_single', ['alt' => $name, 'loading' => 'lazy']) . '<b>' . esc_html($name) . '</b></a><span>' . esc_html(era_en_price($p)) . '</span></div>';
+}
+add_filter('body_class', fn($c) => era_en_id() ? array_merge($c, ['woocommerce', 'single-product', 'postid-' . era_en_id()]) : $c);
+add_action('template_redirect', function () {
+    if (era_is_en()) ob_start('era_en_chrome');
+}, 1);
+add_action('template_redirect', function () {
+    $id = era_en_id();
+    $p = $id ? wc_get_product($id) : null;
+    if (!$p || $p->get_status() !== 'publish') return;
+    [, $name, $group, $stone, $model, $bullets, $text] = era_en_tables()[$id];
+    $sizes = era_en_sizes($p);
+    $imgs = array_filter(array_merge([$p->get_image_id()], $p->get_gallery_image_ids()));
+    $stones = ['Travertin' => 'Travertine'];
+    get_header(); ?>
+<section class="band wc-band"><div class="wrap"><div class="product era-en">
+  <div class="woocommerce-product-gallery images"><div class="woocommerce-product-gallery__wrapper"><?php
+    foreach (array_values($imgs) as $i => $im) echo '<div class="woocommerce-product-gallery__image"><a>' . wp_get_attachment_image($im, 'woocommerce_single', false, ['alt' => $name . ($i ? ', photo ' . ($i + 1) : ''), 'loading' => $i ? 'lazy' : 'eager']) . '</a></div>'; ?></div></div>
+  <div class="summary entry-summary">
+    <h1 class="product_title entry-title"><?php echo esc_html($name); ?></h1>
+    <p class="price" id="era-en-price"><?php echo esc_html(era_en_price($p)); ?></p>
+    <?php if ($sizes) : ?><p class="era-lead">Size</p><div class="era-sw"><?php foreach ($sizes as $s) echo '<button type="button" data-size="' . esc_attr($s[0]) . '" data-price="' . ($s[1] > 0 ? 'DKK ' . number_format($s[1], 0, '.', ',') : '') . '">' . esc_html($s[0]) . '</button>'; ?></div><?php endif; ?>
+    <div class="era-quote"><a class="btn" href="#forespoergsel">Get a total price</a>
+      <p>We make the table in other sizes and in the stone you prefer. The price includes 25% Danish VAT. Delivery to a terminal near you is added in your quote. Questions? Call <a href="tel:+4540828260">+45 40 82 82 60</a>.</p></div>
+  </div>
+  <section class="era-info"><div class="era-info-l"><h2><?php echo esc_html($model ?: 'Made to measure'); ?></h2><p class="era-sub"><?php echo esc_html($stone); ?></p>
+    <ul class="era-bul"><?php foreach ($bullets as $b) echo '<li>' . esc_html($b) . '</li>'; ?></ul>
+    <div class="era-pitch"><?php foreach ($text as $x) echo '<p>' . esc_html($x) . '</p>'; ?></div></div>
+    <div class="era-info-r era-faq">
+      <details open><summary>Delivery</summary><p>You get a written quote with one total price for the table and delivery to a freight terminal near you, and the expected delivery time. Transport from the terminal to your home is not included. The responsibility for the table passes to you when you, or a haulier you have hired yourself, receive it at the terminal.</p><p><a href="/delivery-in-europe/#terms">Read all delivery terms</a></p></details>
+      <details><summary>Care</summary><p>All our tables have a matte topcoat that protects the stone. Wipe the table with a damp cloth, and do not use acidic cleaning products.</p></details>
+      <details><summary>Made to measure</summary><p>All our tables can be made in the stone and the size you want. Tell us what you have in mind, or send us a photo, and we will give you a price.</p></details>
+    </div></section>
+  <section class="stones"><h2>Available in <em>these stones</em></h2><div class="stones-row"><?php
+    foreach (era_stones() as $n => $s) { $n = $stones[$n] ?? $n; echo '<div class="stone"><div class="stone-img">' . wp_get_attachment_image($s[0], 'medium_large', false, ['loading' => 'lazy', 'alt' => $n, 'sizes' => '(max-width:700px) 45vw, 18vw']) . '</div><span>' . esc_html($n) . '</span></div>'; } ?></div></section>
+  <section class="era-en-form" id="forespoergsel"><h2>Get a total price</h2><p class="lead">Tell us where you live and what you would like. We reply within 24 hours.</p><?php era_eu_form(true, $id); ?></section>
+  <section class="era-en-more"><h2>More tables</h2><div class="era-eu-grid"><?php
+    $more = array_diff(array_keys(array_filter(era_en_tables(), fn($t) => $t[2] === $group)), [$id]);
+    foreach (array_slice($more, 0, 4) as $m) era_en_card($m); ?></div><p><a href="/delivery-in-europe/#tables">See all tables</a></p></section>
+</div></div></section>
+<div class="era-bar" hidden><a class="btn" href="#forespoergsel">Get a total price</a></div>
+<script>
+(function(){
+  var name=<?php echo wp_json_encode($name); ?>,b=document.querySelectorAll('.era-sw button'),t=document.getElementById('eu-besked'),last=t?t.value:'';
+  function pick(x){b.forEach(function(y){y.classList.toggle('on',y===x);y.setAttribute('aria-pressed',y===x)});
+    if(x.dataset.price)document.getElementById('era-en-price').textContent=x.dataset.price;
+    var v=name+', '+x.dataset.size;if(t&&t.value===last){t.value=last=v;}}
+  b.forEach(function(x){x.onclick=function(){pick(x)}});if(b[0])pick(b[0]);
+  var f=document.getElementById('forespoergsel'),bar=document.querySelector('.era-bar');
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){bar.style.visibility=e[0].isIntersecting?'hidden':''}).observe(f);
+})();
+</script>
+<?php get_footer(); exit;
+}, 20);
+/** Menu, footer and cookie box in English on the English pages. Links go to English content only. */
+function era_en_chrome($h) {
+    $id = era_en_id();
+    $home = '/delivery-in-europe/';
+    $da = $id ? get_permalink($id) : '/levering-afhentning/';
+    $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a><a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a><a href="mailto:info@erastudio.dk">Contact</a>';
+    $links = ['dining' => '', 'coffee' => ''];
+    foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
+    $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
+        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a><a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a></div>';
+    $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
+    $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . $home . '" aria-current="page">English</a></div>');
+    $sub('~<nav class="nav".*?</nav>~s', '<nav class="nav" aria-label="Main menu">' . $nav . '</nav>');
+    $sub('~<nav aria-label="Mobilmenu">.*?</nav>~s', '<nav aria-label="Mobile menu">' . $nav . '</nav>');
+    $sub('~<a class="cartlink".*?</a>\s*<a class="btn".*?</a>~s', '<a class="btn" href="#forespoergsel">Get a total price</a>');
+    $sub('~<div class="cols">.*?(<div class="era-social">.*?</div>)\s*</div>\s*</div>~s', fn($m) => '<div class="cols">' . $cols . '<div>' . $m[1] . '</div></div>');
+    return strtr($h, [
+        '© ERA STUDIO, København' => '© ERA STUDIO, Copenhagen', 'ERA STUDIO på Facebook' => 'ERA STUDIO on Facebook', 'ERA STUDIO på Instagram' => 'ERA STUDIO on Instagram',
+        "'Vis billede '" => "'Show photo '", "' af '" => "' of '", 'Forrige billede' => 'Previous photo', 'Næste billede' => 'Next photo',
+        '>Samtykke<' => '>Consent<', '>Detaljer<' => '>Details<', '>Om</button>' => '>About</button>', 'Denne hjemmeside bruger cookies' => 'This website uses cookies',
+        'Vi bruger cookies til at få siden og webshoppen til at fungere, til at forstå hvordan siden bliver brugt, og til at vise relevante annoncer for vores borde. Du bestemmer selv, hvad du siger ja til, og du kan altid ændre dit valg.' => 'We use cookies to make the website and shop work, to understand how the website is used, and to show relevant ads for our tables. You decide what to accept, and you can always change your choice.',
+        '>Nødvendige<' => '>Necessary<', 'Kurv, kasse, betaling og sikkerhed. Siden virker ikke uden.' => 'Cart, checkout, payment and security. The website does not work without them.',
+        '>Statistik<' => '>Statistics<', 'Anonym måling af besøg, så vi kan gøre siden bedre (Google Analytics).' => 'Anonymous measurement of visits, so we can improve the website (Google Analytics).',
+        'Måling og annoncer på Google, Facebook og Instagram.' => 'Measurement and ads on Google, Facebook and Instagram.',
+        'Cookies er små tekstfiler, som gemmes i din browser. Nødvendige cookies må vi bruge uden samtykke. Alle andre cookies kræver dit ja. Dit valg gemmes i 12 måneder, og du kan ændre det når som helst via linket i vores privatlivspolitik.' => 'Cookies are small text files stored in your browser. We may use necessary cookies without consent. All other cookies require your consent. Your choice is stored for 12 months, and you can change it at any time via the link in our privacy policy.',
+        'Læs mere i vores <a href="/kunde-privatlivspolitik/">privatlivspolitik</a>' => 'Read more in our <a href="/kunde-privatlivspolitik/">privacy policy (in Danish)</a>',
+        'Kun nødvendige' => 'Necessary only', 'Tilpas' => 'Customise', 'Gem valg' => 'Save choices', 'Tillad alle cookies' => 'Allow all cookies',
+    ]);
+}
