@@ -782,3 +782,16 @@ html.era-ck-open{overflow:visible}
 .homes figure{flex:0 0 58vw;margin:0;scroll-snap-align:start}
 .mosaic figure img,.homes figure img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 }
+
+/* ===== ERA produktsider (udkast 2026-12-25): læselig kurv-besked, pris på første skærm, kortere side på mobil ===== */
+.woocommerce .woocommerce-message,.woocommerce-page .woocommerce-message{color:var(--ink)!important;background:var(--stone)!important;border:1px solid var(--rule)!important;outline:0;padding:16px 18px!important;font-size:16px}
+.woocommerce .woocommerce-message::before,.woocommerce .woocommerce-message::after{display:none!important;content:none!important}
+.woocommerce .woocommerce-message .button{float:none;order:2;margin:0;background:var(--ink)!important;color:var(--bg)!important;border:1px solid var(--ink)!important;border-radius:0!important;padding:12px 22px!important;font-weight:400;font-size:15px;line-height:1.2}
+@media(max-width:700px){
+.woocommerce .woocommerce-message .button{width:100%;text-align:center}
+.era-gal .woocommerce-product-gallery__wrapper .woocommerce-product-gallery__image img{aspect-ratio:1!important}
+.single-product div.product .summary{padding-top:0!important;margin-top:-38px}
+.single-product .stones .stones-row{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;gap:12px;margin-right:calc(-1 * max(5vw,16px));padding-right:max(5vw,16px);scrollbar-width:none}
+.single-product .stones .stones-row::-webkit-scrollbar{display:none}
+.single-product .stones .stones-row .stone{flex:0 0 42%;scroll-snap-align:start}
+}
