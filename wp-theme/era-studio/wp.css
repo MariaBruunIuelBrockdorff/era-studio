@@ -795,3 +795,9 @@ html.era-ck-open{overflow:visible}
 .single-product .stones .stones-row::-webkit-scrollbar{display:none}
 .single-product .stones .stones-row .stone{flex:0 0 42%;scroll-snap-align:start}
 }
+
+/* ===== ERA produktrettelser (Maria 2026-12-25: "fix også alle dine observationer") ===== */
+/* Rundt Carrara (2158): bordet står nederst i fotoet, så beskær fra toppen */
+.postid-2158 .woocommerce-product-gallery__image img{object-position:50% 88%!important}
+/* Calacatta Viola Fungo (334): har ingen pris endnu og sælges på tilbud, så vis ikke "ikke på lager" */
+.postid-334 .summary .stock{display:none!important}
