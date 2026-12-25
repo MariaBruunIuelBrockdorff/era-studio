@@ -55,6 +55,7 @@ require get_template_directory() . '/inc/etape2.php';
 require get_template_directory() . '/inc/sprog-tekst.php';
 require get_template_directory() . '/inc/sprog.php';
 require get_template_directory() . '/inc/land.php';
+require get_template_directory() . '/inc/anmeldelse.php';
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {

@@ -373,7 +373,7 @@ function era_flow_todo() {
         $rows[] = [trim($n . ' ' . $o->get_billing_last_name()), 'Ordre ' . $nr . ', ' . number_format((float) $o->get_total(), 0, ',', '.') . ' kr.', [['Skriv til kunden', era_flow_mailto($o->get_billing_email(), "Betalingen for ordre $nr blev ikke gennemført", $txt)], ['Se ordren', $o->get_edit_order_url()]]];
     }
     if ($rows) $out[] = ['Betaling ikke gennemført', 'Kunden nåede til betalingen, men ordren er ikke betalt. Tjek ordren, før du skriver.', $rows];
-    return $out;
+    return apply_filters('era_flow_todo', $out);
 }
 function era_flow_html($todo) {
     $h = '<div style="max-width:560px;margin:0 auto;padding:28px 20px;font:16px/1.5 Georgia,serif;color:#2a2925"><p style="font-size:24px;margin:0 0 4px">Dagens kunder</p>';
