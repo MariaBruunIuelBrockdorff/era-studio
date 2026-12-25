@@ -100,9 +100,10 @@ function era_handle_request() {
     $mailed = false;
     if (!$spam) {
         $from = str_replace(['<', '>', '"', ','], '', $navn);
-        $mailed = wp_mail(ERA_REQ_TO, 'Ny forespørgsel: ' . $title, $body, ['Reply-To: ' . $from . ' <' . $email . '>'], $files);
+        $mailed = wp_mail(ERA_REQ_TO, 'Ny forespørgsel: ' . $title, $body . ($id ? "\nNår du har svaret kunden, så tryk her:\n" . era_flow_url($id) . "\n" : ''), ['Reply-To: ' . $from . ' <' . $email . '>'], $files);
     }
     if ($id) update_post_meta($id, '_era_mail', $spam ? 'spam' : ($mailed ? 'ok' : 'fejl'));
+    if ($id && !$spam) era_flow_start($id, $navn, $email, $en, $opkald);
     if (!$id && !$mailed) era_request_answer(false, $en ? 'Your enquiry could not be sent right now. Please call +45 40 82 82 60 or write to info@erastudio.dk.' : 'Din forespørgsel kunne ikke sendes lige nu. Ring på +45 40 82 82 60, eller skriv til info@erastudio.dk.');
 
     set_transient($rk, $sent + 1, HOUR_IN_SECONDS);
@@ -279,3 +280,123 @@ add_action('wp_footer', function () {
 })();
 </script>
 <?php }, 40);
+
+/* ===== ERA opfølgning (Maria 2026-12-25: "ikke miste kunder ... optimere og automatisere") =====
+ * 1. The customer gets a receipt right away. 2. The mail to info@ has a link where Maria marks the case as answered.
+ * 3. One mail every morning, only when something is waiting: enquiries without an answer, quotes to follow up, unpaid orders.
+ * Nothing here is marketing to customers: the receipt is a service message, and Maria sends every follow-up herself. */
+const ERA_FLOW_FOLLOW = 3; // days from the answer to the follow-up
+
+function era_flow_token($id) { return substr(hash_hmac('sha256', 'era-sag-' . $id, wp_salt('auth')), 0, 24); }
+function era_flow_url($id) { return add_query_arg(['era_sag' => $id, 'n' => era_flow_token($id)], home_url('/')); }
+
+/** Opens the case and sends the receipt. The customer's text is not repeated, so the form cannot be used to mail others. */
+function era_flow_start($id, $navn, $email, $en, $opkald) {
+    foreach (['state' => 'ny', 'navn' => $navn, 'kunde' => $email, 'lang' => $en ? 'en' : 'da'] as $k => $v) update_post_meta($id, '_era_' . $k, wp_slash($v));
+    $hej = preg_match('~https?:|www\.|[/@<>]|\.\w{2,}~i', $navn) || mb_strlen($navn) > 60 ? '' : ' ' . $navn;
+    if ($en) {
+        $sub = 'We have received your enquiry';
+        $txt = "Hello$hej,\n\nThank you for your enquiry. We have received it and will reply to you personally within 24 hours.\n\nIf you have photos or measurements, simply reply to this e-mail. If it is urgent, call us on +45 40 82 82 60.\n\nKind regards,\nERA STUDIO\n+45 40 82 82 60\ninfo@erastudio.dk";
+    } else {
+        $sub = 'Vi har modtaget din forespørgsel';
+        $txt = "Hej$hej\n\nTak for din forespørgsel. Vi har modtaget den og " . ($opkald ? 'ringer til dig' : 'svarer dig personligt') . " inden for 24 timer.\n\nHar du billeder eller mål, så svar bare på denne mail. Haster det, så ring til os på +45 40 82 82 60.\n\nVenlig hilsen\nERA STUDIO\n+45 40 82 82 60\ninfo@erastudio.dk";
+    }
+    update_post_meta($id, '_era_kvittering', wp_mail($email, $sub, $txt, ['Reply-To: ERA STUDIO <' . ERA_REQ_TO . '>', 'Auto-Submitted: auto-replied']) ? 'ok' : 'fejl');
+}
+
+/** The page behind the link in Maria's mails. It changes nothing until a button is pressed, so a mail scanner cannot close a case. */
+add_action('template_redirect', function () {
+    if (empty($_GET['era_sag']) || !is_string($_GET['era_sag'])) return;
+    $id = absint($_GET['era_sag']);
+    $ok = is_string($_GET['n'] ?? null) && hash_equals(era_flow_token($id), $_GET['n']) && get_post_type($id) === 'era_request';
+    if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+    nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Referrer-Policy: no-referrer');
+    if (!$ok) wp_die('Linket virker ikke længere. Find forespørgslen i WordPress under Forespørgsler.', 'ERA STUDIO', ['response' => 404]);
+    $new = $_SERVER['REQUEST_METHOD'] === 'POST' && is_string($_POST['status'] ?? null) ? $_POST['status'] : '';
+    if (in_array($new, ['besvaret', 'fulgt', 'solgt', 'lukket', 'ny'], true)) {
+        update_post_meta($id, '_era_state', $new);
+        if ($new === 'besvaret') update_post_meta($id, '_era_svar', time());
+    }
+    $st = get_post_meta($id, '_era_state', true) ?: 'ny';
+    $txt = ['ny' => 'Venter på svar', 'besvaret' => 'Besvaret. Du får en påmindelse om ' . ERA_FLOW_FOLLOW . ' dage, så du kan følge op.', 'fulgt' => 'Du har fulgt op.', 'solgt' => 'Solgt. Tillykke!', 'lukket' => 'Lukket. Du får ikke flere påmindelser.'][$st] ?? $st;
+    $btn = ['besvaret' => 'Jeg har svaret kunden', 'fulgt' => 'Jeg har fulgt op', 'solgt' => 'Solgt', 'lukket' => 'Ikke aktuel'];
+    if ($st === 'ny') unset($btn['fulgt']); else { unset($btn['besvaret']); $btn['ny'] = 'Fortryd'; }
+    unset($btn[$st]); ?>
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forespørgsel | ERA STUDIO</title>
+<style>body{margin:0;background:#171614;color:#efece4;font:18px/1.5 Georgia,serif;display:grid;place-items:center;min-height:100vh}main{width:min(420px,100vw - 40px)}h1{font-weight:400;font-size:30px;margin:0 0 6px}p{margin:0 0 26px}button{display:block;width:100%;margin:0 0 10px;padding:15px;font:inherit;background:none;color:inherit;border:1px solid #5a564d;cursor:pointer}button:first-child{background:#efece4;color:#171614}</style>
+<main><h1><?php echo esc_html(get_post_meta($id, '_era_navn', true) ?: 'Forespørgsel'); ?></h1><p role="status"><?php echo esc_html($txt); ?></p>
+<form method="post"><?php foreach ($btn as $k => $l) echo '<button name="status" value="' . esc_attr($k) . '">' . esc_html($l) . '</button>'; ?></form></main></html>
+<?php exit;
+}, 0);
+
+/** A mail that opens ready to send in Maria's own mail program. */
+function era_flow_mailto($to, $sub, $txt) { return 'mailto:' . rawurlencode($to) . '?subject=' . rawurlencode($sub) . '&body=' . rawurlencode($txt); }
+
+/** What is waiting: [heading, explanation, [[name, detail, [[button, url], ...]], ...]]. */
+function era_flow_todo() {
+    $now = time();
+    $get = fn($state) => get_posts(['post_type' => 'era_request', 'post_status' => 'private', 'numberposts' => 30, 'orderby' => 'date', 'order' => 'ASC', 'date_query' => [['after' => '45 days ago']], 'meta_key' => '_era_state', 'meta_value' => $state]);
+    $out = [];
+    $rows = [];
+    foreach ($get('ny') as $p) {
+        $h = max(1, (int) round(($now - get_post_time('U', true, $p)) / 3600));
+        $rows[] = [get_post_meta($p->ID, '_era_navn', true), 'Har ventet i ' . ($h < 48 ? $h . ($h === 1 ? ' time' : ' timer') : floor($h / 24) . ' dage'), [['Se forespørgslen', admin_url('post.php?post=' . $p->ID . '&action=edit')], ['Jeg har svaret', era_flow_url($p->ID)]]];
+    }
+    if ($rows) $out[] = ['Venter på dit svar', 'I lover svar inden for 24 timer.', $rows];
+    $rows = [];
+    foreach ($get('besvaret') as $p) {
+        $d = ($now - (int) get_post_meta($p->ID, '_era_svar', true)) / DAY_IN_SECONDS;
+        if ($d < ERA_FLOW_FOLLOW || $d > ERA_FLOW_FOLLOW + 7) continue; // reminded for a week, then left alone
+        $n = get_post_meta($p->ID, '_era_navn', true);
+        $en = get_post_meta($p->ID, '_era_lang', true) === 'en';
+        $mail = $en ? era_flow_mailto(get_post_meta($p->ID, '_era_kunde', true), 'Your enquiry at ERA STUDIO', "Hello $n,\n\nI would like to follow up on your enquiry. Do you have any questions about the table, the size or the delivery?\n\nYou are welcome to reply here or call me on +45 40 82 82 60.\n\nKind regards,\nMaria\nERA STUDIO")
+            : era_flow_mailto(get_post_meta($p->ID, '_era_kunde', true), 'Din forespørgsel hos ERA STUDIO', "Hej $n\n\nJeg vil lige følge op på din forespørgsel. Har du spørgsmål til bordet, målene eller leveringen?\n\nDu er velkommen til at svare her eller ringe til mig på +45 40 82 82 60.\n\nVenlig hilsen\nMaria\nERA STUDIO");
+        $rows[] = [$n, 'Du svarede for ' . floor($d) . ' dage siden', [['Skriv til kunden', $mail], ['Markér som færdig', era_flow_url($p->ID)]]];
+    }
+    if ($rows) $out[] = ['Følg op på', 'Mailen til kunden er skrevet for dig. Ret den, hvis du vil, og send.', $rows];
+    $rows = $seen = [];
+    foreach (function_exists('wc_get_orders') ? wc_get_orders(['type' => 'shop_order', 'status' => ['pending', 'failed'], 'limit' => 30, 'orderby' => 'date', 'order' => 'DESC', 'date_created' => '>' . ($now - 3 * DAY_IN_SECONDS)]) : [] as $o) {
+        $m = strtolower($o->get_billing_email());
+        if (!$m || isset($seen[$m]) || !$o->get_date_created() || $now - $o->get_date_created()->getTimestamp() < HOUR_IN_SECONDS) continue;
+        $seen[$m] = 1;
+        // Not when the same customer has paid another order since.
+        if (wc_get_orders(['type' => 'shop_order', 'billing_email' => $o->get_billing_email(), 'status' => wc_get_is_paid_statuses(), 'limit' => 1, 'return' => 'ids', 'date_created' => '>' . $o->get_date_created()->getTimestamp()])) continue;
+        $n = trim($o->get_billing_first_name());
+        $nr = $o->get_order_number();
+        // Only the order and the payment link: this keeps it a service message (Forbrugerombudsmanden 22/03483).
+        $txt = "Hej $n\n\nBetalingen for din ordre $nr hos ERA STUDIO blev ikke gennemført, og der er ikke trukket penge.\n\nDu kan prøve igen her:\n" . $o->get_checkout_payment_url() . "\n\nØnsker du ikke længere ordren, skal du ikke gøre noget.\n\nVenlig hilsen\nMaria\nERA STUDIO\n+45 40 82 82 60";
+        $rows[] = [trim($n . ' ' . $o->get_billing_last_name()), 'Ordre ' . $nr . ', ' . number_format((float) $o->get_total(), 0, ',', '.') . ' kr.', [['Skriv til kunden', era_flow_mailto($o->get_billing_email(), "Betalingen for ordre $nr blev ikke gennemført", $txt)], ['Se ordren', $o->get_edit_order_url()]]];
+    }
+    if ($rows) $out[] = ['Betaling ikke gennemført', 'Kunden nåede til betalingen, men ordren er ikke betalt. Tjek ordren, før du skriver.', $rows];
+    return $out;
+}
+function era_flow_html($todo) {
+    $h = '<div style="max-width:560px;margin:0 auto;padding:28px 20px;font:16px/1.5 Georgia,serif;color:#2a2925"><p style="font-size:24px;margin:0 0 4px">Dagens kunder</p>';
+    foreach ($todo as [$t, $d, $rows]) {
+        $h .= '<p style="font-size:19px;margin:28px 0 0">' . esc_html($t) . ' (' . count($rows) . ')</p><p style="margin:0 0 8px;color:#66625a;font-size:15px">' . esc_html($d) . '</p>';
+        foreach ($rows as [$n, $x, $b]) {
+            $h .= '<div style="border-top:1px solid #d6d0c1;padding:14px 0"><b>' . esc_html($n ?: 'Kunde') . '</b><br>' . esc_html($x) . '<br>';
+            foreach ($b as $i => [$l, $u]) $h .= '<a href="' . esc_url($u, ['https', 'http', 'mailto']) . '" style="display:inline-block;margin:10px 8px 0 0;padding:9px 16px;border:1px solid #2a2925;text-decoration:none;' . ($i ? 'color:#2a2925' : 'background:#2a2925;color:#ffffff') . '">' . esc_html($l) . '</a>';
+            $h .= '</div>';
+        }
+    }
+    return $h . '</div>';
+}
+add_action('era_flow_daily', function () {
+    $day = wp_date('Y-m-d');
+    if (get_option('era_flow_sent') === $day) return;
+    $todo = era_flow_todo();
+    if (!$todo) return;
+    $n = array_sum(array_map(fn($t) => count($t[2]), $todo));
+    if (wp_mail(ERA_REQ_TO, 'Dagens kunder: ' . $n . ($n === 1 ? ' kunde venter' : ' kunder venter'), era_flow_html($todo), ['Content-Type: text/html; charset=UTF-8'])) update_option('era_flow_sent', $day, false);
+});
+/** Every morning at 7 UTC (8 in winter, 9 in summer), through WooCommerce's own scheduler. */
+add_action('init', function () {
+    if (!function_exists('as_schedule_cron_action') || get_transient('era_flow_ok')) return;
+    if (!as_has_scheduled_action('era_flow_daily')) as_schedule_cron_action(time(), '0 7 * * *', 'era_flow_daily', [], 'era');
+    set_transient('era_flow_ok', 1, 12 * HOUR_IN_SECONDS);
+}, 20);
+/** Unpaid orders stay open for three days instead of one hour, so the payment link still works. */
+add_filter('woocommerce_cancel_unpaid_order', fn($cancel, $o) => $cancel && $o->get_date_created() && time() - $o->get_date_created()->getTimestamp() > 3 * DAY_IN_SECONDS, 20, 2);
