@@ -36,7 +36,6 @@ SECTIONS = [
     ('Carrara coffee tables', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
     ('Lys Calacatta coffee tables', '/p/calacatta-coffee-table-2/', '7.500 kr.', 'calacatta-side.jpg'),
     ('Calacatta Viola Porro', '/p/calacatta-viola-porro/', '7.995 kr.', 'viola-porro.jpg'),
-    ('Calacatta Viola Fungo', '/p/calacatta-viola-fungo/', 'Pris på forespørgsel', 'viola-fungo.jpg'),
   ]),
 ]
 
@@ -55,7 +54,7 @@ def shop(limit=None, h='h2', link_to_page=False):
     for sid, title, desc, cat, items in SECTIONS:
         its = items[:limit] if limit else items
         more = f'<a href="borde.html#{sid}">Se alle {title.lower()}</a>' if link_to_page else f'<a href="{SHOP}{cat}">Se kategorien i shoppen</a>'
-        cls = 'prods three' if limit == 3 else 'prods'
+        cls = 'prods three' if len(its) == 3 else 'prods'
         out.append(f'<div class="shopsec" id="{sid}"><div class="sh"><div><{h}>{title}</{h}><p>{desc}</p></div>{more}</div>'
                    f'<div class="{cls}">' + ''.join(card(*i) for i in its) + '</div>' + ('' if link_to_page else ASK) + '</div>')
     return '\n'.join(out) + (ASK if link_to_page else '')

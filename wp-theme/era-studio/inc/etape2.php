@@ -70,7 +70,7 @@ function era_e2_material($slug) {
         'Travertin' => ['rundt-travertin-spisebord', 'firkantet-travertin-stuebord-2', 'rektangulaert-travertin-vintage-stil', 'lyst-travertin-spisebord-i-vintage-stil', 'travertine-spisebord', 'ovalt-travertin-spisebord', 'togo-2', 'rundt-travertin-sofabord', 'coffee-tables-travertin'],
         'Carrara marmor' => ['rundt-carrara-spisebord', 'carrara-coffee-tables-koebes-enkelt-eller-samlet'],
         'Calacatta marmor' => ['calacatta-coffee-table-2'],
-        'Calacatta Viola marmor' => ['calacatta-viola-sofabord', 'calacatta-viola-porro', 'calacatta-viola-fungo'],
+        'Calacatta Viola marmor' => ['calacatta-viola-sofabord', 'calacatta-viola-porro'],
     ];
     foreach ($m as $name => $slugs) if (in_array($slug, $slugs, true)) return $name;
     return '';
@@ -120,7 +120,7 @@ add_action('woocommerce_after_shop_loop', function () {
 }, 30);
 
 /* ---------- Delivery by postcode ---------- */
-/** 'kbh' = included, 'sj' = Zealand, 1.500 kr. extra, 'uden' = pick-up, '' = no valid postcode yet. */
+/** 'kbh' = included, 'sj' = Zealand, 1.875 kr. extra, 'uden' = pick-up, '' = no valid postcode yet. */
 function era_postcode_area($pc) {
     $pc = preg_replace('/\D/', '', (string) $pc);
     if (!preg_match('/^\d{4}$/', $pc)) return '';
@@ -129,7 +129,7 @@ function era_postcode_area($pc) {
     if (($n >= 3000 && $n <= 3699) || ($n >= 4000 && $n <= 4799 && !in_array($n, [4780, 4791, 4792, 4793], true))) return 'sj'; // not Bornholm, Møn and Bogø
     return 'uden';
 }
-const ERA_SJ_SURCHARGE = 1500; // Maria 2026-12-24
+const ERA_SJ_SURCHARGE = 1875; // 1.500 kr. plus VAT per order (Maria 2026-12-25: "Eks moms")
 add_filter('woocommerce_package_rates', function ($rates, $package) {
     if (!era_e2_on() || ($package['destination']['country'] ?? '') !== 'DK') return $rates;
     $area = era_postcode_area($package['destination']['postcode'] ?? '');
@@ -166,7 +166,7 @@ function era_e2_faq() {
         ['Hvordan gør jeg bordet rent?', 'Tør det af med en blød, fugtig klud. Brug ikke syreholdige eller slibende rengøringsmidler.'],
         ['Kan I lave et bord i mine mål?', 'Ja. Vi laver borde i den størrelse, form og sten, du ønsker. Send dine mål, så får du et skriftligt tilbud med fast pris.'],
         ['Hvilke sten kan jeg vælge?', 'Du kan blandt andet vælge travertin, Carrara, Calacatta, Calacatta Viola og Rosso Levanto. Skriv til os, hvis du ønsker en anden sten.'],
-        ['Er levering inkluderet i prisen?', 'Ja, i Storkøbenhavn er levering, indbæring og montering inkluderet. På resten af Sjælland koster det 1.500 kr. ekstra.'],
+        ['Er levering inkluderet i prisen?', 'Ja, i Storkøbenhavn er levering, indbæring og montering inkluderet. På resten af Sjælland koster det 1.875 kr. ekstra inkl. moms.'],
         ['Hvad gør jeg, hvis jeg bor på Fyn eller i Jylland?', 'Du henter bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra. Du får besked, når bordet er klar.'],
         ['Leverer I til andre lande?', 'Ja, vi leverer til en terminal nær dig i Norge, Sverige, Finland, Tyskland, Holland, Belgien, Luxembourg, Frankrig, Østrig, Italien, Spanien, Portugal, Irland, Polen, Slovakiet og Slovenien. Du får en samlet pris for bord og levering, før du bestiller. Transporten fra terminalen og hjem til dig sørger du selv for.'],
         ['Hvor lang er leveringstiden?', 'Leveringstiden er normalt 3-4 uger fra din bestilling. Vi kontakter dig og aftaler dag og tidsrum.'],

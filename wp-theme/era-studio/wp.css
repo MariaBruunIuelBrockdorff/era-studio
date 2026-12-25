@@ -801,8 +801,6 @@ html.era-ck-open{overflow:visible}
 .postid-2158 .woocommerce-product-gallery__image img{object-position:50% 88%!important}
 /* Travertin spisebord (984): mindst muligt af bladteksten øverst i fotoet */
 .postid-984 .woocommerce-product-gallery__image img{object-position:50% 100%!important}
-/* Calacatta Viola Fungo (334): har ingen pris endnu og sælges på tilbud, så vis ikke "ikke på lager" */
-.postid-334 .summary .stock{display:none!important}
 
 /* ===== ERA galleri i fast ramme (Maria 2026-12-25): stort billede med pile, de næste to til venstre ===== */
 @media(min-width:861px){
@@ -929,3 +927,7 @@ html.era-ck-open{overflow:visible}
 @media(max-width:700px){.era-cat-q dl div{grid-template-columns:1fr}}
 .era-vis tbody a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.era-vis thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.era-vis tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}.era-vis th,.era-vis td{border:0;padding:0}.era-vis td:nth-child(3){grid-column:1/-1;grid-row:2;opacity:.75}.era-vis td:nth-child(2){display:none}}
+
+/* Kontaktsiden: formularen får plads som på de andre sider */
+.prose .ux-row:has(.era-lead-form){display:block}
+.prose .ux-col:has(.era-lead-form){max-width:680px}

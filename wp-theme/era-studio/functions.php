@@ -56,6 +56,7 @@ require get_template_directory() . '/inc/sprog-tekst.php';
 require get_template_directory() . '/inc/sprog.php';
 require get_template_directory() . '/inc/land.php';
 require get_template_directory() . '/inc/anmeldelse.php';
+// inc/crm.php (the Make coupling) is not on the live site: Maria handles CRM and Make. It is loaded only when that is approved.
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
@@ -77,6 +78,7 @@ add_action('template_redirect', function () {
         '/product-category/vintage-murano-pendel-travertin-borde/' => '/product-category/spisebord/',
         '/showroom/' => '/kontakt/',
         '/p/travertine-spisebord-ovalt/' => '/p/rundt-carrara-spisebord/', // the same table was listed twice
+        '/p/calacatta-viola-fungo/' => '/product-category/stuebord/', // taken out of the shop, Maria 2026-12-25
         '/product-category/shop/' => '/shop/',
         '/privatlivspolitik-english/' => '/kunde-privatlivspolitik/', // old Palm Deco text
         '/levering/' => '/pre-loved/', // old "sell your vintage furniture" page, Maria 2026-12-24
@@ -460,7 +462,7 @@ function era_delivery_lines() {
     return [
         'Leveringstiden er normalt 3-4 uger fra din bestilling.',
         'Vi leverer gratis i Storkøbenhavn, inklusive indbæring og montering.',
-        'På resten af Sjælland koster levering, indbæring og montering 1.500 kr. ekstra.',
+        'På resten af Sjælland koster levering, indbæring og montering 1.875 kr. ekstra inkl. moms.',
         'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
         'Bordet er forsikret, hvis det bliver skadet under transporten.',
     ];
