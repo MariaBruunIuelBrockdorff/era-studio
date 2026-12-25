@@ -72,6 +72,9 @@ add_action('template_redirect', function () {
         '/product-category/standerlampe/' => '/shop/',
         '/product-category/vintage-murano-pendel-travertin-borde/' => '/product-category/spisebord/',
         '/showroom/' => '/kontakt/',
+        '/p/travertine-spisebord-ovalt/' => '/p/rundt-carrara-spisebord/', // the same table was listed twice
+        '/product-category/shop/' => '/shop/',
+        '/privatlivspolitik-english/' => '/kunde-privatlivspolitik/', // old Palm Deco text
         '/levering/' => '/pre-loved/', // old "sell your vintage furniture" page, Maria 2026-12-24
     ];
     $path = trailingslashit(strtolower(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: ''));
@@ -88,10 +91,9 @@ add_filter('rank_math/json_ld', function ($data) {
         $data[$k]['url'] = home_url('/');
         $data[$k]['email'] = 'info@erastudio.dk';
         $data[$k]['telephone'] = '+45 40 82 82 60';
-        $data[$k]['legalName'] = 'W.W.W Investment Holding ApS';
+        unset($data[$k]['legalName'], $data[$k]['openingHours']); // Maria: company name not shown, no fixed opening hours
         $data[$k]['vatID'] = 'DK43233491';
         $data[$k]['address'] = ['@type' => 'PostalAddress', 'addressLocality' => 'København', 'addressCountry' => 'DK'];
-        $data[$k]['openingHours'] = ['Mo,Tu,We,Th,Fr 09:00-17:00'];
         $data[$k]['sameAs'] = [
             'https://www.instagram.com/era____studio/',
             'https://www.facebook.com/Erastudiocph/',
@@ -382,7 +384,7 @@ add_filter('rank_math/sitemap/exclude_post_type', function ($exclude, $type) {
 }, 10, 2);
 /** Lamp categories (redirected) stay out of the sitemap. */
 add_filter('rank_math/sitemap/entry', function ($url, $type, $object) {
-    $gone = ['vintage-lamper', 'vintage-murano-pendel-travertin-borde'];
+    $gone = ['shop', 'vintage-lamper', 'vintage-murano-pendel-travertin-borde'];
     if ($type === 'term' && is_object($object) && in_array($object->slug, $gone, true)) return false;
     return $url;
 }, 10, 3);

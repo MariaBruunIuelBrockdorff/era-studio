@@ -23,6 +23,9 @@ function era_e2_meta() {
             'ovalt-travertin-spisebord' => ['Ovalt travertin spisebord, Lagune | ERA STUDIO', "Ovalt spisebord i 100 % travertin med bløde linjer. {pris} $lev Laves også i dine mål."],
             'togo-2' => ['Ovalt travertin spisebord 200 x 90 cm | ERA STUDIO', "Ovalt spisebord i travertin, 200 x 90 x 75 cm. {pris} $lev Laves også i dine mål."],
             'rundt-travertin-sofabord' => ['Rundt travertin sofabord Ø90 og Ø110 | ERA STUDIO', "Rundt sofabord i travertin, Ø90 eller Ø110 cm. {pris} $lev Laves også i dine mål."],
+            'coffee-tables-travertin' => ['3 travertin sofaborde i forskellige højder | ERA STUDIO', "Tre sofaborde i travertin, 50 x 50 cm i højderne 20, 30 og 40 cm. {pris} $lev Laves også i dine mål."],
+            'calacatta-viola-sofabord' => ['Sengebord og sidebord i marmor, Calacatta Viola | ERA STUDIO', "Firkantet bord i Calacatta Viola marmor, 60 x 60 cm. Kan bruges som sengebord, sidebord eller sofabord. {pris} $lev"],
+            'calacatta-viola-porro' => ['Rundt marmor sidebord, Calacatta Viola | ERA STUDIO', "Rundt sidebord i Calacatta Viola marmor. {pris} $lev Laves også i dine mål."],
         ],
         'product_cat' => [
             'spisebord' => ['Spiseborde i travertin og marmor | ERA STUDIO', 'Runde, ovale, kvadratiske og rektangulære spiseborde i travertin og marmor. Priser inkl. levering og montering i Storkøbenhavn. Laves også i dine mål.'],
@@ -79,6 +82,7 @@ add_filter('rank_math/json_ld', function ($data) {
     foreach ($data as $k => $e) {
         if (!is_array($e) || !in_array('Product', (array) ($e['@type'] ?? ''), true)) continue;
         $data[$k]['name'] = wp_strip_all_tags($p->get_name());
+        if ($m = era_e2_current()) $data[$k]['description'] = $m[1]; // same text as in Google, with the right delivery terms
         $data[$k]['brand'] = ['@type' => 'Brand', 'name' => 'ERA STUDIO'];
         $data[$k]['sku'] = $p->get_sku() ?: (string) $p->get_id();
         if ($mat = era_e2_material($p->get_slug())) $data[$k]['material'] = $mat;
@@ -445,3 +449,50 @@ function era_en_chrome($h) {
         'Kun nødvendige' => 'Necessary only', 'Tilpas' => 'Customise', 'Gem valg' => 'Save choices', 'Tillad alle cookies' => 'Allow all cookies',
     ]);
 }
+
+/* ---------- ERA synlighed: compare tables, image texts, old pages ---------- */
+/** "180 × 90 × 75 cm" from the size of a variation or the measurements of the product, in Danish. */
+function era_vis_sizes($p) {
+    $out = [];
+    // A table in one size can carry it as an attribute ("B:50 L:50 H:20/30/40"), which is more exact than the shipping measurements.
+    $one = $p->is_type('variable') ? '' : (string) $p->get_attribute('pa_stoerrelse');
+    $one = strpos($one, ',') === false ? era_en_size($one) : '';
+    foreach ($one ? [[$one]] : era_en_sizes($p) as $s) {
+        if (preg_match('/^Ø(\d+)(?:, height (\d+))? cm$/u', $s[0], $m)) $out[] = ['Ø' . $m[1], $m[2] ?? ''];
+        elseif (preg_match('/^(\d+) × (\d+) × ([\d\/]+) cm$/u', $s[0], $m)) $out[] = [$m[1] . ' × ' . $m[2], $m[3]];
+    }
+    if (!$out) return '';
+    $h = array_unique(array_column($out, 1));
+    $a = array_values(array_unique(array_column($out, 0)));
+    $last = array_pop($a);
+    return ($a ? implode(', ', $a) . ' og ' : '') . $last . ' cm' . (count($h) === 1 && $h[0] !== '' ? ', højde ' . preg_replace('/, (\d+)$/', ' og $1', str_replace('/', ', ', $h[0])) . ' cm' : '');
+}
+/** All tables of the category side by side: name, stone, size and price come from the products, so they never go out of date. */
+function era_vis_table() {
+    if (!is_product_category(['spisebord', 'stuebord']) || is_paged()) return;
+    $rows = '';
+    foreach (wc_get_products(['category' => [get_queried_object()->slug], 'status' => 'publish', 'visibility' => 'catalog', 'limit' => 40, 'orderby' => 'title', 'order' => 'ASC']) as $p) {
+        $var = $p->is_type('variable');
+        $n = (float) ($var ? $p->get_variation_price('min', true) : wc_get_price_to_display($p));
+        if ($n <= 0) continue;
+        $from = $var && $n < (float) $p->get_variation_price('max', true) ? 'Fra ' : '';
+        $rows .= '<tr><th scope="row"><a href="' . esc_url($p->get_permalink()) . '">' . esc_html($p->get_name()) . '</a></th><td>' . esc_html(era_e2_material($p->get_slug())) . '</td><td>' . esc_html(era_vis_sizes($p)) . '</td><td>' . $from . number_format($n, 0, ',', '.') . ' kr.</td></tr>';
+    }
+    if ($rows) echo '<section class="era-vis"><h2>Mål og priser samlet</h2><p>Priserne er inklusive levering og montering i Storkøbenhavn. Alle borde kan også laves i dine egne mål.</p><table><thead><tr><th scope="col">Bord</th><th scope="col">Sten</th><th scope="col">Mål</th><th scope="col">Pris</th></tr></thead><tbody>' . $rows . '</tbody></table></section>';
+}
+add_action('woocommerce_after_shop_loop', 'era_vis_table', 25);
+
+/** Product images: the name of the product as the image text, so Google Images knows what the photo shows. */
+add_filter('woocommerce_gallery_image_html_attachment_image_params', function ($a, $id) {
+    global $product;
+    if ($product instanceof WC_Product && era_is_table($product) && !era_is_en()) $a['alt'] = wp_strip_all_tags($product->get_name());
+    return $a;
+}, 20, 2);
+add_filter('woocommerce_product_get_image', function ($html, $p) {
+    return $p instanceof WC_Product && era_is_table($p) ? preg_replace('/ alt="[^"]*"/', ' alt="' . esc_attr(wp_strip_all_tags($p->get_name())) . '"', $html, 1) : $html;
+}, 20, 2);
+
+/** Pages that only redirect are not listed for Google. */
+add_filter('rank_math/sitemap/entry', function ($url, $type, $o) {
+    return $type === 'post' && is_object($o) && in_array($o->post_name ?? '', ['levering', 'privatlivspolitik-english'], true) ? false : $url;
+}, 20, 3);
