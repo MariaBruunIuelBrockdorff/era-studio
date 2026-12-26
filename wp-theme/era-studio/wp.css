@@ -942,3 +942,25 @@ html.era-ck-open{overflow:visible}
 .foot .langs>div{display:grid;grid-template-columns:repeat(2,max-content);column-gap:clamp(24px,3vw,48px)}
 .foot .cols>div>h4+p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--ink)}
 @media(max-width:860px){.foot .cols>div>a,.foot .langs a{overflow-wrap:anywhere}}
+
+/* ===== ERA pænere sider på de andre sprog (Maria 2026-12-26: "tekst og billeder står pænere"): everything on the same left edge, words beside the middle of the photo ===== */
+.cm-room{align-items:center}
+.era-en-stones{padding-top:clamp(48px,6vw,96px)}
+.era-en-stones .cm-title{margin-bottom:clamp(36px,4vw,64px)}
+.prose:has(>.era-eu-grid){max-width:1320px}
+.prose:has(>.era-eu-grid)>.lead{max-width:34em}
+.era-eu-item a{text-decoration:none}.era-eu-item a:hover b{text-decoration:underline;text-underline-offset:3px}
+.era-eu-item img{margin-bottom:10px}
+@media(min-width:861px){
+.era-eu-grid{gap:clamp(36px,4vw,56px) clamp(14px,1.6vw,24px)}
+.era-eu-grid:has(>:nth-child(5)):not(:has(>:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}
+.prose:has(>.era-eu-grid){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(28px,5vw,80px);align-items:start}
+.prose:has(>.era-eu-grid)>*{grid-column:1/-1}
+.prose:has(>.era-eu-grid)>h2:not(#tables,#coffee){grid-column:1;margin:clamp(36px,4vw,60px) 0 0;text-wrap:balance}
+.prose:has(>.era-eu-grid)>h2:not(#tables,#coffee)+:is(p,ol,ul){grid-column:2;margin:clamp(42px,4.4vw,66px) 0 0;max-width:46em}
+.prose:has(>.era-eu-grid) :is(.era-cat-q,#forespoergsel){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(28px,5vw,80px);align-items:start;border-top:1px solid var(--rule);margin-top:clamp(48px,5vw,72px);padding-top:clamp(32px,3.4vw,48px)}
+.prose:has(>.era-eu-grid) :is(.era-cat-q,#forespoergsel)>*{grid-column:2}
+.prose:has(>.era-eu-grid) :is(.era-cat-q,#forespoergsel)>h2{grid-column:1;grid-row:1/span 4;margin:0;text-wrap:balance}
+.prose:has(>.era-eu-grid) .era-cat-q dl{border-top:0}.prose:has(>.era-eu-grid) .era-cat-q dl div:first-child{padding-top:4px}
+}
+@media(max-width:860px){.prose .era-eu-grid{gap:30px 12px}.cm-room{align-items:start}}
