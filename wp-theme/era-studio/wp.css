@@ -841,15 +841,15 @@ html.era-ck-open{overflow:visible}
 .single-product .era-en .era-lead{margin:18px 0 10px;text-align:left}.era-en .era-quote{margin-top:22px}
 .era-en .era-faq{align-self:start}.era-en .stones{margin-top:0;border-top:0}
 
-.woocommerce ul.products li.product .price{color:inherit}
-.woocommerce ul.products li.product .button{background:none;color:inherit;padding:0 0 3px;border:0;border-bottom:1px solid currentColor;border-radius:0;font-weight:400}
-.woocommerce ul.products li.product .button:hover{background:none;color:inherit;opacity:.65}
-
 /* ===== ERA custom made (Maria 2026-12-25: "løftet udseendet lidt mere til hotel og restaurant niveau") ===== */
 .cm-pic{overflow:hidden;background:var(--stone)}
 .cm-pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.03)}
-.cm-top img{object-position:50% 25%}
-.cm-top::after{background:linear-gradient(180deg,rgba(20,18,15,.3),rgba(20,18,15,.5))}
+/* The table in the middle, the words below it (Maria 2026-12-26: "få det mere i centrum") */
+.cm-top{place-items:end center}
+.cm-top .in{padding-bottom:clamp(28px,4vw,56px)}
+.cm-top img{object-position:50% 56%}
+.cm-top::after{background:linear-gradient(180deg,rgba(20,18,15,.12),rgba(20,18,15,.62))}
+@media(max-width:700px){.cm-top img{top:-20%;height:120%}}
 .cm-lead{padding:clamp(48px,6vw,90px) max(5vw,16px);text-align:center}
 .cm-lead .lead{margin:0 auto;font-size:clamp(19px,1.8vw,25px);line-height:1.5;color:var(--ink);text-wrap:balance}
 .cm-title{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,6vw,110px);padding-inline:max(5vw,16px)}
@@ -931,3 +931,8 @@ html.era-ck-open{overflow:visible}
 /* Kontaktsiden: formularen får plads som på de andre sider */
 .prose .ux-row:has(.era-lead-form){display:block}
 .prose .ux-col:has(.era-lead-form){max-width:680px}
+
+/* Kategorisider: pris og knap i sidens egen stil */
+.woocommerce ul.products li.product .price{color:inherit}
+.woocommerce ul.products li.product .button{background:none;color:inherit;padding:0 0 3px;border:0;border-bottom:1px solid currentColor;border-radius:0;font-weight:400}
+.woocommerce ul.products li.product .button:hover{background:none;color:inherit;opacity:.65}

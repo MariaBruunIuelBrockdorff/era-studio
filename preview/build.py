@@ -10,12 +10,12 @@ SHOP = 'https://erastudio.dk'
 SECTIONS = [
   ('spiseborde', 'Spiseborde', 'Rektangulære, runde og ovale spiseborde i travertin og marmor.', '/product-category/spisebord/', [
     ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'rect-chrome.jpg'),
-    ('Travertin rundt spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'd-round-fluted.jpg'),
+    ('Rundt travertin spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'd-round-fluted.jpg'),
     ('Ovalt travertin spisebord', '/p/ovalt-travertin-spisebord/', '24.000 kr.', 'p-oval.jpg'),
-    ('Travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'm-travertine-rect.jpg'),
-    ('Rundt Carrara spisebord', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'm-carrara-round.jpg'),
-    ('Travertin spisebord', '/p/togo-2/', '24.000 kr.', 'm-togo2.jpg'),
-    ('Lyst rektangulært travertin spisebord', '/p/lyst-travertin-spisebord-i-vintage-stil/', 'Fra 22.995 kr.', 'regtangle.jpg'),
+    ('Kvadratisk travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'm-travertine-rect.jpg'),
+    ('Rundt marmor spisebord i hvid Carrara', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'm-carrara-round.jpg'),
+    ('Ovalt travertin spisebord, 200 cm', '/p/togo-2/', '24.000 kr.', 'm-togo2.jpg'),
+    ('Langt travertin spisebord', '/p/lyst-travertin-spisebord-i-vintage-stil/', 'Fra 22.995 kr.', 'regtangle.jpg'),
     ('Rundt spisebord i hvid Calacatta, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'm-calacatta-round.jpg'),
     ('Ovalt spisebord i Calacatta Viola, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'd-viola-oval.jpg'),
     ('Rundt travertin spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'd-rim.jpg'),
@@ -23,19 +23,19 @@ SECTIONS = [
     ('Rektangulært travertin spisebord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'IMG-4806-1-600x800.jpg'),
   ]),
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
-    ('Fichi sofabord i travertin', '/p/firkantet-travertin-stuebord-2/', 'Fra 16.995 kr.', 'fichi-3.jpg'),
+    ('Firkantet travertin sofabord', '/p/firkantet-travertin-stuebord-2/', 'Fra 16.995 kr.', 'fichi-3.jpg'),
     ('Ottekantet travertin sofabord i vintage stil', 'custom-made.html#forespoergsel', '12.000 kr.', 'octagon.jpg'),
     ('Rundt travertin sofabord', '/p/rundt-travertin-sofabord/', '17.995 kr.', 'c-round-fluted.jpg'),
-    ('3 travertin coffee tables', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
-    ('Calacatta Viola sofabord', '/p/calacatta-viola-sofabord/', '6.995 kr.', 'm-viola-sofabord.jpg'),
+    ('3 travertin sofaborde i forskellige højder', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
+    ('Firkantet Calacatta Viola sofabord', '/p/calacatta-viola-sofabord/', '6.995 kr.', 'm-viola-sofabord.jpg'),
     ('Carrara sofaborde i sæt, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'c-carrara-four.jpg'),
     ('Travertin sofaborde i flere højder, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'c-steps-grey.jpg'),
     ('Calacatta sofabord, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'calacatta-top.jpg'),
   ]),
   ('sideborde', 'Sideborde og piedestaler', 'Små borde i marmor til sofa, seng og entré. Købes enkeltvis eller samlet.', '/product-category/stuebord/', [
-    ('Carrara coffee tables', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
-    ('Lys Calacatta coffee tables', '/p/calacatta-coffee-table-2/', '7.500 kr.', 'calacatta-side.jpg'),
-    ('Calacatta Viola Porro', '/p/calacatta-viola-porro/', '7.995 kr.', 'viola-porro.jpg'),
+    ('Carrara marmor sofabord, 50 x 50 cm', '/p/carrara-coffee-tables-koebes-enkelt-eller-samlet/', '7.500 kr.', 'carrara-coffee.jpg'),
+    ('Calacatta marmor sofabord, 50 x 50 cm', '/p/calacatta-coffee-table-2/', '7.500 kr.', 'calacatta-side.jpg'),
+    ('Rundt Calacatta Viola sidebord', '/p/calacatta-viola-porro/', '7.995 kr.', 'viola-porro.jpg'),
   ]),
 ]
 
