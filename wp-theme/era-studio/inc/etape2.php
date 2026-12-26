@@ -539,7 +539,7 @@ add_action('template_redirect', function () {
     ob_start();
     era_partial('custom-made');
     preg_match_all('/<img[^>]*>/', ob_get_clean(), $m);
-    $alts = ['Round travertine dining table by a black steel spiral staircase', 'Round travertine dining table with chairs and a lit lamp in the background', 'Low travertine tables at three heights with candles and a chess set', 'Close-up of a round travertine table top', 'Rectangular travertine dining table with chairs in front of a black steel glass wall', 'Round travertine dining table made to measure', 'Stool in natural stone in a bathroom'];
+    $alts = ['Oval white marble dining table on two octagonal pedestals', 'Round travertine dining table with chairs and a lit lamp in the background', 'Low travertine tables at three heights with candles and a chess set', 'Close-up of a round travertine table top', 'Rectangular travertine dining table with chairs in front of a black steel glass wall', 'Round travertine dining table made to measure', 'Stool in natural stone in a bathroom'];
     $img = fn($i) => isset($m[0][$i]) ? preg_replace('/ alt="[^"]*"/', ' alt="' . $alts[$i] . '"', $m[0][$i]) : '';
     get_header(); ?>
 <main>
