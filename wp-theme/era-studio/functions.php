@@ -51,10 +51,17 @@ require get_template_directory() . '/inc/shortcodes.php';
 require get_template_directory() . '/inc/request-form.php';
 require get_template_directory() . '/inc/preloved.php';
 require get_template_directory() . '/inc/trade.php';
+require get_template_directory() . '/inc/etape2.php';
+require get_template_directory() . '/inc/sprog-tekst.php';
+require get_template_directory() . '/inc/sprog.php';
+require get_template_directory() . '/inc/land.php';
+require get_template_directory() . '/inc/anmeldelse.php';
+// inc/crm.php (the Make coupling) is not on the live site: Maria handles CRM and Make. It is loaded only when that is approved.
 
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
-    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er altid inklusive levering og montering.</p>';
+    if (era_lead_on_product()) return; // the quote button and its text replace this
+    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er inklusive levering og montering i Storkøbenhavn.</p>';
 }, 25);
 
 /** 301 redirects for removed pages (lamps removed 2 Dec 2026), so old links and Google rankings land on a real page. */
@@ -70,6 +77,11 @@ add_action('template_redirect', function () {
         '/product-category/standerlampe/' => '/shop/',
         '/product-category/vintage-murano-pendel-travertin-borde/' => '/product-category/spisebord/',
         '/showroom/' => '/kontakt/',
+        '/p/travertine-spisebord-ovalt/' => '/p/rundt-carrara-spisebord/', // the same table was listed twice
+        '/p/calacatta-viola-fungo/' => '/product-category/stuebord/', // taken out of the shop, Maria 2026-12-25
+        '/product-category/shop/' => '/shop/',
+        '/privatlivspolitik-english/' => '/kunde-privatlivspolitik/', // old Palm Deco text
+        '/levering/' => '/pre-loved/', // old "sell your vintage furniture" page, Maria 2026-12-24
     ];
     $path = trailingslashit(strtolower(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: ''));
     if (isset($map[$path])) {
@@ -85,10 +97,9 @@ add_filter('rank_math/json_ld', function ($data) {
         $data[$k]['url'] = home_url('/');
         $data[$k]['email'] = 'info@erastudio.dk';
         $data[$k]['telephone'] = '+45 40 82 82 60';
-        $data[$k]['legalName'] = 'W.W.W Investment Holding ApS';
+        unset($data[$k]['legalName'], $data[$k]['openingHours']); // Maria: company name not shown, no fixed opening hours
         $data[$k]['vatID'] = 'DK43233491';
         $data[$k]['address'] = ['@type' => 'PostalAddress', 'addressLocality' => 'København', 'addressCountry' => 'DK'];
-        $data[$k]['openingHours'] = ['Mo,Tu,We,Th,Fr 09:00-17:00'];
         $data[$k]['sameAs'] = [
             'https://www.instagram.com/era____studio/',
             'https://www.facebook.com/Erastudiocph/',
@@ -379,7 +390,7 @@ add_filter('rank_math/sitemap/exclude_post_type', function ($exclude, $type) {
 }, 10, 2);
 /** Lamp categories (redirected) stay out of the sitemap. */
 add_filter('rank_math/sitemap/entry', function ($url, $type, $object) {
-    $gone = ['vintage-lamper', 'vintage-murano-pendel-travertin-borde'];
+    $gone = ['shop', 'vintage-lamper', 'vintage-murano-pendel-travertin-borde'];
     if ($type === 'term' && is_object($object) && in_array($object->slug, $gone, true)) return false;
     return $url;
 }, 10, 3);
@@ -451,7 +462,7 @@ function era_delivery_lines() {
     return [
         'Leveringstiden er normalt 3-4 uger fra din bestilling.',
         'Vi leverer gratis i Storkøbenhavn, inklusive indbæring og montering.',
-        'På resten af Sjælland leverer vi mod et tillæg, som afhænger af adressen. Vi kontakter dig efter din bestilling og aftaler levering og pris.',
+        'På resten af Sjælland koster levering, indbæring og montering 1.875 kr. ekstra inkl. moms.',
         'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
         'Bordet er forsikret, hvis det bliver skadet under transporten.',
     ];
@@ -509,6 +520,7 @@ add_filter('woocommerce_product_tabs', function ($tabs) {
     if (isset($tabs['additional_information'])) $tabs['additional_information']['title'] = 'Mål';
     $tabs['era_delivery'] = ['title' => 'Levering', 'priority' => 40, 'callback' => function () {
         foreach (era_delivery_lines() as $l) echo '<p>' . esc_html($l) . '</p>';
+        echo '<p>Bor du i et andet land, leverer vi til en terminal nær dig. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Se de 16 lande, og få en samlet pris</a>.</p>';
         echo '<p><a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '">Læs vores handelsbetingelser</a></p>';
     }];
     return $tabs;
@@ -541,10 +553,10 @@ jQuery(function($){
 </script>
 <?php }, 30);
 
-/* Product gallery in Audo style: large photo on the right, the other photos in a column on the left. Click a photo to show it large. */
+/* Product gallery in Audo style: a fixed frame with one large sliding photo (arrows) and the next two photos on the left (Maria 2026-12-25). */
 add_filter('woocommerce_gallery_image_size', fn() => 'woocommerce_single');
 add_action('wp_footer', function () {
-    if (!is_product()) return; ?>
+    if (!is_product() && !era_en_id()) return; ?>
 <script>
 (function(){
   var g=document.querySelector('.woocommerce-product-gallery'),w=g&&g.querySelector('.woocommerce-product-gallery__wrapper');
@@ -552,21 +564,30 @@ add_action('wp_footer', function () {
   var items=[].slice.call(w.querySelectorAll(':scope > .woocommerce-product-gallery__image'));
   g.classList.add('era-gal');
   if(items.length<2){g.classList.add('era-gal-1');return;}
-  var side=document.createElement('div');side.className='era-side';
-  items.slice(1).forEach(function(it){side.appendChild(it);});
-  w.appendChild(side);
+  // Fixed frame: one large photo that slides, and the next one or two photos in a column on the left.
+  var i=0,n=items.length,side=document.createElement('div');side.className='era-side era-side-'+Math.min(n-1,2);
+  items.forEach(function(it){[].forEach.call(it.querySelectorAll('img'),function(m){m.loading='eager';});});
+  function img(k){return items[k%n].querySelector('img');}
+  function draw(){
+    [].forEach.call(side.children,function(b,k){
+      var m=img(i+1+k),t=b.firstElementChild;
+      if(t.getAttribute('src')!==m.getAttribute('src')){t.src=m.getAttribute('src');}
+      b.setAttribute('aria-label','Vis billede '+((i+1+k)%n+1)+' af '+n);
+    });
+  }
+  function go(k,jump){i=(k+n)%n;w.scrollTo({left:items[i].offsetLeft-items[0].offsetLeft,behavior:jump?'auto':'smooth'});draw();}
+  for(var k=0;k<Math.min(n-1,2);k++){
+    var b=document.createElement('button');b.type='button';b.innerHTML='<img alt="">';
+    (function(k){b.onclick=function(){go(i+1+k);};})(k);side.appendChild(b);
+  }
+  g.appendChild(side);draw();
   var nav=document.createElement('div');nav.className='era-gnav';
   nav.innerHTML='<button type="button" aria-label="Forrige billede">&larr;</button><button type="button" aria-label="Næste billede">&rarr;</button>';
   g.appendChild(nav);
-  nav.children[0].onclick=function(){w.scrollBy({left:-w.clientWidth,behavior:'smooth'});};
-  nav.children[1].onclick=function(){w.scrollBy({left:w.clientWidth,behavior:'smooth'});};
-  side.addEventListener('click',function(e){
-    var it=e.target.closest('.woocommerce-product-gallery__image');if(!it||innerWidth<861)return;
-    e.preventDefault();e.stopImmediatePropagation();
-    var main=w.firstElementChild,ph=document.createElement('span');
-    w.replaceChild(ph,main);side.replaceChild(main,it);w.replaceChild(it,ph);
-    if(innerWidth<861)g.scrollIntoView({behavior:'smooth'});
-  },true);
+  nav.children[0].onclick=function(){go(i-1);};
+  nav.children[1].onclick=function(){go(i+1);};
+  var t;w.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){i=Math.round(w.scrollLeft/w.clientWidth);draw();},120);},{passive:true});
+  addEventListener('resize',function(){go(i,true);});
 })();
 </script>
 <?php }, 5);
@@ -726,7 +747,7 @@ add_action('template_redirect', function () {
 function era_aud() {
     if (!era_pro_live() && !current_user_can('manage_options')) return;
     $pro = is_page('professionelle') || is_page('b2b');
-    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a></div>';
+    echo '<div class="era-aud"><a href="/"' . ($pro ? '' : ' aria-current="page"') . '>Privat</a><span>|</span><a href="/professionelle/"' . ($pro ? ' aria-current="page"' : '') . '>Professionel</a><span>|</span><a href="' . esc_url((is_product() ? era_en_url(get_queried_object_id()) : (is_page('specialfremstillede-moebler') ? era_en_cm_url() : (is_page('kontakt') ? era_en_p('en/contact') : (is_page('levering-afhentning') ? '/delivery-in-europe/' : '')))) ?: (era_en_p('en') ?: '/delivery-in-europe/')) . '" lang="en">English</a><span>|</span><button type="button" class="era-land-open">Vælg land</button></div>';
 }
 
 /* ===== ERA store billeder (Maria 2026-12-15: Shop borde-rækker i fuld bredde som Audo) =====

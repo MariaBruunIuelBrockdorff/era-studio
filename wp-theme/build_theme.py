@@ -57,6 +57,13 @@ form = form.replace('{{PRIVAT}}', '').replace('{{HOTEL}}', '')
 form = form.replace('name="filer" type="file" multiple', 'name="filer[]" type="file" multiple')
 form = form.replace('<input type="checkbox" name="produkt"', '<input type="checkbox" name="produkt[]"')
 form = form.replace('</form>', '</form>\n<?php endif; ?>')
+# Short form (Maria 2026-12-24), shown when era_lead_show(). The long form stays until it is approved.
+form = "<?php if (function_exists('era_lead_show') && era_lead_show()) : era_lead_form(); else : ?>\n" + form + "\n<?php endif; ?>"
+
+def lead_copy(s):
+    for tag, new in (('LEADH', 'Lad os skabe dit drømmemøbel'), ('LEADP', 'Fortæl os lidt om dine ønsker, så hjælper vi dig med design, materialer og et personligt tilbud.')):
+        s = re.sub(f'<!--{tag}-->(.*?)<!--/{tag}-->', lambda m: f"<?php echo function_exists('era_lead_show') && era_lead_show() ? '{new}' : '{m.group(1)}'; ?>", s)
+    return s
 
 header = rd('header.html').replace(
     '<a class="btn" href="custom-made.html#forespoergsel">Start et projekt</a>',
@@ -67,7 +74,7 @@ parts = {
     'footer': rd('footer.html'),
     'front': rd('index.body.html').replace('{{SHOP_TEASER}}', g['shop'](4, 'h3', True)).replace('<section class="story" id="custom-made">', "<?php if (function_exists('era_pl_home')) era_pl_home(); ?>\n<section class=\"story\" id=\"custom-made\">", 1),
     'borde': rd('borde.body.html').replace('{{SHOP_FULL}}', g['shop']()),
-    'custom-made': rd('custom-made.body.html').replace('{{FORM}}', form),
+    'custom-made': lead_copy(rd('custom-made.body.html')).replace('{{FORM}}', form),
 }
 
 if OUT.exists(): shutil.rmtree(OUT)
