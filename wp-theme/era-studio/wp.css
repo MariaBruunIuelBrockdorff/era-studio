@@ -937,3 +937,8 @@ html.era-ck-open{overflow:visible}
 .woocommerce ul.products li.product .price{color:inherit}
 .woocommerce ul.products li.product .button{background:none;color:inherit;padding:0 0 3px;border:0;border-bottom:1px solid currentColor;border-radius:0;font-weight:400}
 .woocommerce ul.products li.product .button:hover{background:none;color:inherit;opacity:.65}
+
+/* Footer on the other languages: four short columns like the Danish one (Maria 2026-12-26) */
+.foot .langs>div{display:grid;grid-template-columns:repeat(2,max-content);column-gap:clamp(24px,3vw,48px)}
+.foot .cols>div>h4+p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--ink)}
+@media(max-width:860px){.foot .cols>div>a,.foot .langs a{overflow-wrap:anywhere}}

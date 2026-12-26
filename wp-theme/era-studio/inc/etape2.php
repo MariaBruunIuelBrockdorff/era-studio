@@ -754,11 +754,12 @@ function era_en_chrome($h) {
     $contact = '<a href="' . (esc_url(era_en_p('en/contact')) ?: 'mailto:info@erastudio.dk') . '">Contact</a>';
     $cm = era_en_cm_url() ? '<a href="' . esc_url(era_en_cm_url()) . '">Custom made</a>' : '';
     $nav = '<a href="' . $home . '#dining">Dining tables</a><a href="' . $home . '#coffee">Coffee tables</a>' . $cm . $mat . '<a href="' . $home . '#how">How it works</a><a href="' . $home . '#terms">Delivery</a>' . $contact;
-    $links = ['dining' => '', 'coffee' => ''];
-    foreach (['travertine-dining-tables' => 'dining', 'travertine-coffee-tables' => 'coffee', 'marble-tables' => 'coffee'] as $k => $g) $links[$g] .= era_en_cat_link($k);
-    foreach (era_en_tables() as $k => $t) if ($u = era_en_url($k)) $links[$t[2]] .= '<a href="' . esc_url($u) . '">' . esc_html($t[1]) . '</a>';
-    $cols = '<div><h4>Dining tables</h4>' . $links['dining'] . '</div><div><h4>Coffee tables</h4>' . $links['coffee'] . '</div>'
-        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $cm . $mat . $contact . '<a href="' . $home . '#terms">Delivery terms</a><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a><a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a>' . era_sprog_links() . '</div>';
+    // Four short columns like the Danish footer (Maria 2026-12-26). The single tables are linked from the overview pages.
+    $tables = implode('', array_map('era_en_cat_link', ['travertine-dining-tables', 'travertine-coffee-tables', 'marble-tables']));
+    $cols = '<div><h4>Tables</h4>' . $tables . '<a href="' . $home . '#dining">See all tables</a>' . $cm . '</div>'
+        . '<div><h4>Customer service</h4><a href="#forespoergsel">Get a total price</a>' . $contact . '<a href="' . $home . '#terms">Delivery terms</a>' . $mat . '<a href="/kunde-privatlivspolitik/" hreflang="da">Privacy policy (in Danish)</a></div>'
+        . '<div class="langs"><h4>Language</h4><div>' . era_sprog_links() . '</div></div>'
+        . '<div><h4>Contact</h4><p>Call or write, and we find the right table together</p><a href="tel:+4540828260">+45 40 82 82 60</a><a href="mailto:info@erastudio.dk">info@erastudio.dk</a>';
     $sub = function ($re, $new) use (&$h) { $h = preg_replace_callback($re, fn($m) => is_callable($new) ? $new($m) : $new, $h, 1) ?? $h; };
     $l = era_sprog(); // the other languages are made from this one (inc/sprog.php)
     $sub('~<div class="era-aud">.*?</div>~s', '<div class="era-aud"><a href="' . esc_url($da) . '" hreflang="da" lang="da">Dansk</a><span>|</span><a href="' . esc_url($l ? era_alts()['en'] : $front) . '" hreflang="en" lang="en"' . ($l ? '' : ' aria-current="page"') . '>English</a>' . ($l ? '<span>|</span><a href="' . esc_url(era_alts()[$l] ?? '/' . $l . '/') . '" hreflang="' . $l . '" lang="' . $l . '" aria-current="page">' . era_sprogs()[$l][2] . '</a>' : '') . '<span>|</span><button type="button" class="era-land-open">Choose country</button></div>');
@@ -767,7 +768,7 @@ function era_en_chrome($h) {
     $sub('~<nav class="nav".*?</nav>~s', '<nav class="nav" aria-label="Main menu">' . $nav . '</nav>');
     $sub('~<nav aria-label="Mobilmenu">.*?</nav>~s', '<nav aria-label="Mobile menu">' . $nav . '</nav>');
     $sub('~<a class="cartlink".*?</a>\s*<a class="btn".*?</a>~s', '<a class="btn" href="#forespoergsel">Get a total price</a>');
-    $sub('~<div class="cols">.*?(<div class="era-social">.*?</div>)\s*</div>\s*</div>~s', fn($m) => '<div class="cols">' . $cols . '<div>' . $m[1] . '</div></div>');
+    $sub('~<div class="cols">.*?(<div class="era-social">.*?</div>)\s*</div>\s*</div>~s', fn($m) => '<div class="cols">' . $cols . $m[1] . '</div></div>');
     return strtr($h, [
         '© ERA STUDIO, København' => '© ERA STUDIO, Copenhagen', 'ERA STUDIO på Facebook' => 'ERA STUDIO on Facebook', 'ERA STUDIO på Instagram' => 'ERA STUDIO on Instagram',
         "'Vis billede '" => "'Show photo '", "' af '" => "' of '", 'Forrige billede' => 'Previous photo', 'Næste billede' => 'Next photo',
