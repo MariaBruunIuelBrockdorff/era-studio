@@ -35,7 +35,12 @@ function era_anm_status($o) {
     if ($s === 'nej') return 'nej';
     if (strpos($s, 'sendt') === 0) return 'sendt';
     $lev = era_anm_leveret($o);
-    if (!$lev) return 'ikke_leveret';
+    if (!$lev) {
+        // An order this old was delivered long ago: marking it delivered today must not reopen the 30 days.
+        $k = $o->get_date_created();
+        if (!$k || time() - $k->getTimestamp() < 270 * DAY_IN_SECONDS) return 'ikke_leveret';
+        return era_anm_samtykke($o->get_billing_email()) ? 'klar' : 'for_sent';
+    }
     if (strpos($s, 'vent:') === 0 && (int) substr($s, 5) > time()) return 'vent';
     $d = (time() - $lev) / DAY_IN_SECONDS;
     // A customer Maria is helping first keeps the place in the queue: the wait does not count.
