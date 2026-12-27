@@ -31,12 +31,14 @@ function era_e2_meta() {
             'spisebord' => ['Spiseborde i travertin og marmor | ERA STUDIO', 'Runde, ovale, kvadratiske og rektangulære spiseborde i travertin og marmor. Priser inkl. levering og montering i Storkøbenhavn. Laves også i dine mål.'],
             'stuebord' => ['Sofaborde i travertin og marmor | ERA STUDIO', 'Sofaborde og sideborde i travertin, Carrara og Calacatta. Priser inkl. levering og montering i Storkøbenhavn. Laves også i dine mål.'],
             'narutrsten-plader-sten-marmor' => ['Natursten i travertin og marmor | ERA STUDIO', 'Natursten i travertin og marmor til gulve, vægge og møbler. Få rådgivning og et tilbud på dit projekt hos ERA STUDIO i København.'],
+            'dekoration' => ['Natursten pr. m² i travertin og marmor | ERA STUDIO', 'Se natursten pr. m² i Calacatta Viola, Carrara Cristallo, Rosso Levanto og flere slags travertin. Skriv til ERA STUDIO og få et tilbud til dit projekt.'],
             'natursten' => ['Natursten til projekter i marmor og travertin | ERA STUDIO', 'Se vores marmor og travertin til køkken, bad, gulve og møbler. Vi rådgiver fra valg af sten til det færdige resultat.'],
         ],
         'page' => [
             'levering-afhentning' => ['Levering af stenborde i Danmark og Europa | ERA STUDIO', 'Levering og montering er inkluderet i Storkøbenhavn. Vi leverer også til en terminal nær dig i 16 andre lande. Få en samlet pris.'],
             'delivery-in-europe' => ['Travertine and marble tables delivered in Europe | ERA STUDIO', 'Dining and coffee tables in travertine and marble from Copenhagen, also made to measure. Delivered to a terminal near you in 16 European countries.'],
             'specialfremstillede-moebler' => ['Spisebord på specialmål i travertin og marmor | ERA STUDIO', 'Få lavet dit bord i den sten og de mål, du ønsker. Borde, bordplader og håndvaske i marmor og travertin. Få et uforpligtende tilbud.'],
+            'professionelle' => ['Natursten og borde til professionelle | ERA STUDIO', 'Borde og natursten til arkitekter, indretningsdesignere, hoteller, restauranter og forhandlere. Fra ét bord til hele projekter i travertin og marmor.'],
         ] + era_en_meta(),
     ];
 }
@@ -88,8 +90,8 @@ add_filter('rank_math/json_ld', function ($data) {
         if ($mat = era_e2_material($p->get_slug())) $data[$k]['material'] = $mat;
         // One set of measurements is wrong for a table that is sold in several sizes.
         if ($p->is_type('variable')) unset($data[$k]['height'], $data[$k]['width'], $data[$k]['depth'], $data[$k]['weight']);
-        // Without a price the offer is invalid in Google, so it is left out.
-        if ($p->get_price() === '' || (float) $p->get_price() <= 0) unset($data[$k]['offers']);
+        // Google calls a product without a price invalid, so stone sold on request has no product data.
+        if ($p->get_price() === '' || (float) $p->get_price() <= 0) unset($data[$k]);
     }
     return $data;
 }, 120);
@@ -519,7 +521,7 @@ add_filter('rank_math/json_ld', function ($data) {
     $img = array_values(array_filter(array_map(fn($i) => wp_get_attachment_image_url($i, 'full'), array_slice(array_merge([$p->get_image_id()], $p->get_gallery_image_ids()), 0, 4))));
     $data['era_table'] = ['@type' => 'Product', '@id' => $url . '#table', 'name' => era_en_tables()[$id][1], 'description' => era_en_tables()[$id][6][0], 'image' => $img, 'sku' => $p->get_sku() ?: (string) $id,
         'brand' => ['@type' => 'Brand', 'name' => 'ERA STUDIO'], 'material' => era_en_tables()[$id][3],
-        'offers' => ['@type' => 'Offer', 'url' => $url, 'price' => number_format($price, 2, '.', ''), 'priceCurrency' => get_woocommerce_currency(), 'seller' => ['@id' => home_url('/#organization')]]];
+        'offers' => ['@type' => 'Offer', 'url' => $url, 'price' => number_format($price, 2, '.', ''), 'priceCurrency' => get_woocommerce_currency(), 'availability' => 'https://schema.org/' . ($p->is_in_stock() ? 'InStock' : 'OutOfStock'), 'seller' => ['@id' => home_url('/#organization')]]];
     return $data;
 }, 120);
 
