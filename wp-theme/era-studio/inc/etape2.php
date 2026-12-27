@@ -11,7 +11,7 @@ function era_e2_on() { return era_e2_live() || current_user_can('manage_options'
 /* ---------- Google titles and descriptions ---------- */
 /** Slug => [title, description]. {pris} is the product's current lowest price, so it never goes out of date. */
 function era_e2_meta() {
-    $lev = 'inkl. levering og montering i Storkøbenhavn.';
+    $lev = 'inkl. levering til vores terminal i Avedøre Holme.';
     return [
         'product' => [
             'rundt-carrara-spisebord' => ['Rundt marmor spisebord i hvid Carrara | ERA STUDIO', "Rundt spisebord i hvid Carrara marmor fra Toscana med mat overflade. {pris} $lev Laves også i dine mål."],
@@ -28,14 +28,14 @@ function era_e2_meta() {
             'calacatta-viola-porro' => ['Rundt marmor sidebord, Calacatta Viola | ERA STUDIO', "Rundt sidebord i Calacatta Viola marmor. {pris} $lev Laves også i dine mål."],
         ],
         'product_cat' => [
-            'spisebord' => ['Spiseborde i travertin og marmor | ERA STUDIO', 'Runde, ovale, kvadratiske og rektangulære spiseborde i travertin og marmor. Priser inkl. levering og montering i Storkøbenhavn. Laves også i dine mål.'],
-            'stuebord' => ['Sofaborde i travertin og marmor | ERA STUDIO', 'Sofaborde og sideborde i travertin, Carrara og Calacatta. Priser inkl. levering og montering i Storkøbenhavn. Laves også i dine mål.'],
+            'spisebord' => ['Spiseborde i travertin og marmor | ERA STUDIO', 'Runde, ovale, kvadratiske og rektangulære spiseborde i travertin og marmor. Hjemlevering på Sjælland kan vælges til. Laves også i dine mål.'],
+            'stuebord' => ['Sofaborde i travertin og marmor | ERA STUDIO', 'Sofaborde og sideborde i travertin, Carrara og Calacatta. Hjemlevering på Sjælland kan vælges til. Laves også i dine mål.'],
             'narutrsten-plader-sten-marmor' => ['Natursten i travertin og marmor | ERA STUDIO', 'Natursten i travertin og marmor til gulve, vægge og møbler. Få rådgivning og et tilbud på dit projekt hos ERA STUDIO i København.'],
             'dekoration' => ['Natursten pr. m² i travertin og marmor | ERA STUDIO', 'Se natursten pr. m² i Calacatta Viola, Carrara Cristallo, Rosso Levanto og flere slags travertin. Skriv til ERA STUDIO og få et tilbud til dit projekt.'],
             'natursten' => ['Natursten til projekter i marmor og travertin | ERA STUDIO', 'Se vores marmor og travertin til køkken, bad, gulve og møbler. Vi rådgiver fra valg af sten til det færdige resultat.'],
         ],
         'page' => [
-            'levering-afhentning' => ['Levering af stenborde i Danmark og Europa | ERA STUDIO', 'Levering og montering er inkluderet i Storkøbenhavn. Vi leverer også til en terminal nær dig i 16 andre lande. Få en samlet pris.'],
+            'levering-afhentning' => ['Levering af stenborde i Danmark og Europa | ERA STUDIO', 'Levering til vores terminal i Avedøre Holme er med i prisen. Vælg hjemlevering til på Sjælland, eller få en samlet pris til 16 andre lande.'],
             'delivery-in-europe' => ['Travertine and marble tables delivered in Europe | ERA STUDIO', 'Dining and coffee tables in travertine and marble from Copenhagen, also made to measure. Delivered to a terminal near you in 16 European countries.'],
             'specialfremstillede-moebler' => ['Spisebord på specialmål i travertin og marmor | ERA STUDIO', 'Få lavet dit bord i den sten og de mål, du ønsker. Borde, bordplader og håndvaske i marmor og travertin. Få et uforpligtende tilbud.'],
             'professionelle' => ['Natursten og borde til professionelle | ERA STUDIO', 'Borde og natursten til arkitekter, indretningsdesignere, hoteller, restauranter og forhandlere. Fra ét bord til hele projekter i travertin og marmor.'],
@@ -122,38 +122,75 @@ add_action('woocommerce_after_shop_loop', function () {
 }, 30);
 
 /* ---------- Delivery by postcode ---------- */
-/** 'kbh' = included, 'sj' = Zealand, 1.875 kr. extra, 'uden' = pick-up, '' = no valid postcode yet. */
+/** 'sj' = Zealand with Storkøbenhavn, home delivery as an extra, 'uden' = pick-up, '' = no valid postcode yet. */
 function era_postcode_area($pc) {
     $pc = preg_replace('/\D/', '', (string) $pc);
     if (!preg_match('/^\d{4}$/', $pc)) return '';
     $n = (int) $pc;
-    if ($n >= 1000 && $n <= 2999) return 'kbh'; // Storkøbenhavn, approved by Maria 2026-12-24
-    if (($n >= 3000 && $n <= 3699) || ($n >= 4000 && $n <= 4799 && !in_array($n, [4780, 4791, 4792, 4793], true))) return 'sj'; // not Bornholm, Møn and Bogø
+    if (($n >= 1000 && $n <= 3699) || ($n >= 4000 && $n <= 4799 && !in_array($n, [4780, 4791, 4792, 4793], true))) return 'sj'; // not Bornholm, Møn and Bogø
     return 'uden';
 }
-const ERA_SJ_SURCHARGE = 1875; // 1.500 kr. plus VAT per order (Maria 2026-12-25: "Eks moms")
+const ERA_HJEM = 3495; // home delivery on Zealand, VAT included, per order; the price in all texts comes from here
+function era_hjem_pris() { return number_format(ERA_HJEM, 0, ',', '.') . ' kr.'; }
+add_shortcode('era_hjem_pris', 'era_hjem_pris');
 add_filter('woocommerce_package_rates', function ($rates, $package) {
     if (!era_e2_on() || ($package['destination']['country'] ?? '') !== 'DK') return $rates;
     $area = era_postcode_area($package['destination']['postcode'] ?? '');
-    if ($area === '') return $rates;
     $out = $rates;
     foreach ($rates as $id => $r) {
         if ((int) $r->get_instance_id() === 8) $out[$id]->set_label('Afhentning på vores terminal i Avedøre Holme');
         // The site's own methods: 7 = delivery, 8 = pick-up at the terminal.
         if ((int) $r->get_instance_id() === 7) {
             if ($area === 'uden') unset($out[$id]);
-            if ($area === 'sj') {
+            else {
                 // The surcharge is the price the customer pays, VAT included.
                 $taxes = wc_tax_enabled() ? WC_Tax::get_shipping_tax_rates() : [];
-                $tax = $taxes ? WC_Tax::calc_inclusive_tax(ERA_SJ_SURCHARGE, $taxes) : [];
-                $out[$id]->set_cost(ERA_SJ_SURCHARGE - array_sum($tax));
+                $tax = $taxes ? WC_Tax::calc_inclusive_tax(ERA_HJEM, $taxes) : [];
+                $out[$id]->set_cost(ERA_HJEM - array_sum($tax));
                 $out[$id]->set_taxes($tax);
-                $out[$id]->set_label('Levering, indbæring og montering på Sjælland uden for Storkøbenhavn');
+                $out[$id]->set_label('Hjemlevering med indbæring, udpakning og bortskaffelse af emballage');
+                // An extra the customer must choose: the terminal comes first, and the new id drops an earlier choice.
+                $home = $out[$id];
+                unset($out[$id]);
+                $home->set_id($id . ':hjem');
+                $out[$id . ':hjem'] = $home;
             }
         }
     }
     return $out ?: $rates; // never leave the customer without a way to order
 }, 20, 2);
+/** Home delivery as a box to tick. Without JavaScript the customer sees the two choices as a normal list. */
+add_action('wp_footer', function () {
+    if (!era_e2_on() || (!is_cart() && !is_checkout())) return; ?>
+<script>
+(function(){
+  if(!window.jQuery)return;
+  var refocus=false;
+  function box(){
+    var home=document.querySelector('#shipping_method input[value$=":hjem"]');
+    if(!home)return;
+    var ul=home.closest('ul'),stay=ul.querySelector('input:not([value$=":hjem"])');
+    if(!stay||ul.hidden)return;
+    var price=home.parentNode.querySelector('.amount'),d=document.createElement('div');
+    d.className='era-hjem';
+    d.innerHTML='<p><span>Til vores terminal i Avedøre Holme</span><span>Inkluderet</span></p><label><input type="checkbox"><span>Ja tak, levér bordet hjem til mig på Sjælland<b></b><small>Vi bærer bordet ind, pakker det ud og tager emballagen med. Bordet er forsikret hele vejen.</small></span></label>';
+    d.querySelector('b').textContent='+ '+(price?price.textContent.trim().replace(/,00/,''):'');
+    var c=d.querySelector('input');
+    c.checked=home.checked;
+    c.addEventListener('change',function(){var r=c.checked?home:stay;refocus=true;r.checked=true;jQuery(r).trigger('change');});
+    var row=ul.closest('#order_review tr');
+    if(row){ // a row of its own, so the box gets the full width of the order table
+      var tr=document.createElement('tr'),td=document.createElement('td');
+      td.colSpan=2;td.appendChild(d);tr.appendChild(td);row.parentNode.insertBefore(tr,row.nextSibling);
+    }else ul.parentNode.insertBefore(d,ul);
+    ul.hidden=true;
+    if(refocus){refocus=false;c.focus({preventScroll:true});}
+  }
+  box();
+  jQuery(document.body).on('updated_checkout updated_cart_totals updated_shipping_method',box);
+})();
+</script>
+<?php }, 30);
 /** The preview differs per user, so the cached rates must too. */
 add_filter('woocommerce_cart_shipping_packages', function ($packages) {
     foreach ($packages as $k => $p) $packages[$k]['era_e2'] = era_e2_on() ? 1 : 0;
@@ -168,7 +205,7 @@ function era_e2_faq() {
         ['Hvordan gør jeg bordet rent?', 'Tør det af med en blød, fugtig klud. Brug ikke syreholdige eller slibende rengøringsmidler.'],
         ['Kan I lave et bord i mine mål?', 'Ja. Vi laver borde i den størrelse, form og sten, du ønsker. Send dine mål, så får du et skriftligt tilbud med fast pris.'],
         ['Hvilke sten kan jeg vælge?', 'Du kan blandt andet vælge travertin, Carrara, Calacatta, Calacatta Viola og Rosso Levanto. Skriv til os, hvis du ønsker en anden sten.'],
-        ['Er levering inkluderet i prisen?', 'Ja, i Storkøbenhavn er levering, indbæring og montering inkluderet. På resten af Sjælland koster det 1.875 kr. ekstra inkl. moms.'],
+        ['Er levering inkluderet i prisen?', 'Levering til vores terminal i Avedøre Holme er med i prisen. Bor du på Sjælland, kan du vælge hjemlevering til for ' . era_hjem_pris() . ' inkl. moms. Så bærer vi bordet ind, pakker det ud og tager emballagen med. Bordet er forsikret hele vejen.'],
         ['Hvad gør jeg, hvis jeg bor på Fyn eller i Jylland?', 'Du henter bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra. Du får besked, når bordet er klar.'],
         ['Leverer I til andre lande?', 'Ja, vi leverer til en terminal nær dig i Norge, Sverige, Finland, Tyskland, Holland, Belgien, Luxembourg, Frankrig, Østrig, Italien, Spanien, Portugal, Irland, Polen, Slovakiet og Slovenien. Du får en samlet pris for bord og levering, før du bestiller. Transporten fra terminalen og hjem til dig sørger du selv for.'],
         ['Hvor lang er leveringstiden?', 'Leveringstiden er normalt 3-4 uger fra din bestilling. Vi kontakter dig og aftaler dag og tidsrum.'],
@@ -608,7 +645,7 @@ add_action('template_redirect', function () {
     <li><h3>Enquiry</h3><p>Tell us about the room, the measurements and your wishes. Feel free to send sketches, drawings or inspiration.</p></li>
     <li><h3>Advice</h3><p>We help you choose stone, surface and dimensions, so the piece suits the way it will be used.</p></li>
     <li><h3>Quote</h3><p>You receive a written quote with one total price and the expected delivery time.</p></li>
-    <li><h3>Production and delivery</h3><p>We make your order and deliver it to a terminal near you in 16 European countries. In Greater Copenhagen, delivery and installation are included.</p></li>
+    <li><h3>Production and delivery</h3><p>We make your order and deliver it to a terminal near you in 16 European countries.</p></li>
   </ol>
 </div></section>
 <section class="band stoneband" id="forespoergsel"><div class="wrap split" style="align-items:start">
@@ -813,7 +850,7 @@ function era_vis_table() {
         $from = $var && $n < (float) $p->get_variation_price('max', true) ? 'Fra ' : '';
         $rows .= '<tr><th scope="row"><a href="' . esc_url($p->get_permalink()) . '">' . esc_html($p->get_name()) . '</a></th><td>' . esc_html(era_e2_material($p->get_slug())) . '</td><td>' . esc_html(era_vis_sizes($p)) . '</td><td>' . $from . number_format($n, 0, ',', '.') . ' kr.</td></tr>';
     }
-    if ($rows) echo '<section class="era-vis"><h2>Mål og priser samlet</h2><p>Priserne er inklusive levering og montering i Storkøbenhavn. Alle borde kan også laves i dine egne mål.</p><table><thead><tr><th scope="col">Bord</th><th scope="col">Sten</th><th scope="col">Mål</th><th scope="col">Pris</th></tr></thead><tbody>' . $rows . '</tbody></table></section>';
+    if ($rows) echo '<section class="era-vis"><h2>Mål og priser samlet</h2><p>Priserne er inklusive levering til vores terminal i Avedøre Holme. Alle borde kan også laves i dine egne mål.</p><table><thead><tr><th scope="col">Bord</th><th scope="col">Sten</th><th scope="col">Mål</th><th scope="col">Pris</th></tr></thead><tbody>' . $rows . '</tbody></table></section>';
 }
 add_action('woocommerce_after_shop_loop', 'era_vis_table', 25);
 

@@ -183,7 +183,7 @@ add_action('woocommerce_single_product_summary', function () {
     if (!era_lead_on_product()) return;
     global $product;
     echo '<div class="era-quote"><a class="btn ghost" data-era-quote href="' . esc_url(home_url('/specialfremstillede-moebler/#forespoergsel')) . '">Få et tilbud på dine specialmål</a>';
-    echo '<p>Vi laver bordet i andre størrelser og i den sten, du ønsker. Ring gerne på <a href="tel:+4540828260">+45 40 82 82 60</a>. Prisen er inklusive levering og montering i Storkøbenhavn. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Vi leverer også til 16 andre lande</a>.</p></div>';
+    echo '<p>Vi laver bordet i andre størrelser og i den sten, du ønsker. Ring gerne på <a href="tel:+4540828260">+45 40 82 82 60</a>. Prisen er inklusive levering til vores terminal i Avedøre Holme. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Vi leverer også til 16 andre lande</a>.</p></div>';
 }, 31);
 add_action('wp_footer', function () {
     if (!era_lead_on_product()) return;

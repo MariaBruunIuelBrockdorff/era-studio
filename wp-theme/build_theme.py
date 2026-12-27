@@ -37,6 +37,7 @@ def clean(s):
     s = s.replace('<!--INSTAGRAM-->', '<?php era_instagram(); ?>')
     s = s.replace('<!--HEROVIDEO-->', '<?php era_hero_video(); ?>')
     s = s.replace('<!--MOREHOMES-->', '<?php era_more_homes(); ?>')
+    s = s.replace('[HJEMPRIS]', '<?php echo era_hjem_pris(); ?>')
     s = s.replace('<!--NEWSLETTER-->', '<?php era_newsletter(); ?>')
     s = s.replace('<a class="logo" href="index.html">ERA STUDIO</a>', '<a class="logo" href="/" aria-label="ERA STUDIO"><?php era_logo(); ?></a>')
     s = s.replace('<a class="biglogo" href="index.html">ERA STUDIO</a>', '<a class="biglogo" href="/" aria-label="ERA STUDIO"><?php era_logo(); ?></a>')

@@ -61,7 +61,7 @@ require get_template_directory() . '/inc/anmeldelse.php';
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
     if (era_lead_on_product()) return; // the quote button and its text replace this
-    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er inklusive levering og montering i Storkøbenhavn.</p>';
+    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er inklusive levering til vores terminal i Avedøre Holme.</p>';
 }, 25);
 
 /** 301 redirects for removed pages (lamps removed 2 Dec 2026), so old links and Google rankings land on a real page. */
@@ -373,7 +373,7 @@ function era_b2b_page() { ?>
       </tbody>
     </table></div>
   <?php endforeach; ?>
-  <p class="muted" style="margin-top:24px">Bordpriser er inklusive levering og montering. Natursten pr. m² er uden levering. Alle borde kan laves i en anden sten eller andre mål; skriv for en pris.</p>
+  <p class="muted" style="margin-top:24px">Bordpriser er inklusive levering til vores terminal i Avedøre Holme. Natursten pr. m² er uden levering. Alle borde kan laves i en anden sten eller andre mål; skriv for en pris.</p>
   <p><a class="btn" href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">Log ud</a></p>
 </div></section>
 <?php endif; ?>
@@ -461,10 +461,10 @@ JS;
 function era_delivery_lines() {
     return [
         'Leveringstiden er normalt 3-4 uger fra din bestilling.',
-        'Vi leverer gratis i Storkøbenhavn, inklusive indbæring og montering.',
-        'På resten af Sjælland koster levering, indbæring og montering 1.875 kr. ekstra inkl. moms.',
+        'Levering til vores terminal i Avedøre Holme er med i prisen.',
+        'Bor du på Sjælland, kan du vælge hjemlevering til for ' . era_hjem_pris() . ' inkl. moms. Så bærer vi bordet ind, pakker det ud og tager emballagen med.',
         'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
-        'Bordet er forsikret, hvis det bliver skadet under transporten.',
+        'Bordet er forsikret under hele vores transport.',
     ];
 }
 add_action('woocommerce_email_before_order_table', function ($order, $sent_to_admin, $plain_text, $email) {

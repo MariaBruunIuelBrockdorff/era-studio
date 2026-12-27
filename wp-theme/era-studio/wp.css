@@ -964,3 +964,14 @@ html.era-ck-open{overflow:visible}
 .prose:has(>.era-eu-grid) .era-cat-q dl{border-top:0}.prose:has(>.era-eu-grid) .era-cat-q dl div:first-child{padding-top:4px}
 }
 @media(max-width:860px){.prose .era-eu-grid{gap:30px 12px}.cm-room{align-items:start}}
+
+/* Home delivery as a box to tick (cart and checkout). */
+#shipping_method[hidden]{display:none!important}
+.era-hjem{font-size:16px;line-height:1.45;color:var(--ink);padding:4px 0 8px}
+.era-hjem p{display:flex;justify-content:space-between;gap:16px;margin:0 0 16px}
+.era-hjem label{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--ink);padding:16px;margin:0;cursor:pointer}
+.era-hjem input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.era-hjem b{display:block;font-weight:400;margin-top:4px}
+.era-hjem small{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted)}
+#order_review td:has(>.era-hjem){padding:0 0 12px}
+#order_review td .era-hjem,#order_review td .era-hjem *{text-align:left}
