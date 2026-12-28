@@ -12,7 +12,7 @@ SECTIONS = [
     ('Rektangulært travertin spisebord', '/p/rektangulaert-travertin-vintage-stil/', 'Fra 22.995 kr.', 'rect-chrome.jpg'),
     ('Rundt travertin spisebord', '/p/rundt-travertin-spisebord/', 'Fra 21.995 kr.', 'd-round-fluted.jpg'),
     ('Ovalt travertin spisebord', '/p/ovalt-travertin-spisebord/', '24.000 kr.', 'p-oval.jpg'),
-    ('Kvadratisk travertin spisebord', '/p/travertine-spisebord/', '20.995 kr.', 'm-travertine-rect.jpg'),
+    ('Kvadratisk travertin spisebord', '/p/travertine-spisebord/', 'Fra 20.995 kr.', 'm-travertine-rect.jpg'),
     ('Rundt marmor spisebord i hvid Carrara', '/p/rundt-carrara-spisebord/', '35.000 kr.', 'm-carrara-round.jpg'),
     ('Ovalt travertin spisebord, 200 cm', '/p/togo-2/', '24.000 kr.', 'm-togo2.jpg'),
     ('Langt travertin spisebord', '/p/lyst-travertin-spisebord-i-vintage-stil/', 'Fra 22.995 kr.', 'regtangle.jpg'),
@@ -25,7 +25,7 @@ SECTIONS = [
   ('sofaborde', 'Sofaborde', 'Sofaborde i travertin og Calacatta Viola, enkeltvis eller som sæt.', '/product-category/stuebord/', [
     ('Firkantet travertin sofabord', '/p/firkantet-travertin-stuebord-2/', 'Fra 16.995 kr.', 'fichi-3.jpg'),
     ('Ottekantet travertin sofabord i vintage stil', 'custom-made.html#forespoergsel', '12.000 kr.', 'octagon.jpg'),
-    ('Rundt travertin sofabord', '/p/rundt-travertin-sofabord/', '17.995 kr.', 'c-round-fluted.jpg'),
+    ('Rundt travertin sofabord', '/p/rundt-travertin-sofabord/', 'Fra 17.995 kr.', 'c-round-fluted.jpg'),
     ('3 travertin sofaborde i forskellige højder', '/p/coffee-tables-travertin/', '24.995 kr.', 'c-steps.jpg'),
     ('Firkantet Calacatta Viola sofabord', '/p/calacatta-viola-sofabord/', '6.995 kr.', 'm-viola-sofabord.jpg'),
     ('Carrara sofaborde i sæt, efter mål', 'custom-made.html#forespoergsel', 'Pris på forespørgsel', 'c-carrara-four.jpg'),
@@ -79,7 +79,7 @@ for slug, (title, desc, canon, nav) in PAGES.items():
     body = rd(f'{slug}.body.html').replace('{{FORM}}', form).replace('{{SHOP_TEASER}}', shop(4, 'h3', True)).replace('{{SHOP_FULL}}', shop())
     h = header.replace(f'>{nav}</a>', f' aria-current="page">{nav}</a>', 1) if nav else header
     meta = f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{canon}">\n{FONTS}'
-    inner = f'{NOTE}\n<div class="announce">Alle borde kan laves efter mål. Hjemlevering kan vælges til på Sjælland.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
+    inner = f'{NOTE}\n<div class="announce">Alle borde kan laves efter mål. Vi leverer helt hjem i Danmark.</div>\n{h}\n{body}\n{footer}\n<script src="form.js"></script>\n'
     if slug == 'index':  # artifact main page: published inside a generated skeleton
         out = f'{meta}\n<meta name="claude:viewport-fit-sides" content="cover">\n{SCHEMA}\n{inner}'
     else:

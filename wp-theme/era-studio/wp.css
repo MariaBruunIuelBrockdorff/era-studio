@@ -975,3 +975,6 @@ html.era-ck-open{overflow:visible}
 .era-hjem small{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted)}
 #order_review td:has(>.era-hjem){padding:0 0 12px}
 #order_review td .era-hjem,#order_review td .era-hjem *{text-align:left}
+/* "leveret helt hjem" after the price of a large table */
+.era-lev{display:inline-block;font-size:.72em;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.era-hjem>small{display:block;margin:-6px 0 12px;color:var(--muted)}

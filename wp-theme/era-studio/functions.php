@@ -61,7 +61,7 @@ require get_template_directory() . '/inc/anmeldelse.php';
 /** Every product: other stone or size on request, easy to reach us. */
 add_action('woocommerce_single_product_summary', function () {
     if (era_lead_on_product()) return; // the quote button and its text replace this
-    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig. Prisen er inklusive levering til vores terminal i Avedøre Holme.</p>';
+    echo '<p class="era-ask">Ønsker du bordet i en anden sten eller et andet mål? Det kan vi altid lave. Ring på <a href="tel:+4540828260">+45 40 82 82 60</a> eller skriv til <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>, så finder vi den rigtige løsning sammen med dig.</p>';
 }, 25);
 
 /** 301 redirects for removed pages (lamps removed 2 Dec 2026), so old links and Google rankings land on a real page. */
@@ -293,7 +293,7 @@ add_action('woocommerce_single_product_summary', function () {
     if (!is_user_logged_in() || !in_array('forhandler', (array) wp_get_current_user()->roles, true)) return; // only real dealers, never shop visitors or admins
     global $product;
     if (!$product) return;
-    $p = $product->is_type('variable') ? $product->get_variation_price('min') : $product->get_price();
+    $p = era_uden_lev(fn() => $product->is_type('variable') ? $product->get_variation_price('min') : $product->get_price());
     if (!$p) return;
     $from = $product->is_type('variable') ? 'Fra ' : '';
     $d = era_dealer_price($p);
@@ -317,7 +317,7 @@ function era_dealer_rows() {
     $groups = [];
     foreach ($q as $p) {
         if (in_array($p->get_slug(), $skip, true)) continue;
-        $price = $p->is_type('variable') ? $p->get_variation_price('min') : $p->get_price();
+        $price = era_uden_lev(fn() => $p->is_type('variable') ? $p->get_variation_price('min') : $p->get_price());
         if (!$price) continue;
         $name = wp_strip_all_tags($p->get_name());
         $is_m2 = (bool) preg_match('/pr\.? (kvm|m²)/iu', $name);
@@ -461,9 +461,8 @@ JS;
 function era_delivery_lines() {
     return [
         'Leveringstiden er normalt 3-4 uger fra din bestilling.',
-        'Levering til vores terminal i Avedøre Holme er med i prisen.',
-        'Bor du på Sjælland, kan du vælge hjemlevering til for ' . era_hjem_pris() . ' inkl. moms. Så bærer vi bordet ind, pakker det ud og tager emballagen med.',
-        'Uden for Sjælland henter du selv bordet på vores terminal i Avedøre Holme eller arrangerer selv transport derfra.',
+        'Har du valgt hjemlevering, aftaler vi en dag med dig. Vi bærer bordet ind, pakker det ud og tager emballagen med.',
+        'Har du valgt at hente selv, skriver vi til dig, når bordet er klar på vores terminal i Avedøre Holme.',
         'Bordet er forsikret under hele vores transport.',
     ];
 }
