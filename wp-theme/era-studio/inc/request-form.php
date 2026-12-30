@@ -77,6 +77,7 @@ function era_handle_request() {
         'Tidshorisont' => $f('tidshorisont'),
         'Budget' => $f('budget'),
         'Land' => $f('land'),
+        'Cirkapris leveret, vist til kunden' => $f('vist_pris'),
         'By / adresse' => $f('by'),
         'Navn' => $navn,
         'Virksomhed' => $f('firma'),

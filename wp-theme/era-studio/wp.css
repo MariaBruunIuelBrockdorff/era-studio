@@ -994,3 +994,7 @@ html.era-ck-open{overflow:visible}
 .era-kurv p,.era-kurv dl{margin:6px 0 0;font-size:16px}.era-kurv dl.variation dt,.era-kurv dl.variation dd{display:inline;margin:0;float:none}.era-kurv dl.variation p{display:inline;margin:0}
 .era-kurv .s{display:flex;justify-content:space-between;gap:16px}.era-kurv .t{font-size:20px;margin-top:0;padding-top:18px;border-top:1px solid var(--rule)}.era-kurv .s:not(.t){padding-bottom:12px}
 .era-kurv .btn{display:flex;justify-content:center;margin-top:12px}.era-kurv p+.btn{margin-top:24px}
+/* Price delivered to the customer's country, on the table pages in other languages */
+.era-til{margin:22px 0 0;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.era-til label{display:block;font-size:16px;margin:0 0 8px}.era-til select{width:100%;height:50px;padding:0 12px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:0;font:inherit;font-size:17px}
+.era-til p{margin:14px 0 4px;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:17px}.era-til b{font-weight:400;font-size:21px;white-space:nowrap}.era-til small{display:block;font-size:14.5px;color:var(--muted)}.era-til [hidden]{display:none!important}

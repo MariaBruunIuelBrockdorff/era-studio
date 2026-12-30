@@ -519,7 +519,7 @@ add_filter('woocommerce_product_tabs', function ($tabs) {
     if (isset($tabs['additional_information'])) $tabs['additional_information']['title'] = 'Mål';
     $tabs['era_delivery'] = ['title' => 'Levering', 'priority' => 40, 'callback' => function () {
         foreach (era_delivery_lines() as $l) echo '<p>' . esc_html($l) . '</p>';
-        echo '<p>Bor du i et andet land, leverer vi til en terminal nær dig. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Se de 16 lande, og få en samlet pris</a>.</p>';
+        echo '<p>Bor du i et af 16 andre lande i Europa, leverer vi også til din adresse. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Se de 16 lande, og få en samlet pris</a>.</p>';
         echo '<p><a href="' . esc_url(get_permalink(wc_terms_and_conditions_page_id())) . '">Læs vores handelsbetingelser</a></p>';
     }];
     return $tabs;

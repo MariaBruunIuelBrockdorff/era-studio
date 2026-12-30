@@ -36,7 +36,7 @@ function era_e2_meta() {
         ],
         'page' => [
             'levering-afhentning' => ['Levering af stenborde i Danmark og Europa | ERA STUDIO', 'Levering helt hjem og indbæring er med i prisen på vores store borde i Danmark. Få en samlet pris til 16 andre lande.'],
-            'delivery-in-europe' => ['Travertine and marble tables delivered in Europe | ERA STUDIO', 'Dining and coffee tables in travertine and marble from Copenhagen, also made to measure. Delivered to a terminal near you in 16 European countries.'],
+            'delivery-in-europe' => ['Travertine and marble tables delivered in Europe | ERA STUDIO', 'Dining and coffee tables in travertine and marble from Copenhagen, also made to measure. Delivered to your address in 16 European countries.'],
             'specialfremstillede-moebler' => ['Spisebord på specialmål i travertin og marmor | ERA STUDIO', 'Få lavet dit bord i den sten og de mål, du ønsker. Borde, bordplader og håndvaske i marmor og travertin. Få et uforpligtende tilbud.'],
             'professionelle' => ['Natursten og borde til professionelle | ERA STUDIO', 'Borde og natursten til arkitekter, indretningsdesignere, hoteller, restauranter og forhandlere. Fra ét bord til hele projekter i travertin og marmor.'],
         ] + era_en_meta(),
@@ -276,7 +276,7 @@ function era_e2_faq() {
         ['Hvilke sten kan jeg vælge?', 'Du kan blandt andet vælge travertin, Carrara, Calacatta, Calacatta Viola og Rosso Levanto. Skriv til os, hvis du ønsker en anden sten.'],
         ['Er levering inkluderet i prisen?', 'Ja. Prisen på spiseborde og store sofaborde er med levering helt hjem i Danmark, undtagen på øer uden bro. Vi bærer bordet ind, pakker det ud og tager emballagen med. Henter du selv i Avedøre Holme, sparer du ' . era_lev_pris() . ' Til små borde kan du vælge hjemlevering til for ' . era_hjem_pris() . ' på Sjælland og ' . era_lev_kr(ERA_HJEM_VEST) . ' på Fyn og i Jylland. Bordet er forsikret hele vejen.'],
         ['Leverer I til Bornholm og øer uden bro?', 'Du kan hente bordet på vores terminal i Avedøre Holme eller selv arrangere transport derfra. Prisen på de store borde er så ' . era_lev_pris() . ' lavere. Skriv til os, hvis du vil have en pris på levering helt hjem.'],
-        ['Leverer I til andre lande?', 'Ja, vi leverer til en terminal nær dig i Norge, Sverige, Finland, Tyskland, Holland, Belgien, Luxembourg, Frankrig, Østrig, Italien, Spanien, Portugal, Irland, Polen, Slovakiet og Slovenien. Du får en samlet pris for bord og levering, før du bestiller. Transporten fra terminalen og hjem til dig sørger du selv for.'],
+        ['Leverer I til andre lande?', 'Ja, vi leverer til din adresse i Norge, Sverige, Finland, Tyskland, Holland, Belgien, Luxembourg, Frankrig, Østrig, Italien, Spanien, Portugal, Irland, Polen, Slovakiet og Slovenien. Du får den endelige pris for bord og levering skriftligt, før du bestiller.'],
         ['Hvor lang er leveringstiden?', 'Leveringstiden er normalt 3-4 uger fra din bestilling. Vi kontakter dig og aftaler dag og tidsrum.'],
         ['Er bordet forsikret under transporten?', 'Ja. Bordet er forsikret, hvis det bliver skadet under transporten.'],
         ['Har I et showroom?', 'Nej. Vi holder til i København og rådgiver dig på telefon +45 40 82 82 60 eller på info@erastudio.dk.'],
@@ -291,8 +291,8 @@ add_shortcode('era_faq', function () {
 });
 
 /* ===== ERA levering i Europa (Maria 2026-12-25: "vi skal klart sælge til de 17 lande") =====
- * Danish: section on /levering-afhentning/. English: /delivery-in-europe/. Delivery goes to a terminal near the customer,
- * and the customer gets one total price before ordering, until there are fixed freight prices. */
+ * Danish: section on /levering-afhentning/. English: /delivery-in-europe/. Delivery goes to the customer's address (Maria 2026-12-27 and 2026-12-30).
+ * The table pages show an approximate price delivered, and the customer gets the final price in writing before ordering. */
 function era_eu_countries() { // code => [Danish, English]
     return [
         'NO' => ['Norge', 'Norway'], 'SE' => ['Sverige', 'Sweden'], 'FI' => ['Finland', 'Finland'], 'DE' => ['Tyskland', 'Germany'],
@@ -301,6 +301,38 @@ function era_eu_countries() { // code => [Danish, English]
         'IE' => ['Irland', 'Ireland'], 'PL' => ['Polen', 'Poland'], 'SK' => ['Slovakiet', 'Slovakia'], 'SI' => ['Slovenien', 'Slovenia'],
     ];
 }
+/** What delivery to the customer's address costs for one large table, in DKK with VAT. ASSUMED prices, not from a haulier
+ *  (Maria 2026-12-30: "vi må lave en antagelse for nu og sætte ind"). A small table costs half. Correct the numbers here when the real ones come. */
+const ERA_FRAGT = ['SE' => 5995, 'DE' => 5995, 'NL' => 6995, 'BE' => 6995, 'LU' => 6995, 'PL' => 6995, 'FR' => 7995, 'AT' => 7995, 'SK' => 7995, 'SI' => 7995,
+    'NO' => 8995, 'FI' => 8995, 'IT' => 8995, 'ES' => 9995, 'PT' => 9995, 'IE' => 9995];
+/** The country box with the approximate price delivered, on the table pages in other languages. The size buttons hold the price without delivery. */
+function era_eu_pris($n) {
+    $l = era_sprog();
+    $en = $l === ''; ?>
+<div class="era-til" data-n="<?php echo (float) $n; ?>"><label for="eu-til">See the price delivered to you</label>
+  <select id="eu-til"><option value="">Choose country</option><?php foreach (era_eu_countries() as $k => $c) echo '<option value="' . $k . '" data-da="' . esc_attr($c[0]) . '" data-f="' . ERA_FRAGT[$k] . '">' . esc_html($c[1]) . '</option>'; ?></select>
+  <div role="status" hidden><p><span>Delivered to your address, approx.</span> <b></b></p><small>For one table. You get the final price in writing before you order.</small><small data-no hidden>Norway is outside the EU. You pay Norwegian VAT and any customs clearance fees on import.</small></div></div>
+<script>
+(function(){
+  var w=document.querySelector('.era-til'),s=document.getElementById('eu-til'),o=w.querySelector('[role=status]'),b=o.querySelector('b'),no=o.querySelector('[data-no]'),big=<?php echo ERA_LEV_FRA; ?>,sep=<?php echo wp_json_encode($en ? ',' : era_sprogs()[$l][5]); ?>,en=<?php echo $en ? 'true' : 'false'; ?>,auto='';
+  function has(c){return c&&s.querySelector('option[value="'+c+'"]')?c:''}
+  function kr(n){n=String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,sep);return en?'DKK '+n:n+'\u00a0DKK'}
+  function draw(){
+    var x=s.options[s.selectedIndex],n=+w.dataset.n,f=+x.dataset.f;
+    o.hidden=!s.value||!n;no.hidden=s.value!=='NO';
+    if(s.value)b.textContent=kr(n+(n>=big?f:(f+5)/2-5));
+    var l=document.getElementById('eu-land'),v=document.getElementById('eu-vist');
+    if(l&&(!l.value||l.value===auto)&&x.dataset.da)l.value=auto=x.dataset.da;
+    if(v)v.value=s.value?x.dataset.da+': '+b.textContent.replace('\u00a0',' '):'';
+  }
+  window.eraTil=function(n){w.dataset.n=n;draw()};
+  var c=(document.cookie.match(/(?:^|; )era_land=([A-Z]{2})/)||[])[1],r=(navigator.language||'').split('-')[1];
+  s.value=has(c)||has(<?php echo wp_json_encode(['no' => 'NO', 'sv' => 'SE', 'de' => 'DE', 'nl' => 'NL', 'fr' => 'FR', 'es' => 'ES', 'it' => 'IT'][$l] ?? ''); ?>)||has((r||'').toUpperCase());
+  s.onchange=function(){draw();if(window.gtag&&s.value)gtag('event','delivery_price',{country:s.options[s.selectedIndex].dataset.da})};
+  draw();document.addEventListener('DOMContentLoaded',draw);
+})();
+</script>
+<?php }
 function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an English table page. $cm: 'custom made' etc., the English pages that are not about one table
     $t = fn($da, $e) => $en ? $e : $da;
     if (!empty($_GET['sendt'])) {
@@ -309,7 +341,7 @@ function era_eu_form($en, $id = 0, $cm = false) { // $id: the product, on an Eng
     } ?>
 <form class="form era-lead-form" data-lang="<?php echo $en ? 'en' : 'da'; ?>" data-place="<?php echo $cm ? 'engelsk ' . $cm : ($id ? 'engelsk produktside' : 'europa'); ?>" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
   <input type="hidden" name="action" value="era_request"><input type="hidden" name="kort" value="1"><input type="hidden" name="t" value=""><input type="hidden" name="kilde" value="">
-  <input type="hidden" name="fra_produkt" value="<?php echo $id ? esc_attr(get_the_title($id)) : ''; ?>"><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>">
+  <input type="hidden" name="fra_produkt" value="<?php echo $id ? esc_attr(get_the_title($id)) : ''; ?>"><input type="hidden" name="sprog" value="<?php echo $en ? 'en' : 'da'; ?>"><?php if ($id) echo '<input type="hidden" name="vist_pris" id="eu-vist" value="">'; ?>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="err full" role="alert"<?php echo empty($_GET['fejl']) ? ' hidden' : ''; ?>><?php echo $t('Forespørgslen blev ikke sendt. Udfyld navn, e-mail og hvad du ønsker, eller ring på +45 40 82 82 60.', 'Your enquiry was not sent. Please fill in your name, e-mail and what you would like, or call +45 40 82 82 60.'); ?></div>
   <div><label for="eu-navn"><?php echo $t('Navn', 'Name'); ?></label><input id="eu-navn" name="navn" required autocomplete="name"></div>
@@ -330,30 +362,30 @@ add_shortcode('era_europa', function ($a) {
     $names = preg_replace('/, ([^,]+)$/', $en ? ' and $1' : ' og $1', $names);
     ob_start();
     if ($en) : ?>
-<p class="lead">ERA STUDIO makes tables in travertine and marble, in our sizes or yours. We deliver to a freight terminal near you, and you get one total price before you order.</p>
+<p class="lead">ERA STUDIO makes tables in travertine and marble, in our sizes or yours. We deliver to your address, and you get one total price before you order.</p>
 <p class="era-eu-cta"><a class="btn" href="#forespoergsel">Get a total price</a> <span>or call <a href="tel:+4540828260">+45 40 82 82 60</a></span></p>
 <h2 id="tables"><span id="dining"></span>Dining tables</h2>
 <div class="era-eu-grid"><?php foreach (era_en_tables() as $id => $t) if ($t[2] === 'dining') era_en_card($id); ?></div>
 <h2 id="coffee">Coffee tables</h2>
 <div class="era-eu-grid"><?php foreach (era_en_tables() as $id => $t) if ($t[2] === 'coffee') era_en_card($id); ?></div>
-<p class="hint">Prices include 25% Danish VAT. Delivery to your country is not included.</p>
+<p class="hint">Prices include 25% Danish VAT, without delivery. Open a table and choose your country to see the price delivered to your address.</p>
 <h2 id="how">How it works</h2>
-<ol><li>Tell us which table you would like and where you live.</li><li>We send you a written quote with the total price for the table and delivery to a terminal near you, and the expected delivery time.</li><li>When you accept the quote, we make your table and tell you when it is ready at the terminal.</li><li>You collect the table, or your own haulier brings it home to you.</li></ol>
+<ol><li>Tell us which table you would like and where you live.</li><li>We send you a written quote with the total price for the table and delivery to your address, and the expected delivery time.</li><li>When you accept the quote, we make your table and agree a day for the delivery.</li><li>The table is delivered to your address.</li></ol>
 <h2>Countries</h2>
 <p>We deliver to <?php echo esc_html($names); ?>. We also deliver in Denmark.</p>
 <h2 id="terms">Delivery terms</h2>
-<ul><li>Transport from the terminal to your home is not included. Tables in stone are heavy, often 150-250 kg for a dining table, so you will need a haulier with a tail lift or enough people to lift it.</li>
-<li>We are responsible for the table until you, or a haulier you have found and hired yourself, receive it at the terminal. From then on the responsibility is yours.</li>
-<li>Check the table at the terminal and write any damage on the delivery note before you take it.</li>
+<ul><li>The price delivered on the page of a table is approximate. You get the final price in writing before you order. A dining table in stone often weighs 150-250 kg, so please tell us about stairs and narrow doors.</li>
+<li>We are responsible for the table until you have received it.</li>
+<li>Check the table when it arrives, and write any damage on the delivery note.</li>
 <li>Norway is outside the EU. You pay Norwegian VAT and any customs clearance fees on import.</li>
 <li>Tables from our standard range can be returned within 14 days if you buy as a private customer. You arrange and pay for the return. This does not apply to tables made to your own measurements or wishes.</li>
 <li>Your mandatory consumer rights in the country where you live always apply.</li></ul>
 <section id="forespoergsel"><h2>Get a total price</h2><?php era_eu_form(true); ?></section>
 <?php else : ?>
-<p>Vi leverer til en terminal nær dig i <?php echo esc_html($names); ?>.</p>
-<ul><li>Du får et skriftligt tilbud med den samlede pris for bord og levering til terminalen, og hvor lang tid det tager.</li>
-<li>Transporten fra terminalen og hjem til dig er ikke inkluderet. Du henter selv bordet eller finder en fragtmand. Et spisebord vejer ofte 150-250 kg.</li>
-<li>Ansvaret for bordet går over til dig, når du eller en fragtmand, du selv har fundet og hyret, modtager det på terminalen.</li>
+<p>Vi leverer til din adresse i <?php echo esc_html($names); ?>.</p>
+<ul><li>Du kan se en cirkapris leveret til dit land på <a href="/delivery-in-europe/#tables" hreflang="en">de engelske sider for hvert bord</a>.</li>
+<li>Du får et skriftligt tilbud med den endelige pris for bord og levering, og hvor lang tid det tager, før du bestiller.</li>
+<li>Vi har ansvaret for bordet, indtil du har modtaget det.</li>
 <li>Bor du i Norge, betaler du norsk moms og eventuelle gebyrer for fortoldning ved importen.</li></ul>
 <section id="forespoergsel"><h3>Få en samlet pris</h3><?php era_eu_form(false); ?></section>
 <?php endif; ?>
@@ -369,7 +401,7 @@ function era_eu_no_shipping($html) {
     $cc = WC()->customer ? WC()->customer->get_shipping_country() : '';
     $c = era_eu_countries()[$cc] ?? null;
     if (!$c) return $html;
-    return '<span class="era-eu-note">Vi leverer til en terminal nær dig i ' . esc_html($c[0]) . '. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Få en samlet pris for bord og levering</a>.<br><span lang="en">We deliver to a terminal near you in ' . esc_html($c[1]) . '. <a href="' . esc_url(home_url('/delivery-in-europe/#forespoergsel')) . '">Get a total price for table and delivery</a>.</span></span>';
+    return '<span class="era-eu-note">Vi leverer til din adresse i ' . esc_html($c[0]) . '. <a href="' . esc_url(home_url('/levering-afhentning/#europa')) . '">Få en samlet pris for bord og levering</a>.<br><span lang="en">We deliver to your address in ' . esc_html($c[1]) . '. <a href="' . esc_url(home_url('/delivery-in-europe/#forespoergsel')) . '">Get a total price for table and delivery</a>.</span></span>';
 }
 add_filter('woocommerce_no_shipping_available_html', 'era_eu_no_shipping');
 add_filter('woocommerce_cart_no_shipping_available_html', 'era_eu_no_shipping');
@@ -467,7 +499,7 @@ function era_en_meta() {
     if (!$p) return [];
     $t = era_en_tables()[$id];
     $price = era_en_price($p);
-    return [$t[0] => [$t[1] . ' | ERA STUDIO', $t[5][0] . ($price ? ', ' . str_replace('From ', 'from ', $price) . ' incl. Danish VAT' : '') . '. Also made to measure. Delivered to a terminal near you in 16 European countries.']];
+    return [$t[0] => [$t[1] . ' | ERA STUDIO', $t[5][0] . ($price ? ', ' . str_replace('From ', 'from ', $price) . ' incl. Danish VAT' : '') . '. Also made to measure. Delivered to your address in 16 European countries.']];
 }
 function era_en_card($id) {
     $p = wc_get_product($id);
@@ -495,15 +527,16 @@ add_action('template_redirect', function () {
   <div class="summary entry-summary">
     <h1 class="product_title entry-title"><?php echo esc_html($name); ?></h1>
     <p class="price" id="era-en-price"><?php echo esc_html(era_en_price($p)); ?></p>
-    <?php if ($sizes) : ?><p class="era-lead">Size</p><div class="era-sw"><?php foreach ($sizes as $s) echo '<button type="button" data-size="' . esc_attr($s[0]) . '" data-price="' . ($s[1] > 0 ? 'DKK ' . number_format($s[1], 0, '.', ',') : '') . '">' . esc_html($s[0]) . '</button>'; ?></div><?php endif; ?>
+    <?php if ($sizes) : ?><p class="era-lead">Size</p><div class="era-sw"><?php foreach ($sizes as $s) echo '<button type="button" data-size="' . esc_attr($s[0]) . '" data-n="' . $s[1] . '" data-price="' . ($s[1] > 0 ? 'DKK ' . number_format($s[1], 0, '.', ',') : '') . '">' . esc_html($s[0]) . '</button>'; ?></div><?php endif; ?>
+    <?php era_eu_pris($sizes[0][1] ?? 0); ?>
     <div class="era-quote"><a class="btn" href="#forespoergsel">Get a total price</a>
-      <p>We make the table in other sizes and in the stone you prefer. The price includes 25% Danish VAT. Delivery to a terminal near you is added in your quote. Questions? Call <a href="tel:+4540828260">+45 40 82 82 60</a>.</p></div>
+      <p>We make the table in other sizes and in the stone you prefer. The price includes 25% Danish VAT. Questions? Call <a href="tel:+4540828260">+45 40 82 82 60</a>.</p></div>
   </div>
   <section class="era-info"><div class="era-info-l"><h2><?php echo esc_html($model ?: 'Made to measure'); ?></h2><p class="era-sub"><?php echo esc_html($stone); ?></p>
     <ul class="era-bul"><?php foreach ($bullets as $b) echo '<li>' . esc_html($b) . '</li>'; ?></ul>
     <div class="era-pitch"><?php foreach ($text as $x) echo '<p>' . esc_html($x) . '</p>'; ?></div></div>
     <div class="era-info-r era-faq">
-      <details open><summary>Delivery</summary><p>You get a written quote with one total price for the table and delivery to a freight terminal near you, and the expected delivery time. Transport from the terminal to your home is not included. The responsibility for the table passes to you when you, or a haulier you have hired yourself, receive it at the terminal.</p><p><a href="/delivery-in-europe/#terms">Read all delivery terms</a></p></details>
+      <details open><summary>Delivery</summary><p>We deliver to your address. You get a written quote with the final price and the expected delivery time before you order. We are responsible for the table until you have received it.</p><p><a href="/delivery-in-europe/#terms">Read all delivery terms</a></p></details>
       <details><summary>Care</summary><p>All our tables have a matte topcoat that protects the stone. Wipe the table with a damp cloth, and do not use acidic cleaning products.</p></details>
       <details><summary>Made to measure</summary><p>All our tables can be made in the stone and the size you want. Tell us what you have in mind, or send us a photo, and we will give you a price.</p></details>
     </div></section>
@@ -520,6 +553,7 @@ add_action('template_redirect', function () {
   var name=<?php echo wp_json_encode($name); ?>,b=document.querySelectorAll('.era-sw button'),t=document.getElementById('eu-besked'),last=t?t.value:'';
   function pick(x){b.forEach(function(y){y.classList.toggle('on',y===x);y.setAttribute('aria-pressed',y===x)});
     if(x.dataset.price)document.getElementById('era-en-price').textContent=x.dataset.price;
+    if(window.eraTil)eraTil(+x.dataset.n);
     var v=name+', '+x.dataset.size;if(t&&t.value===last){t.value=last=v;}}
   b.forEach(function(x){x.onclick=function(){pick(x)}});if(b[0])pick(b[0]);
   var f=document.getElementById('forespoergsel'),bar=document.querySelector('.era-bar');
@@ -581,7 +615,7 @@ function era_en_cat_table($ids) {
         $sizes = array_unique(array_map(fn($s) => str_replace(' ', "\u{A0}", preg_replace('/(?:, height \d+)? cm$/', '', $s[0])), era_en_sizes($p)));
         $rows .= '<tr><th scope="row"><a href="' . esc_url(era_en_url($id) ?: $p->get_permalink()) . '">' . esc_html(era_en_tables()[$id][1]) . '</a></th><td>' . esc_html(era_en_tables()[$id][3]) . '</td><td>' . ($sizes ? esc_html(implode(', ', $sizes)) . ' cm' : '') . '</td><td>' . esc_html(era_en_price($p)) . '</td></tr>';
     }
-    return $rows ? '<section class="era-vis"><h2>Sizes and prices</h2><p>Prices include 25% Danish VAT. Delivery to your country is not included.</p><table><thead><tr><th scope="col">Table</th><th scope="col">Stone</th><th scope="col">Size</th><th scope="col">Price</th></tr></thead><tbody>' . $rows . '</tbody></table></section>' : '';
+    return $rows ? '<section class="era-vis"><h2>Sizes and prices</h2><p>Prices include 25% Danish VAT, without delivery. Open a table and choose your country to see the price delivered to your address.</p><table><thead><tr><th scope="col">Table</th><th scope="col">Stone</th><th scope="col">Size</th><th scope="col">Price</th></tr></thead><tbody>' . $rows . '</tbody></table></section>' : '';
 }
 function era_en_cat_body($slug) {
     [$name, , , $lead, $ids, $head, $terms] = era_en_cats()[$slug]; ?>
@@ -680,11 +714,11 @@ add_action('template_redirect', function () {
   <div class="cm-terms">
     <h3>How we work with businesses</h3>
     <dl>
-      <div><dt>Free advice and a fixed price</dt><dd>You receive a written quote with one total price, including delivery to a terminal near you.</dd></div>
+      <div><dt>Free advice and a fixed price</dt><dd>You receive a written quote with one total price, including delivery to your address.</dd></div>
       <div><dt>Stone samples</dt><dd>See and feel the stone before you order.</dd></div>
       <div><dt>Project price</dt><dd>For larger orders we give one price for the whole project.</dd></div>
       <div><dt>Invoice for businesses</dt><dd>For custom orders, a deposit is paid when you order and the rest on delivery.</dd></div>
-      <div><dt>Safe until you receive it</dt><dd>We are responsible for the furniture until you, or a haulier you have hired yourself, receive it at the terminal.</dd></div>
+      <div><dt>Safe until you receive it</dt><dd>We are responsible for the furniture until you have received it.</dd></div>
       <div><dt>Examples of our work</dt><dd>Working on a project? We are happy to send examples of previous work.</dd></div>
     </dl>
     <div class="cm-end"><a class="btn" href="#forespoergsel">Send a project enquiry</a><p>Purchases between businesses and furniture made to measure cannot be returned.</p></div>
@@ -714,7 +748,7 @@ add_action('template_redirect', function () {
     <li><h3>Enquiry</h3><p>Tell us about the room, the measurements and your wishes. Feel free to send sketches, drawings or inspiration.</p></li>
     <li><h3>Advice</h3><p>We help you choose stone, surface and dimensions, so the piece suits the way it will be used.</p></li>
     <li><h3>Quote</h3><p>You receive a written quote with one total price and the expected delivery time.</p></li>
-    <li><h3>Production and delivery</h3><p>We make your order and deliver it to a terminal near you in 16 European countries.</p></li>
+    <li><h3>Production and delivery</h3><p>We make your order and deliver it to your address in 16 European countries.</p></li>
   </ol>
 </div></section>
 <section class="band stoneband" id="forespoergsel"><div class="wrap split" style="align-items:start">
@@ -778,7 +812,7 @@ add_action('template_redirect', function () {
 <div class="facts">
   <div><b>Your measurements</b><span>Every table can be ordered in your size</span></div>
   <div><b>Real natural stone</b><span>Travertine, Carrara, Calacatta and Calacatta Viola</span></div>
-  <div><b>Delivered in Europe</b><span>To a terminal near you in 16 countries</span></div>
+  <div><b>Delivered in Europe</b><span>To your address in 16 countries</span></div>
   <div><b>From Copenhagen</b><span>Call or write, and we find the right table together</span></div>
 </div>
 <section class="band" id="tables"><div class="wrap">
@@ -789,7 +823,7 @@ add_action('template_redirect', function () {
     <div class="era-eu-grid"><?php foreach ($g[3] as $id) era_en_card($id); ?></div>
   </div>
   <?php endforeach; ?>
-  <p class="ask">Prices include 25% Danish VAT. Delivery to your country is not included, and you get one total price before you order. Call <a href="tel:+4540828260">+45 40 82 82 60</a> or write to <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>.</p>
+  <p class="ask">Prices include 25% Danish VAT, without delivery. Open a table and choose your country to see the price delivered to your address. Call <a href="tel:+4540828260">+45 40 82 82 60</a> or write to <a href="mailto:info@erastudio.dk">info@erastudio.dk</a>.</p>
 </div></section>
 <section class="story" id="custom-made">
   <?php echo $img('b-carrara-room.jpg', 'Carrara marble in a bright interior'); ?>
@@ -815,8 +849,8 @@ add_action('template_redirect', function () {
   <ol class="steps">
     <li><h3>Tell us your wishes</h3><p>Write which table you would like and where you live.</p></li>
     <li><h3>Get a total price</h3><p>You receive a written quote for the table and delivery, with the expected delivery time.</p></li>
-    <li><h3>We make your table</h3><p>When you accept the quote, we make the table and tell you when it is ready at the terminal.</p></li>
-    <li><h3>Bring it home</h3><p>You collect the table, or your own haulier brings it home to you.</p></li>
+    <li><h3>We make your table</h3><p>When you accept the quote, we make the table and agree a day for the delivery.</p></li>
+    <li><h3>Delivered to you</h3><p>The table is delivered to your address.</p></li>
   </ol>
 </div></section>
 <?php elseif ($page === 'en/materials') : ?>
