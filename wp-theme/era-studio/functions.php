@@ -430,6 +430,14 @@ add_filter('woocommerce_cart_item_name', function ($name, $item, $key) {
 }, 20, 3);
 add_filter('woocommerce_checkout_cart_item_quantity', fn() => '', 20);
 
+/* The button must say that the order obliges the customer to pay (forbrugeraftalelovens § 12), also when a payment method brings its own text. */
+add_filter('woocommerce_order_button_text', fn() => 'Ordre med betalingsforpligtelse', 99);
+add_filter('woocommerce_pay_order_button_text', fn() => 'Ordre med betalingsforpligtelse', 99);
+add_filter('woocommerce_available_payment_gateways', function ($g) {
+    foreach ($g as $x) if (!empty($x->order_button_text)) $x->order_button_text = 'Ordre med betalingsforpligtelse';
+    return $g;
+}, 99);
+
 /* Payment logos under the cart button. */
 function era_pay_logos() {
     $b = fn($t, $c = '') => '<span class="pl' . ($c ? ' ' . $c : '') . '">' . $t . '</span>';
