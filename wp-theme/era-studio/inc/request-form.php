@@ -209,6 +209,8 @@ add_action('wp_footer', function () {
 function era_maal($p) {
     return $p->has_dimensions() && !$p->is_type('variable') ? wp_strip_all_tags(html_entity_decode(wc_format_dimensions($p->get_dimensions(false)))) : '';
 }
+/** The chosen size as the customer reads it, not the slug. */
+function era_var_navn($v) { return implode(', ', array_filter(array_map(fn($k) => $v->get_attribute($k), array_keys($v->get_attributes())))); }
 function era_bar_pris($p) {
     if (!$p->is_type('variable')) return $p->get_price_html();
     return 'Fra ' . era_lev_kr($p->get_variation_price('min', true)) . (era_lev_stor($p) ? ' <small class="era-lev">leveret helt hjem</small>' : '');
@@ -231,7 +233,7 @@ add_action('woocommerce_single_product_summary', function () {
     if ($t || $var) echo '<p class="era-maal"' . ($t ? '' : ' hidden') . '>' . esc_html($t) . '</p>';
 }, 12);
 add_filter('woocommerce_available_variation', function ($d, $parent, $v) {
-    $a = implode(' ', $v->get_variation_attributes(false));
+    $a = era_var_navn($v);
     $d['era_pladser'] = era_pladser($parent, $a);
     $t = preg_replace(['/[LBHØ]\s*:\s*/u', '/H\s+(?=\d)/', '/\s*[xX]\s*/'], ['', '', ' × '], $a);
     $t = preg_replace('/^(?=\d+ × \d+$)/', 'Ø', $t);
@@ -250,7 +252,7 @@ function era_kurv_ind() {
     foreach (array_reverse($c->get_cart()) as $k => $i) {
         $p = $i['data'];
         echo '<div class="r">' . $p->get_image('woocommerce_thumbnail') . '<div><b>' . esc_html(get_the_title($i['product_id'])) . '</b>' . wc_get_formatted_cart_item_data($i);
-        if ($p->is_type('variation')) echo '<p>' . esc_html(implode(', ', $p->get_variation_attributes(false))) . '</p>';
+        if ($p->is_type('variation')) echo '<p>' . esc_html(era_var_navn($p)) . '</p>';
         if (!$p->is_type('variation') && ($m = era_maal($p)) && era_is_table($p)) echo '<p>' . esc_html($m) . '</p>';
         echo '<p>' . ($i['quantity'] > 1 ? (int) $i['quantity'] . ' × ' : '') . wp_kses_post($c->get_product_price($p)) . '</p></div></div>';
     }
