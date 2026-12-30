@@ -195,11 +195,102 @@ add_action('wp_footer', function () {
   <p class="lead">Du ser på <?php echo esc_html($product->get_name()); ?>. Fortæl os lidt om dine ønsker, så får du et personligt tilbud.</p>
   <?php era_lead_form(['id' => 'p', 'product' => $product->get_name()]); ?>
 </dialog>
-<div class="era-bar" hidden>
-  <?php if ($buy) : ?><button type="button" class="btn" data-era-buy>Bestil bordet</button><?php endif; ?>
+<div class="era-bar era-buybar" hidden>
+  <p><b><?php echo esc_html($product->get_name()); ?></b><span><i data-era-size><?php echo esc_html(era_maal($product)); ?></i><?php if ($buy) : ?><span data-era-price><?php echo wp_kses_post(era_bar_pris($product)); ?></span><?php endif; ?></span></p>
   <button type="button" class="btn ghost" data-era-quote>Få et tilbud</button>
+  <?php if ($buy) : ?><button type="button" class="btn" data-era-buy>Bestil bordet</button><?php endif; ?>
 </div>
 <?php }, 20);
+
+/* ===== ERA køb (Maria 2026-12-30: "optimere vores", four changes after Audo's shop) =====
+ * The buy bar above follows the page with size and price, the size and seats stand by the price, and the cart slides in from the side. */
+
+/** The size of a product or of one size of it, as "220 × 100 × 78 cm". */
+function era_maal($p) {
+    return $p->has_dimensions() && !$p->is_type('variable') ? wp_strip_all_tags(html_entity_decode(wc_format_dimensions($p->get_dimensions(false)))) : '';
+}
+function era_bar_pris($p) {
+    if (!$p->is_type('variable')) return $p->get_price_html();
+    return 'Fra ' . era_lev_kr($p->get_variation_price('min', true)) . (era_lev_stor($p) ? ' <small class="era-lev">leveret helt hjem</small>' : '');
+}
+/** How many people a dining table seats. 200 and 250 cm, Ø120 and Ø150 are the guide on the travertine page; the sizes between follow from about 60 cm a person.
+ *  Square tables have no number: the guide does not cover them. */
+function era_pladser($product, $size = '') {
+    if (!has_term('spisebord', 'product_cat', $product->get_parent_id() ?: $product->get_id())) return '';
+    $name = $product->get_name();
+    $n = preg_match('/\d{2,3}/', $size ?: (string) $product->get_length(), $m) ? (int) $m[0] : 0;
+    if (stripos($name, 'kvadratisk') !== false) return '';
+    $t = stripos($name, 'rundt') !== false ? [120 => '4-5', 130 => '5-6', 150 => '6'] : [180 => '6', 200 => '6-8', 220 => '8', 250 => '8-10'];
+    return isset($t[$n]) ? 'Plads til ' . $t[$n] . ' personer' : '';
+}
+add_action('woocommerce_single_product_summary', function () {
+    global $product;
+    if (!era_lead_on_product()) return;
+    $var = $product->is_type('variable');
+    $t = implode(' · ', array_filter($var ? [] : [era_maal($product), era_pladser($product)]));
+    if ($t || $var) echo '<p class="era-maal"' . ($t ? '' : ' hidden') . '>' . esc_html($t) . '</p>';
+}, 12);
+add_filter('woocommerce_available_variation', function ($d, $parent, $v) {
+    $a = implode(' ', $v->get_variation_attributes(false));
+    $d['era_pladser'] = era_pladser($parent, $a);
+    $t = preg_replace(['/[LBHØ]\s*:\s*/u', '/H\s+(?=\d)/', '/\s*[xX]\s*/'], ['', '', ' × '], $a);
+    $t = preg_replace('/^(?=\d+ × \d+$)/', 'Ø', $t);
+    $d['era_size'] = preg_match('/^Ø?\d+( × \d+)+$/u', $t) ? $t . ' cm' : $a;
+    return $d;
+}, 10, 3);
+
+/** What the side cart shows. Empty until something is put in the cart, so cached pages never hold anyone's cart. */
+function era_kurv_ind() {
+    $c = function_exists('WC') ? WC()->cart : null;
+    if (!$c || $c->is_empty()) return '';
+    $c->calculate_totals();
+    $big = era_lev_antal($c->get_cart()) > 0;
+    $pick = strpos((string) (((array) WC()->session->get('chosen_shipping_methods'))[0] ?? ''), 'local_pickup') === 0;
+    ob_start();
+    foreach (array_reverse($c->get_cart()) as $k => $i) {
+        $p = $i['data'];
+        echo '<div class="r">' . $p->get_image('woocommerce_thumbnail') . '<div><b>' . esc_html(get_the_title($i['product_id'])) . '</b>' . wc_get_formatted_cart_item_data($i);
+        if ($p->is_type('variation')) echo '<p>' . esc_html(implode(', ', $p->get_variation_attributes(false))) . '</p>';
+        if (!$p->is_type('variation') && ($m = era_maal($p)) && era_is_table($p)) echo '<p>' . esc_html($m) . '</p>';
+        echo '<p>' . ($i['quantity'] > 1 ? (int) $i['quantity'] . ' × ' : '') . wp_kses_post($c->get_product_price($p)) . '</p></div></div>';
+    }
+    foreach ($c->get_fees() as $f) echo '<p class="s"><span>' . esc_html($f->name) . '</span><span>' . wc_price($f->total + $f->tax) . '</span></p>';
+    if ($c->get_shipping_total() > 0) echo '<p class="s"><span>Hjemlevering</span><span>' . wc_price($c->get_shipping_total() + $c->get_shipping_tax()) . '</span></p>';
+    echo '<p class="s t"><span>I alt</span><span>' . wc_price($c->get_total('edit')) . '</span></p>';
+    if ($big) echo '<p>' . ($pick ? 'Du henter selv i Avedøre Holme.' : 'Leveret helt hjem i Danmark, båret ind og pakket ud.') . '</p><p>Leveringstid: 3-4 uger.</p>';
+    elseif ($c->get_shipping_total() <= 0) echo '<p>Du kan vælge hjemlevering til i kassen.</p>';
+    echo '<a class="btn" href="' . esc_url(wc_get_checkout_url()) . '">Gå til kassen</a><a class="btn ghost" href="' . esc_url(wc_get_cart_url()) . '">Se kurv</a>';
+    return ob_get_clean();
+}
+add_filter('woocommerce_add_to_cart_fragments', function ($f) {
+    $f['#era-kurv-ind'] = '<div id="era-kurv-ind">' . era_kurv_ind() . '</div>';
+    return $f;
+});
+add_action('wp_footer', function () {
+    if (!function_exists('is_cart') || is_cart() || is_checkout() || era_sprog_cur() !== 'da') return;
+    $now = did_action('woocommerce_add_to_cart') > 0; ?>
+<dialog id="era-kurv" class="era-kurv" aria-labelledby="era-kurv-h"<?php if ($now) echo ' data-open'; ?>>
+  <h2 id="era-kurv-h" tabindex="-1" autofocus>Din kurv</h2><button type="button" class="era-dlg-x" aria-label="Luk">&times;</button>
+  <div id="era-kurv-ind"><?php if ($now) echo era_kurv_ind(); ?></div>
+</dialog>
+<script>
+(function(){
+  var k=document.getElementById('era-kurv'),R=document.documentElement;
+  function open(){if(k.showModal&&!k.open&&k.querySelector('.r')){R.classList.add('era-ck-open');k.showModal()}}
+  k.addEventListener('close',function(){R.classList.remove('era-ck-open')});
+  k.addEventListener('click',function(e){if(e.target===k||e.target.closest('.era-dlg-x'))k.close()});
+  if(k.hasAttribute('data-open'))open();
+  document.addEventListener('DOMContentLoaded',function(){if(!window.jQuery)return;
+    jQuery(document.body).on('added_to_cart',open);
+    var s=document.querySelector('[data-era-size]'),p=document.querySelector('[data-era-price]'),m=document.querySelector('.era-maal');
+    jQuery('.variations_form').on('found_variation',function(e,v){
+      if(s)s.textContent=v.era_size||'';if(p&&v.price_html)p.innerHTML=v.price_html;
+      if(m){m.textContent=v.era_pladser||'';m.hidden=!v.era_pladser;}
+    });
+  });
+})();
+</script>
+<?php }, 45);
 
 /** Sends the form without leaving the page, keeps what the customer typed if something fails, and measures real enquiries only. */
 add_action('wp_footer', function () {
@@ -274,7 +365,8 @@ add_action('wp_footer', function () {
     if(a)track('contact_click',{method:a.protocol==='tel:'?'telefon':'mail'});
     if(q&&d&&d.showModal){e.preventDefault();d.showModal();document.documentElement.classList.add('era-ck-open');track('quote_open',{});}
     if(e.target===d||e.target.closest('.era-dlg-x'))d.close();
-    if(e.target.closest('[data-era-buy]')){var c=document.querySelector('form.cart');if(c)c.scrollIntoView({block:'center',behavior:'smooth'});}
+    if(e.target.closest('[data-era-buy]')){var c=document.querySelector('form.cart'),o=c&&c.querySelector('.single_add_to_cart_button');
+      if(o&&!o.disabled&&!o.classList.contains('disabled'))o.click();else if(c)c.scrollIntoView({block:'center',behavior:'smooth'});}
   });
   if(d)d.addEventListener('close',function(){document.documentElement.classList.remove('era-ck-open')});
   var bar=document.querySelector('.era-bar'),mark=document.querySelector('.era-quote');

@@ -978,3 +978,19 @@ html.era-ck-open{overflow:visible}
 /* "leveret helt hjem" after the price of a large table */
 .era-lev{display:inline-block;font-size:.72em;letter-spacing:0;color:var(--muted);white-space:nowrap}
 .era-hjem>small{display:block;margin:-6px 0 12px;color:var(--muted)}
+/* ERA køb: buy bar with size and price, seats by the price, side cart (2026-12-30) */
+.era-maal{margin:6px 0 0;font-size:16px;color:var(--ink)}.era-maal[hidden]{display:none}
+.era-buybar p{margin:0;min-width:0}.era-buybar p>span{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;font-size:16px}.era-buybar i{font-style:normal}.era-buybar i:empty{display:none}
+@media(min-width:861px){
+.era-buybar{display:flex;align-items:center;gap:12px;position:fixed;inset:auto 0 0;z-index:30;padding:14px clamp(24px,4.6vw,72px);background:var(--bg);border-top:1px solid var(--rule)}
+.era-buybar p{flex:1}.era-buybar p b{display:block;font-weight:400;font-size:21px;line-height:1.3}
+}
+@media(max-width:860px){.era-buybar{flex-wrap:wrap}.era-buybar p{flex:0 0 100%}.era-buybar p b,.era-buybar i{display:none}}
+.era-kurv{position:fixed;inset:0 0 0 auto;width:min(470px,100vw);max-width:none;height:100dvh;max-height:none;margin:0;padding:28px clamp(20px,4vw,32px);border:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.era-kurv::backdrop{background:rgba(0,0,0,.5)}
+.era-kurv[open]{animation:era-ind .28s ease-out}@keyframes era-ind{from{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){.era-kurv[open]{animation:none}}
+.era-kurv h2{font-size:30px;margin:0 0 22px;outline:0}
+.era-kurv .r{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--rule)}.era-kurv .r img{flex:none;width:104px;height:104px;object-fit:cover}.era-kurv .r b{font-weight:400;font-size:19px;line-height:1.3}
+.era-kurv p,.era-kurv dl{margin:6px 0 0;font-size:16px}.era-kurv dl.variation dt,.era-kurv dl.variation dd{display:inline;margin:0;float:none}.era-kurv dl.variation p{display:inline;margin:0}
+.era-kurv .s{display:flex;justify-content:space-between;gap:16px}.era-kurv .t{font-size:20px;margin-top:0;padding-top:18px;border-top:1px solid var(--rule)}.era-kurv .s:not(.t){padding-bottom:12px}
+.era-kurv .btn{display:flex;justify-content:center;margin-top:12px}.era-kurv p+.btn{margin-top:24px}

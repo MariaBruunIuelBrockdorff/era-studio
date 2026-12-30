@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 /* ===== ERA landevalg (Maria 2026-12-25: "beder dem tjekke af med hvilket land de er fra og så ændre den sprog") =====
  * A box like Audo's the first time a visitor comes ("ligesom audo"): country, language and one button.
+ * Since 2026-12-30 it stays away when the page is already in the language of the visitor's browser.
  * The cookie box waits until it is closed. The choice is remembered for 12 months and can be changed in the top line.
  * Nobody is sent on by a guess, only by their own choice, and search engines always see the page they asked for. */
 
@@ -40,12 +41,14 @@ add_action('wp_body_open', function () {
   function get(){var m=document.cookie.match(/(?:^|; )era_land=([A-Z]{2})\.([a-z]{2})/);return m&&M[m[1]]?{c:m[1],l:H[m[2]]?m[2]:M[m[1]][2]}:null}
   function set(c,l){document.cookie='era_land='+c+'.'+l+';path=/;max-age=31536000;SameSite=Lax'+(location.protocol=='https:'?';Secure':'')}
   function url(l){var a=document.querySelector('link[rel=alternate][hreflang='+l+']');return a?a.href:H[l]}
+  // The language the visitor's browser asks for. The box only comes when the page is in another one (Maria 2026-12-30).
+  function want(){var n=(navigator.language||'da').toLowerCase().split('-')[0];if(n==='nb'||n==='nn')n='no';return H[n]?n:'en'}
   function open(){if(!d.showModal||d.open)return;R.classList.add('era-land-on');d.showModal()}
   d.addEventListener('close',function(){R.classList.remove('era-land-on');if(!get())try{sessionStorage.setItem('era_land_x','1')}catch(e){}});
   var g=get(),inside=document.referrer.indexOf(location.origin+'/')===0;
   if(g&&g.l!==cur&&location.pathname==='/'&&!inside&&!location.hash)location.replace(H[g.l]+location.search);
   var closed=0;try{closed=sessionStorage.getItem('era_land_x')}catch(e){}
-  if(g)s.value=g.c;else{var r=(navigator.language||'').split('-')[1];if(r&&M[r.toUpperCase()]){s.value=r.toUpperCase();v.value=M[s.value][2]}if(!closed)open()}
+  if(g)s.value=g.c;else{var r=(navigator.language||'').split('-')[1];if(r&&M[r.toUpperCase()]){s.value=r.toUpperCase();v.value=M[s.value][2]}if(!closed&&want()!==cur)open()}
   if(cur==='da'&&!/^da/i.test(navigator.language||'da')){d.lang='en';d.querySelector('h2').textContent='Choose country and language';f.querySelector('.ok').textContent='Continue'}
   s.onchange=function(){if(M[s.value])v.value=M[s.value][2]};
   f.onsubmit=function(e){e.preventDefault();if(!s.value)return;var l=v.value;set(s.value,l);d.close();if(l!==cur)location.href=url(l);else show()};
