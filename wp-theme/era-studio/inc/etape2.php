@@ -327,7 +327,7 @@ function era_eu_pris($n) {
   }
   window.eraTil=function(n){w.dataset.n=n;draw()};
   var c=(document.cookie.match(/(?:^|; )era_land=([A-Z]{2})/)||[])[1],r=(navigator.language||'').split('-')[1];
-  s.value=has(c)||has(<?php echo wp_json_encode(['no' => 'NO', 'sv' => 'SE', 'de' => 'DE', 'nl' => 'NL', 'fr' => 'FR', 'es' => 'ES', 'it' => 'IT'][$l] ?? ''); ?>)||has((r||'').toUpperCase());
+  s.value=has(c)||has((r||'').toUpperCase())||has(<?php echo wp_json_encode(['no' => 'NO', 'sv' => 'SE', 'de' => 'DE', 'nl' => 'NL', 'fr' => 'FR', 'es' => 'ES', 'it' => 'IT'][$l] ?? ''); ?>);
   s.onchange=function(){draw();if(window.gtag&&s.value)gtag('event','delivery_price',{country:s.options[s.selectedIndex].dataset.da})};
   draw();document.addEventListener('DOMContentLoaded',draw);
 })();
