@@ -283,7 +283,7 @@ add_action('wp_footer', function () {
   k.addEventListener('click',function(e){if(e.target===k||e.target.closest('.era-dlg-x'))k.close()});
   if(k.hasAttribute('data-open'))open();
   document.addEventListener('DOMContentLoaded',function(){if(!window.jQuery)return;
-    jQuery(document.body).on('added_to_cart',open);
+    jQuery(document.body).on('added_to_cart',function(){setTimeout(open,0)}); // after WooCommerce has filled in the cart
     var s=document.querySelector('[data-era-size]'),p=document.querySelector('[data-era-price]'),m=document.querySelector('.era-maal');
     jQuery('.variations_form').on('found_variation',function(e,v){
       if(s)s.textContent=v.era_size||'';if(p&&v.price_html)p.innerHTML=v.price_html;
